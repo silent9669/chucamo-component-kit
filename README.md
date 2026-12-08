@@ -5,8 +5,10 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install github:silent9669/chucamo-component-kit#v0.1.0
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.1.0.tar.gz
 ```
+
+The tarball URL needs no git in the build image (Alpine Docker images have none).
 
 ```js
 import 'chucamo-component-kit/styles.css';
