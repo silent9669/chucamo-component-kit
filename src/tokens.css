@@ -1,0 +1,19 @@
+/* Chucamo design tokens. The font stack shows SF Pro on Apple devices through the system font
+   (Apple's license does not allow shipping SF Pro on the web) and Inter / Be Vietnam Pro elsewhere;
+   every font in the stack covers Vietnamese. */
+:root {
+  --ck-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ck-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
+  --ck-blue-50: #eff6ff; --ck-blue-100: #dbeafe; --ck-blue-200: #bfdbfe; --ck-blue-500: #3b82f6; --ck-blue-600: #2563eb; --ck-blue-700: #1d4ed8;
+  --ck-ink: #0b1220; --ck-ink-2: #334155; --ck-ink-3: #64748b; --ck-ink-4: #94a3b8;
+  --ck-line: #e5e9f0; --ck-line-2: #eef2f7; --ck-fill: #f5f7fb; --ck-surface: #ffffff;
+  --ck-green: #059669; --ck-green-50: #ecfdf5; --ck-red: #dc2626; --ck-red-50: #fef2f2; --ck-amber: #b45309; --ck-amber-50: #fffbeb;
+  --ck-radius-sm: 8px; --ck-radius: 12px; --ck-radius-lg: 18px; --ck-radius-xl: 24px; --ck-pill: 999px;
+  --ck-shadow-1: 0 1px 2px rgb(15 23 42 / .05);
+  --ck-shadow-2: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px -12px rgb(15 23 42 / .18);
+  --ck-shadow-3: 0 24px 60px -24px rgb(15 23 42 / .35);
+  --ck-ring: 0 0 0 3px rgb(37 99 235 / .28);
+  --ck-ease: cubic-bezier(.22, 1, .36, 1);
+  --ck-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ck-fast: 140ms; --ck-base: 220ms; --ck-slow: 420ms;
+}
