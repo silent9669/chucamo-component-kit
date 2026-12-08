@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Badge, Button, Card, EmptyState, Field, Input, PageHeader, Progress, Ring, Segmented, SlideOver, Stat, Skeleton, burst } from '../src/index.js';
+import { ThemeSwitch, useTheme, Badge, Button, Card, EmptyState, Field, Input, PageHeader, Progress, Ring, Segmented, SlideOver, Stat, Skeleton, burst } from '../src/index.js';
 
 function Demo() {
   const [tab, setTab] = useState('mine');
   const [open, setOpen] = useState(false);
+  const theme = useTheme();
   return <main style={{ maxWidth: 1040, margin: '0 auto', padding: 32, display: 'grid', gap: 24 }}>
     <PageHeader title="Chucamo component kit" subtitle="Tokens, controls and motion for the Chucamo web app"
-      actions={<><Button variant="secondary" onClick={() => setOpen(true)}>Open panel</Button><Button onClick={event => burst({ x: event.clientX, y: event.clientY })}>Celebrate</Button></>} />
+      actions={<><ThemeSwitch value={theme.preference} onChange={theme.setPreference} /><Button variant="secondary" onClick={() => setOpen(true)}>Open panel</Button><Button onClick={event => burst({ x: event.clientX, y: event.clientY })}>Celebrate</Button></>} />
     <Segmented label="View" value={tab} onChange={setTab} options={[{ value: 'mine', label: 'My sets' }, { value: 'library', label: 'Library' }, { value: 'practice', label: 'Practice' }]} />
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <Button>Primary</Button><Button variant="secondary">Secondary</Button><Button variant="tinted">Tinted</Button><Button variant="ghost">Ghost</Button>

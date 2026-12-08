@@ -1,11 +1,13 @@
 # chucamo-component-kit
 
+Live demo: https://silent9669.github.io/chucamo-component-kit/
+
 UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design tokens, buttons, cards, segmented controls, stats, progress, empty states, a slide-over panel, and CSS motion (enter, stagger, press, shimmer, confetti). Every animation turns off when the user prefers reduced motion.
 
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.2.0.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -20,6 +22,15 @@ import { Button, Card, Segmented, Stat, PageHeader, SlideOver, burst } from 'chu
 ## Look
 
 The kit follows Apple's Human Interface Guidelines: flat filled buttons, gray-fill secondary buttons and inputs, an iOS-style segmented control, hairline card edges instead of borders, a translucent slide-over panel, and spring-like easing.
+
+## Appearance
+
+Light and dark tokens ship together. Dark applies with `<html data-theme="dark">`, or follows the system when `data-theme` is not set.
+
+```js
+const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system', saved in localStorage
+<ThemeSwitch value={preference} onChange={setPreference} />
+```
 
 ## Fonts
 
@@ -40,6 +51,7 @@ The kit follows Apple's Human Interface Guidelines: flat filled buttons, gray-fi
 | `EmptyState`, `Skeleton` | Empty and loading states |
 | `PageHeader` | Title, subtitle, back control and actions |
 | `SlideOver` | Side panel on desktop, bottom sheet on phones |
+| `ThemeSwitch`, `useTheme`, `applyTheme` | Light / Dark / System appearance |
 | `burst()` | Confetti from a point |
 
 Utility classes: `ck-enter` (fade up), `ck-stagger` (children fade up in turn).
@@ -50,4 +62,5 @@ Utility classes: `ck-enter` (fade up), `ck-stagger` (children fade up in turn).
 npm install
 npm run demo   # http://localhost:4600
 npm run build  # writes dist/, commit it
+npm run pages  # writes docs/ for GitHub Pages, commit it
 ```

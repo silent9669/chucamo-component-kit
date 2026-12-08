@@ -16,5 +16,31 @@
   --ck-ring: 0 0 0 4px rgb(37 99 235 / .3);
   --ck-ease: cubic-bezier(.32, .72, 0, 1);
   --ck-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ck-blue-hover: #3474f0; --ck-thumb: #ffffff; --ck-bg: #f5f5f7;
+  color-scheme: light;
   --ck-fast: 140ms; --ck-base: 220ms; --ck-slow: 420ms;
+}
+
+/* Dark appearance: set <html data-theme="dark">, or leave data-theme off to follow the system. */
+:root[data-theme="dark"] {
+  --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .24); --ck-blue-200: rgb(59 130 246 / .34); --ck-blue-500: #4f8ff7; --ck-blue-600: #3b82f6; --ck-blue-700: #60a5fa;
+  --ck-blue-hover: #4f8ff7; --ck-thumb: #636366; --ck-bg: #000000;
+  --ck-ink: #f5f5f7; --ck-ink-2: #d1d1d6; --ck-ink-3: #98989d; --ck-ink-4: #6e6e73;
+  --ck-line: rgb(255 255 255 / .12); --ck-line-2: rgb(255 255 255 / .07); --ck-fill: #1c1c1e; --ck-gray-fill: rgb(118 118 128 / .24); --ck-gray-fill-2: rgb(118 118 128 / .34);
+  --ck-surface: #1c1c1e; --ck-material: rgb(30 30 32 / .78);
+  --ck-green: #30d158; --ck-green-50: rgb(48 209 88 / .14); --ck-red: #ff453a; --ck-red-50: rgb(255 69 58 / .14); --ck-amber: #ffd60a; --ck-amber-50: rgb(255 214 10 / .14);
+  --ck-shadow-1: 0 0 0 .5px rgb(255 255 255 / .08); --ck-shadow-2: 0 0 0 .5px rgb(255 255 255 / .1), 0 16px 32px -12px rgb(0 0 0 / .6); --ck-shadow-3: 0 0 0 .5px rgb(255 255 255 / .1), 0 24px 64px -12px rgb(0 0 0 / .7);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .24); --ck-blue-200: rgb(59 130 246 / .34); --ck-blue-500: #4f8ff7; --ck-blue-600: #3b82f6; --ck-blue-700: #60a5fa;
+    --ck-blue-hover: #4f8ff7; --ck-thumb: #636366; --ck-bg: #000000;
+    --ck-ink: #f5f5f7; --ck-ink-2: #d1d1d6; --ck-ink-3: #98989d; --ck-ink-4: #6e6e73;
+    --ck-line: rgb(255 255 255 / .12); --ck-line-2: rgb(255 255 255 / .07); --ck-fill: #1c1c1e; --ck-gray-fill: rgb(118 118 128 / .24); --ck-gray-fill-2: rgb(118 118 128 / .34);
+    --ck-surface: #1c1c1e; --ck-material: rgb(30 30 32 / .78);
+    --ck-green: #30d158; --ck-green-50: rgb(48 209 88 / .14); --ck-red: #ff453a; --ck-red-50: rgb(255 69 58 / .14); --ck-amber: #ffd60a; --ck-amber-50: rgb(255 214 10 / .14);
+    --ck-shadow-1: 0 0 0 .5px rgb(255 255 255 / .08); --ck-shadow-2: 0 0 0 .5px rgb(255 255 255 / .1), 0 16px 32px -12px rgb(0 0 0 / .6); --ck-shadow-3: 0 0 0 .5px rgb(255 255 255 / .1), 0 24px 64px -12px rgb(0 0 0 / .7);
+    color-scheme: dark;
+  }
 }

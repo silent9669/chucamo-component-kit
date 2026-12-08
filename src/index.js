@@ -125,3 +125,43 @@ export function burst({ x = window.innerWidth / 2, y = window.innerHeight / 2, c
   document.body.appendChild(layer);
   setTimeout(() => layer.remove(), 1200);
 }
+
+// Appearance: 'light', 'dark' or 'system'. The choice is stored in localStorage and applied as <html data-theme>.
+const THEME_KEY = 'ck-theme';
+const darkQuery = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
+export function getThemePreference() {
+  try { const value = localStorage.getItem(THEME_KEY); return value === 'light' || value === 'dark' ? value : 'system'; } catch { return 'system'; }
+}
+export function resolveTheme(preference = getThemePreference()) {
+  return preference === 'system' ? (darkQuery()?.matches ? 'dark' : 'light') : preference;
+}
+export function applyTheme(preference = getThemePreference()) {
+  try { preference === 'system' ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, preference); } catch { /* private mode */ }
+  const resolved = resolveTheme(preference);
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.style.colorScheme = resolved;
+  return resolved;
+}
+export function useTheme() {
+  const [preference, setPreference] = useState(getThemePreference);
+  const [resolved, setResolved] = useState(() => resolveTheme(preference));
+  useEffect(() => {
+    setResolved(applyTheme(preference));
+    if (preference !== 'system') return undefined;
+    const query = darkQuery();
+    const onChange = () => setResolved(applyTheme('system'));
+    query?.addEventListener?.('change', onChange);
+    return () => query?.removeEventListener?.('change', onChange);
+  }, [preference]);
+  return { preference, resolved, setPreference };
+}
+
+const sun = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>;
+const moon = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>;
+const auto = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>;
+// Light / Dark / System switch. Pair it with useTheme(): <ThemeSwitch value={preference} onChange={setPreference} />.
+export function ThemeSwitch({ value, onChange, compact = false, className }) {
+  const options = [['light', 'Light', sun], ['dark', 'Dark', moon], ['system', 'System', auto]].map(([key, label, icon]) =>
+    ({ value: key, label: compact ? <span className="ck-sr">{label}</span> : label, icon }));
+  return <Segmented label="Appearance" className={cx('ck-theme', className)} value={value} onChange={onChange} options={options} />;
+}
