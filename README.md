@@ -1,0 +1,47 @@
+# chucamo-component-kit
+
+UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design tokens, buttons, cards, segmented controls, stats, progress, empty states, a slide-over panel, and CSS motion (enter, stagger, press, shimmer, confetti). Every animation turns off when the user prefers reduced motion.
+
+## Install
+
+```bash
+npm install github:silent9669/chucamo-component-kit#v0.1.0
+```
+
+```js
+import 'chucamo-component-kit/styles.css';
+import { Button, Card, Segmented, Stat, PageHeader, SlideOver, burst } from 'chucamo-component-kit';
+```
+
+`dist/` is committed, so installing from GitHub needs no build step. React 18 or 19 is a peer dependency.
+
+## Fonts
+
+`--ck-font` uses the system font, so Apple devices show SF Pro, and falls back to Inter / Be Vietnam Pro / Segoe UI. All of them cover Vietnamese. SF Pro itself is not bundled, because Apple's license does not allow serving it on the web. Test-taking screens in the app keep their own Bluebook-style fonts.
+
+## Components
+
+| Component | Notes |
+| --- | --- |
+| `Button` | `variant`: primary, secondary, tinted, ghost, danger · `size`: sm, lg · `icon`, `count`, `loading`, `as` (e.g. a router `Link`) |
+| `IconButton` | Icon-only button with an accessible `label` |
+| `Card` | `interactive` lifts on hover |
+| `Segmented` | Sliding-thumb control; radios by default, links via `renderLink` |
+| `Field`, `Input`, `Textarea`, `Select` | Form controls |
+| `Badge` | `tone`: blue, green, red, amber |
+| `Stat` | Number tile; `accent` for the blue hero tile |
+| `Progress`, `Ring` | Bar and ring progress |
+| `EmptyState`, `Skeleton` | Empty and loading states |
+| `PageHeader` | Title, subtitle, back control and actions |
+| `SlideOver` | Side panel on desktop, bottom sheet on phones |
+| `burst()` | Confetti from a point |
+
+Utility classes: `ck-enter` (fade up), `ck-stagger` (children fade up in turn).
+
+## Develop
+
+```bash
+npm install
+npm run demo   # http://localhost:4600
+npm run build  # writes dist/, commit it
+```

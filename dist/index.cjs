@@ -1,0 +1,212 @@
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// src/index.js
+var index_exports = {};
+__export(index_exports, {
+  Badge: () => Badge,
+  Button: () => Button,
+  Card: () => Card,
+  EmptyState: () => EmptyState,
+  Field: () => Field,
+  IconButton: () => IconButton,
+  Input: () => Input,
+  PageHeader: () => PageHeader,
+  Progress: () => Progress,
+  Ring: () => Ring,
+  Segmented: () => Segmented,
+  Select: () => Select,
+  Skeleton: () => Skeleton,
+  SlideOver: () => SlideOver,
+  Stat: () => Stat,
+  Textarea: () => Textarea,
+  burst: () => burst
+});
+module.exports = __toCommonJS(index_exports);
+var import_react = __toESM(require("react"), 1);
+var import_react_dom = require("react-dom");
+var import_jsx_runtime = require("react/jsx-runtime");
+var cx = (...parts) => parts.filter(Boolean).join(" ");
+var Button = (0, import_react.forwardRef)(function Button2({ as: Tag = "button", variant = "primary", size, icon, count, loading = false, className, children, type, disabled, ...props }, ref) {
+  const iconOnly = !children && icon;
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    Tag,
+    {
+      ref,
+      type: Tag === "button" ? type || "button" : void 0,
+      disabled: Tag === "button" ? disabled || loading : void 0,
+      "aria-busy": loading || void 0,
+      className: cx("ck-btn", `ck-btn--${variant}`, size && `ck-btn--${size}`, iconOnly && "ck-btn--icon", className),
+      ...props,
+      children: [
+        loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-spinner", "aria-hidden": "true" }) : icon,
+        children,
+        count != null && count !== 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-btn__count", children: count })
+      ]
+    }
+  );
+});
+function IconButton({ label, icon, variant = "ghost", size = "sm", ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, { variant, size, icon, "aria-label": label, title: label, ...props });
+}
+function Card({ as: Tag = "div", interactive = false, pad = true, className, children, ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: cx("ck-card", pad && "ck-card--pad", interactive && "ck-card--interactive", className), ...props, children });
+}
+function Segmented({ options, value, onChange, label, className, renderLink }) {
+  const ref = (0, import_react.useRef)(null);
+  const [thumb, setThumb] = (0, import_react.useState)(null);
+  (0, import_react.useLayoutEffect)(() => {
+    var _a;
+    const active = (_a = ref.current) == null ? void 0 : _a.querySelector('[data-active="true"]');
+    if (active) setThumb({ left: active.offsetLeft, width: active.offsetWidth });
+  }, [value, options]);
+  (0, import_react.useEffect)(() => {
+    const onResize = () => {
+      var _a;
+      const active = (_a = ref.current) == null ? void 0 : _a.querySelector('[data-active="true"]');
+      if (active) setThumb({ left: active.offsetLeft, width: active.offsetWidth });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx("ck-seg", className), children: [
+    thumb && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-seg__thumb", style: { left: thumb.left, width: thumb.width }, "aria-hidden": "true" }),
+    options.map((option) => {
+      const active = option.value === value;
+      const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+        option.icon,
+        option.label
+      ] });
+      if (renderLink) return import_react.default.cloneElement(renderLink(option, content), { key: option.value, "data-active": active, "aria-current": active ? "page" : void 0 });
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", role: "radio", "aria-checked": active, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), children: content }, option.value);
+    })
+  ] });
+}
+function Field({ label, htmlFor, hint, children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-field", children: [
+    label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "ck-label", htmlFor, children: label }),
+    children,
+    hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-card__sub", children: hint })
+  ] });
+}
+var Input = (0, import_react.forwardRef)(function Input2({ className, ...props }, ref) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { ref, className: cx("ck-input", className), ...props });
+});
+var Textarea = (0, import_react.forwardRef)(function Textarea2({ className, ...props }, ref) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { ref, className: cx("ck-input", className), ...props });
+});
+var Select = (0, import_react.forwardRef)(function Select2({ className, children, ...props }, ref) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { ref, className: cx("ck-input", className), ...props, children });
+});
+function Badge({ tone, className, children, ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx("ck-badge", tone && `ck-badge--${tone}`, className), ...props, children });
+}
+function Stat({ label, value, hint, icon, accent = false, className }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-stat", accent && "ck-stat--accent", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ck-stat__label", children: [
+      icon,
+      label
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { className: "ck-stat__value", children: value }),
+    hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-stat__hint", children: hint })
+  ] });
+}
+function Progress({ value = 0, max = 100, label }) {
+  const percent = max ? Math.max(0, Math.min(100, value / max * 100)) : 0;
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-progress", role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": value, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { width: `${percent}%` } }) });
+}
+function Ring({ value = 0, size = 56, children, label }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-ring", role: "img", "aria-label": label || `${Math.round(value)}%`, style: { "--value": Math.max(0, Math.min(100, value)), "--size": `${size}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: children != null ? children : `${Math.round(value)}%` }) });
+}
+function EmptyState({ icon, title, children, action }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-empty", children: [
+    icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-empty__icon", "aria-hidden": "true", children: icon }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: title }),
+    children && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children }),
+    action
+  ] });
+}
+function Skeleton({ height = 16, width = "100%", className }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: cx("ck-skeleton", className), style: { height, width }, "aria-hidden": "true" });
+}
+function PageHeader({ title, subtitle, back, actions, children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "ck-header", children: [
+    back,
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-header__titles", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: title }),
+      subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ck-header__sub", children: subtitle })
+    ] }),
+    actions && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-header__actions", children: actions }),
+    children
+  ] });
+}
+function SlideOver({ open, title, onClose, footer, children, label }) {
+  const ref = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    var _a;
+    if (!open) return void 0;
+    const previous = document.activeElement;
+    (_a = ref.current) == null ? void 0 : _a.focus();
+    const onKey = (event) => {
+      if (event.key === "Escape") onClose == null ? void 0 : onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      var _a2;
+      document.removeEventListener("keydown", onKey);
+      (_a2 = previous == null ? void 0 : previous.focus) == null ? void 0 : _a2.call(previous);
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-panel-backdrop", onClick: onClose, "aria-hidden": "true" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", { ref, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": label || (typeof title === "string" ? title : void 0), className: "ck ck-panel", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-panel__head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconButton, { label: "Close", onClick: onClose, icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M18 6 6 18M6 6l12 12" }) }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-panel__body", children }),
+      footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-panel__foot", children: footer })
+    ] })
+  ] }), document.body);
+}
+var COLORS = ["#2563eb", "#60a5fa", "#f59e0b", "#10b981", "#f43f5e", "#a855f7"];
+function burst({ x = window.innerWidth / 2, y = window.innerHeight / 2, count = 36 } = {}) {
+  var _a;
+  if (typeof window === "undefined" || ((_a = window.matchMedia) == null ? void 0 : _a.call(window, "(prefers-reduced-motion: reduce)").matches)) return;
+  const layer = document.createElement("div");
+  layer.className = "ck-burst";
+  for (let i = 0; i < count; i += 1) {
+    const piece = document.createElement("i");
+    const angle = Math.random() * Math.PI * 2, distance = 120 + Math.random() * 220;
+    piece.style.cssText = `--x:${x}px;--y:${y}px;--dx:${Math.cos(angle) * distance}px;--dy:${Math.sin(angle) * distance + 140}px;--r:${Math.random() * 720 - 360}deg;--c:${COLORS[i % COLORS.length]}`;
+    layer.appendChild(piece);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 1200);
+}
