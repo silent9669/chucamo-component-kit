@@ -5,7 +5,7 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.1.0.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -16,6 +16,10 @@ import { Button, Card, Segmented, Stat, PageHeader, SlideOver, burst } from 'chu
 ```
 
 `dist/` is committed, so installing from GitHub needs no build step. React 18 or 19 is a peer dependency.
+
+## Look
+
+The kit follows Apple's Human Interface Guidelines: flat filled buttons, gray-fill secondary buttons and inputs, an iOS-style segmented control, hairline card edges instead of borders, a translucent slide-over panel, and spring-like easing.
 
 ## Fonts
 
