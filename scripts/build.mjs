@@ -8,6 +8,15 @@ await build({ ...shared, format: 'esm', outfile: 'dist/index.js' });
 await build({ ...shared, format: 'cjs', outfile: 'dist/index.cjs' });
 writeFileSync('dist/styles.css', ['src/tokens.css', 'src/components.css'].map(file => readFileSync(file, 'utf8')).join('\n'));
 
+// GitHub Pages site in docs/: the demo bundled with React, plus the stylesheet.
+if (process.argv.includes('--pages')) {
+  mkdirSync('docs/dist', { recursive: true });
+  writeFileSync('docs/dist/styles.css', readFileSync('dist/styles.css', 'utf8'));
+  writeFileSync('docs/index.html', readFileSync('demo/index.html', 'utf8'));
+  writeFileSync('docs/.nojekyll', '');
+  await build({ entryPoints: ['demo/main.js'], bundle: true, minify: true, jsx: 'automatic', loader: { '.js': 'jsx' }, define: { 'process.env.NODE_ENV': '"production"' }, outfile: 'docs/dist/demo.js', logLevel: 'info' });
+}
+
 if (process.argv.includes('--demo')) {
   mkdirSync('demo/dist', { recursive: true });
   writeFileSync('demo/dist/styles.css', readFileSync('dist/styles.css', 'utf8'));

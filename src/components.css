@@ -7,7 +7,7 @@
 .ck-btn--sm { --h: 30px; padding: 0 12px; font-size: 13px; border-radius: var(--ck-pill); }
 .ck-btn--lg { --h: 50px; padding: 0 22px; font-size: 17px; border-radius: 14px; }
 .ck-btn--primary { color: #fff; background: var(--ck-blue-600); }
-.ck-btn--primary:hover:not(:disabled) { background: #3474f0; }
+.ck-btn--primary:hover:not(:disabled) { background: var(--ck-blue-hover); }
 .ck-btn--secondary { color: var(--ck-blue-600); background: var(--ck-gray-fill); }
 .ck-btn--secondary:hover:not(:disabled) { background: var(--ck-gray-fill-2); }
 .ck-btn--tinted { color: var(--ck-blue-600); background: rgb(37 99 235 / .12); }
@@ -31,7 +31,7 @@
 .ck-card__sub { margin-top: 2px; font-size: 13px; color: var(--ck-ink-3); }
 
 .ck-seg { position: relative; display: inline-flex; padding: 2px; gap: 0; border-radius: 9px; background: rgb(118 118 128 / .12); isolation: isolate; }
-.ck-seg__thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; border-radius: 7px; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04), 0 0 0 .5px rgb(0 0 0 / .04); transition: left var(--ck-base) var(--ck-ease), width var(--ck-base) var(--ck-ease); }
+.ck-seg__thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; border-radius: 7px; background: var(--ck-thumb); box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04), 0 0 0 .5px rgb(0 0 0 / .04); transition: left var(--ck-base) var(--ck-ease), width var(--ck-base) var(--ck-ease); }
 .ck-seg button, .ck-seg a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 7px; font: 500 13px/1 var(--ck-font); color: var(--ck-ink); white-space: nowrap; transition: color var(--ck-fast); }
 .ck-seg button svg, .ck-seg a svg { width: 15px; height: 15px; }
 .ck-seg [aria-checked="true"], .ck-seg [aria-current="page"], .ck-seg [aria-selected="true"] { font-weight: 600; }
@@ -73,7 +73,7 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 .ck-empty h3 { font: 700 16px var(--ck-font-display); color: var(--ck-ink); }
 .ck-empty p { max-width: 380px; font-size: 14px; color: var(--ck-ink-3); }
 
-.ck-skeleton { border-radius: var(--ck-radius); background: linear-gradient(90deg, #f1f4f8 0%, #f8fafc 40%, #f1f4f8 80%); background-size: 200% 100%; animation: ck-shimmer 1.3s linear infinite; }
+.ck-skeleton { border-radius: var(--ck-radius); background: linear-gradient(90deg, var(--ck-gray-fill) 0%, var(--ck-line-2) 40%, var(--ck-gray-fill) 80%); background-size: 200% 100%; animation: ck-shimmer 1.3s linear infinite; }
 @keyframes ck-shimmer { to { background-position: -200% 0; } }
 
 .ck-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 20px; }
@@ -112,3 +112,7 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 .ck-seg button, .ck-seg a { border: 0; background: none; cursor: pointer; text-decoration: none; }
 .ck-empty h3, .ck-empty p, .ck-header h1, .ck-header__sub, .ck-card__title, .ck-card__sub, .ck-panel__head h2 { margin: 0; }
 .ck-btn { text-decoration: none; }
+
+.ck-theme { display: inline-flex; }
+.ck-theme svg { width: 15px; height: 15px; }
+.ck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
