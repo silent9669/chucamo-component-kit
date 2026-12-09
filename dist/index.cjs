@@ -29,24 +29,40 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/index.js
 var index_exports = {};
 __export(index_exports, {
+  Alert: () => Alert,
+  Avatar: () => Avatar,
+  BackLink: () => BackLink,
   Badge: () => Badge,
+  Breadcrumbs: () => Breadcrumbs,
   Button: () => Button,
   Card: () => Card,
+  Checkbox: () => Checkbox,
+  Chip: () => Chip,
+  Dialog: () => Dialog,
+  Divider: () => Divider,
   EmptyState: () => EmptyState,
   Field: () => Field,
   IconButton: () => IconButton,
   IconTile: () => IconTile,
   Input: () => Input,
+  Kbd: () => Kbd,
+  Menu: () => Menu,
   PageHeader: () => PageHeader,
+  Pagination: () => Pagination,
   Progress: () => Progress,
+  RadioGroup: () => RadioGroup,
   Ring: () => Ring,
   Segmented: () => Segmented,
   Select: () => Select,
   Skeleton: () => Skeleton,
   SlideOver: () => SlideOver,
+  Spinner: () => Spinner,
   Stat: () => Stat,
+  Switch: () => Switch,
+  Table: () => Table,
   Textarea: () => Textarea,
   ThemeSwitch: () => ThemeSwitch,
+  Tooltip: () => Tooltip,
   applyTheme: () => applyTheme,
   burst: () => burst,
   getThemePreference: () => getThemePreference,
@@ -109,10 +125,11 @@ function Segmented({ options, value, onChange, label, className, renderLink }) {
       const active = option.value === value;
       const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         option.icon,
-        option.label
+        option.label,
+        option.suffix
       ] });
       if (renderLink) return import_react.default.cloneElement(renderLink(option, content), { key: option.value, "data-active": active, "aria-current": active ? "page" : void 0 });
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", role: "radio", "aria-checked": active, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), children: content }, option.value);
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", role: "radio", "aria-checked": active, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), ...option.attrs, children: content }, option.value);
     })
   ] });
 }
@@ -272,4 +289,183 @@ var auto = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { viewBox: "0 0 2
 function ThemeSwitch({ value, onChange, compact = false, className }) {
   const options = [["light", "Light", sun], ["dark", "Dark", moon], ["system", "System", auto]].map(([key, label, icon]) => ({ value: key, label: compact ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-sr", children: label }) : label, icon }));
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Segmented, { label: "Appearance", className: cx("ck-theme", className), value, onChange, options });
+}
+function Checkbox({ checked = false, indeterminate = false, onChange, label, hint, disabled, className, id, ...props }) {
+  const ref = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate;
+  }, [indeterminate]);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: cx("ck-check", disabled && "is-disabled", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { ref, id, type: "checkbox", checked, disabled, onChange: (event) => onChange == null ? void 0 : onChange(event.target.checked, event), ...props }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-check__box", "aria-hidden": "true" }),
+    (label || hint) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ck-check__text", children: [
+      label,
+      hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: hint })
+    ] })
+  ] });
+}
+function Switch({ checked = false, onChange, label, disabled, className, ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: cx("ck-switch", disabled && "is-disabled", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { type: "checkbox", role: "switch", checked, "aria-checked": checked, disabled, onChange: (event) => onChange == null ? void 0 : onChange(event.target.checked, event), ...props }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-switch__track", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}) }),
+    label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-switch__label", children: label })
+  ] });
+}
+function RadioGroup({ name, value, onChange, options, label, variant = "list", className }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { role: "radiogroup", "aria-label": label, className: cx("ck-radios", `ck-radios--${variant}`, className), children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: cx("ck-radio", option.value === value && "is-checked", option.disabled && "is-disabled"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { type: "radio", name, value: option.value, checked: option.value === value, disabled: option.disabled, onChange: () => onChange == null ? void 0 : onChange(option.value) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-radio__dot", "aria-hidden": "true" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ck-radio__text", children: [
+      option.label,
+      option.hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: option.hint })
+    ] })
+  ] }, option.value)) });
+}
+function Chip({ selected = false, onClick, icon, count, children, className, ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", "aria-pressed": selected, onClick, className: cx("ck-chip", className), ...props, children: [
+    icon,
+    children,
+    count != null && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-chip__count", children: count })
+  ] });
+}
+function Menu({ trigger, items, label = "More actions", align = "end", className }) {
+  const [open, setOpen] = (0, import_react.useState)(false);
+  const root = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    if (!open) return void 0;
+    const close = (event) => {
+      var _a;
+      if (!((_a = root.current) == null ? void 0 : _a.contains(event.target))) setOpen(false);
+    };
+    const key = (event) => {
+      var _a, _b, _c;
+      if (event.key === "Escape") {
+        setOpen(false);
+        (_b = (_a = root.current) == null ? void 0 : _a.querySelector("[aria-haspopup]")) == null ? void 0 : _b.focus();
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const list = [...root.current.querySelectorAll('[role="menuitem"]:not([disabled])')];
+        const at = list.indexOf(document.activeElement);
+        (_c = list[(at + (event.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]) == null ? void 0 : _c.focus();
+      }
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", key);
+    requestAnimationFrame(() => {
+      var _a, _b;
+      return (_b = (_a = root.current) == null ? void 0 : _a.querySelector('[role="menuitem"]:not([disabled])')) == null ? void 0 : _b.focus();
+    });
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref: root, className: cx("ck-menu", className), children: [
+    import_react.default.cloneElement(trigger, { "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen(!open) }),
+    open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { role: "menu", "aria-label": label, className: cx("ck-menu__list", `ck-menu__list--${align}`), children: items.map((item, index) => item === "divider" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "ck-menu__divider" }, index) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+      "button",
+      {
+        type: "button",
+        role: "menuitem",
+        disabled: item.disabled,
+        className: cx("ck-menu__item", item.danger && "is-danger"),
+        onClick: () => {
+          var _a;
+          setOpen(false);
+          (_a = item.onSelect) == null ? void 0 : _a.call(item);
+        },
+        children: [
+          item.icon,
+          item.label
+        ]
+      },
+      item.label
+    )) })
+  ] });
+}
+function Tooltip({ label, children, side = "top" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx("ck-tooltip", `ck-tooltip--${side}`), "data-tip": label, children });
+}
+function Dialog({ open, title, onClose, footer, children, tone }) {
+  const ref = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    if (!open) return void 0;
+    const previous = document.activeElement;
+    const onKey = (event) => event.key === "Escape" && (onClose == null ? void 0 : onClose());
+    document.addEventListener("keydown", onKey);
+    requestAnimationFrame(() => {
+      var _a, _b;
+      return (_b = (_a = ref.current) == null ? void 0 : _a.querySelector("button, input, select, textarea, [tabindex]")) == null ? void 0 : _b.focus();
+    });
+    return () => {
+      var _a;
+      document.removeEventListener("keydown", onKey);
+      (_a = previous == null ? void 0 : previous.focus) == null ? void 0 : _a.call(previous);
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck ck-dialog-root", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-dialog__backdrop", onClick: onClose }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { ref, role: tone === "danger" ? "alertdialog" : "dialog", "aria-modal": "true", "aria-labelledby": "ck-dialog-title", className: "ck-dialog", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "ck-dialog-title", children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-dialog__body", children }),
+      footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", { className: "ck-dialog__footer", children: footer })
+    ] })
+  ] }), document.body);
+}
+function Alert({ tone = "info", title, icon, children, action, className }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { role: tone === "danger" ? "alert" : "status", className: cx("ck-alert", `ck-alert--${tone}`, className), children: [
+    icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-alert__icon", "aria-hidden": "true", children: icon }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-alert__text", children: [
+      title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: title }),
+      children
+    ] }),
+    action
+  ] });
+}
+function Spinner({ size = 18, label = "Loading" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-spinner ck-spinner--standalone", style: { width: size, height: size }, role: "status", "aria-label": label });
+}
+function BackLink({ as: Tag = "a", children = "Back", icon, className, ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tag, { className: cx("ck-back", className), ...props, children: [
+    icon || /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m15 18-6-6 6-6" }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children })
+  ] });
+}
+function Breadcrumbs({ items, label = "Breadcrumb" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", { "aria-label": label, className: "ck-crumbs", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", { children: items.map((item, index) => {
+    const last = index === items.length - 1;
+    const { label: text, as: Tag = "a", ...props } = item;
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: last ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { "aria-current": "page", children: text }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { ...props, children: text }) }, index);
+  }) }) });
+}
+function Pagination({ page, pages, onChange, label = "Pages" }) {
+  if (pages <= 1) return null;
+  const list = [...new Set([1, page - 1, page, page + 1, pages].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", { "aria-label": label, className: "ck-pages", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: page <= 1, onClick: () => onChange(page - 1), "aria-label": "Previous page", children: "\u2039" }),
+    list.map((n, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.default.Fragment, { children: [
+      i > 0 && n - list[i - 1] > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { "aria-hidden": "true", children: "\u2026" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", "aria-current": n === page ? "page" : void 0, onClick: () => onChange(n), children: n })
+    ] }, n)),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", disabled: page >= pages, onClick: () => onChange(page + 1), "aria-label": "Next page", children: "\u203A" })
+  ] });
+}
+function Avatar({ name = "", src, size = 32, className }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx("ck-avatar", className), style: { width: size, height: size, fontSize: size * 0.4 }, "aria-label": name || void 0, role: name ? "img" : void 0, children: src ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { src, alt: "" }) : initials });
+}
+function Kbd({ children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("kbd", { className: "ck-kbd", children });
+}
+function Divider({ label }) {
+  return label ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-divider ck-divider--label", role: "separator", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label }) }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("hr", { className: "ck-divider" });
+}
+function Table({ columns, rows, rowKey = (row) => row.id, empty = "Nothing here yet.", caption }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-table-wrap", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "ck-table", children: [
+    caption && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("caption", { children: caption }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: columns.map((column) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { scope: "col", style: { textAlign: column.align }, children: column.label }, column.key)) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.length ? rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: columns.map((column) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { style: { textAlign: column.align }, children: column.render ? column.render(row, index) : row[column.key] }, column.key)) }, rowKey(row, index))) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { colSpan: columns.length, className: "ck-table__empty", children: empty }) }) })
+  ] }) });
 }
