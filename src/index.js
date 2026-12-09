@@ -17,12 +17,12 @@ export function IconButton({ label, icon, variant = 'ghost', size = 'sm', ...pro
   return <Button variant={variant} size={size} icon={icon} aria-label={label} title={label} {...props} />;
 }
 
-// `spine` draws the coloured edge used by notebook and overview cards.
-export function Card({ as: Tag = 'div', interactive = false, pad = true, spine, className, style, children, ...props }) {
-  return <Tag className={cx('ck-card', pad && 'ck-card--pad', interactive && 'ck-card--interactive', spine && 'ck-card--spine', className)} style={spine ? { '--ck-spine': spine, ...style } : style} {...props}>{children}</Tag>;
+export function Card({ as: Tag = 'div', interactive = false, pad = true, className, children, ...props }) {
+  return <Tag className={cx('ck-card', pad && 'ck-card--pad', interactive && 'ck-card--interactive', className)} {...props}>{children}</Tag>;
 }
 
-// Rounded square behind an icon. Neutral by default; use one accent tone per view, only where it carries meaning.
+// Rounded square behind an icon, tinted to match what the icon means:
+// amber/yellow trophies and coins, orange streaks, green done, blue review, red targets, violet calendars.
 export function IconTile({ icon, tone = 'neutral', size = 'md', className }) {
   return <span className={cx('ck-icon-tile', `ck-icon-tile--${tone}`, size !== 'md' && `ck-icon-tile--${size}`, className)} aria-hidden="true">{icon}</span>;
 }

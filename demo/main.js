@@ -67,7 +67,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><span>C</span><b>Chucamo kit</b><small>v0.3.2</small></div>
+      <div className="docs-brand"><span>C</span><b>Chucamo kit</b><small>v0.3.3</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -78,7 +78,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.2.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.3.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -108,9 +108,9 @@ function App() {
         </Demo>
       </Section>
 
-      <Section id="icons" title="Icons" lead="Apple does not license SF Symbols for the web, so the app uses Lucide: thin, rounded strokes close to SF Symbols. Card icons sit in a neutral tile; give one tile per view the accent, and keep strong colour for meaning (streak, status).">
+      <Section id="icons" title="Icons" lead="Apple does not license SF Symbols for the web, so the app uses Lucide: thin, rounded strokes close to SF Symbols. Each icon sits in a tile tinted by what it means: yellow trophy for mastery, orange flame for streaks, green check for done, blue for review, red target for accuracy.">
         <Demo>
-          {[['neutral', <Target />], ['blue', <Timer />], ['green', <Trophy />], ['amber', <Layers />], ['rose', <BookOpen />], ['orange', <Flame />]].map(([tone, icon]) =>
+          {[['blue', <RotateCcw />], ['green', <Check />], ['yellow', <Trophy />], ['orange', <Flame />], ['red', <Target />], ['violet', <CalendarDays />], ['teal', <Timer />], ['rose', <BookOpen />], ['neutral', <Layers />]].map(([tone, icon]) =>
             <div key={tone} className="docs-tile"><IconTile tone={tone} size="lg" icon={icon} /><code>{tone}</code></div>)}
         </Demo>
         <Demo code={'<IconTile tone="violet" icon={<CalendarDays />} />  // size="sm" | "md" | "lg"'}>
@@ -152,11 +152,11 @@ function App() {
         </Demo>
       </Section>
 
-      <Section id="cards" title="Cards" lead="Surfaces with a hairline edge. A spine marks a notebook color; interactive cards lift on hover.">
+      <Section id="cards" title="Cards" lead="Surfaces with a hairline edge. Interactive cards lift on hover; a notebook colour is a small dot by the title.">
         <div className="docs-grid3">
           <Card><h3 className="ck-card__title">Plain card</h3><p className="docs-muted">Content on a surface.</p></Card>
           <Card interactive tabIndex={0}><h3 className="ck-card__title">Interactive</h3><p className="docs-muted">Hover or focus me.</p></Card>
-          <Card spine="#f43f5e"><h3 className="ck-card__title">With spine</h3><p className="docs-muted">{'<Card spine="#f43f5e">'}</p></Card>
+          <Card><h3 className="ck-card__title"><span className="docs-dot" style={{ background: '#f43f5e' }} />With a colour dot</h3><p className="docs-muted">Notebook colour as a dot by the title.</p></Card>
         </div>
       </Section>
 
@@ -165,7 +165,7 @@ function App() {
           <Stat accent label="Cards left today" value="12" hint="4 new · 8 due" />
           <Stat label="Retention" value="86%" hint="last 30 days" icon={<Timer />} />
           <Card className="docs-row"><Ring value={72} label="72% mastered" /><div><b>Math traps</b><Progress value={3} max={9} label="3 of 9" /></div></Card>
-          <Card className="docs-row"><IconTile icon={<Trophy />} /><div><small className="docs-muted">Mastered</small><b className="docs-big">40%</b></div></Card>
+          <Card className="docs-row"><IconTile tone="yellow" icon={<Trophy />} /><div><small className="docs-muted">Mastered</small><b className="docs-big">40%</b></div></Card>
         </div>
       </Section>
 
@@ -221,23 +221,23 @@ function App() {
       </Section>
 
       <Section id="heatmap" title="Activity heatmap" lead="A full year in 53 columns that shrink to fit, never scroll.">
-        <Card><h3 className="docs-card-title"><IconTile size="sm" icon={<CalendarDays />} />Activity</h3><Heatmap /></Card>
+        <Card><h3 className="docs-card-title"><IconTile tone="violet" size="sm" icon={<CalendarDays />} />Activity</h3><Heatmap /></Card>
       </Section>
 
       <Section id="notebooks" title="Notebook cards" lead="Error Logs: the overview tiles and the notebooks share one card shape.">
         <div className="docs-grid4">
-          {[['blue', RotateCcw, 'To review', '2'], ['neutral', Trophy, 'Mastered', '0%'], ['neutral', Target, 'Redo accuracy', '—'], ['neutral', Clock3, 'Added this week', '2']].map(([tone, Icon, label, value]) =>
+          {[['blue', RotateCcw, 'To review', '2'], ['yellow', Trophy, 'Mastered', '0%'], ['red', Target, 'Redo accuracy', '—'], ['green', Clock3, 'Added this week', '2']].map(([tone, Icon, label, value]) =>
             <Card key={label} className="docs-row"><IconTile tone={tone} icon={<Icon />} /><div><small className="docs-muted">{label}</small><b className="docs-big">{value}</b></div></Card>)}
         </div>
         <div className="docs-grid3" style={{ marginTop: 12 }}>
-          <Card spine="#f43f5e" interactive><h3 className="ck-card__title">Words in context</h3><p className="docs-muted">2 questions · <b>2 to review</b></p><Progress value={0} label="0 mastered" />
+          <Card interactive><h3 className="ck-card__title"><span className="docs-dot" style={{ background: '#f43f5e' }} />Words in context</h3><p className="docs-muted">2 questions · <b>2 to review</b></p><Progress value={0} label="0 mastered" />
             <div className="docs-chips docs-chips--static"><span>Vocabulary 1</span><span>Misread 1</span></div><Button size="sm" variant="tinted" icon={<Play />}>Practice</Button></Card>
-          <Card spine="#f59e0b" interactive><h3 className="ck-card__title">Math traps</h3><p className="docs-muted">0 questions</p><Progress value={0} label="Empty" /></Card>
+          <Card interactive><h3 className="ck-card__title"><span className="docs-dot" style={{ background: '#f59e0b' }} />Math traps</h3><p className="docs-muted">0 questions</p><Progress value={0} label="Empty" /></Card>
           <Card className="docs-new"><IconTile tone="blue" size="lg" icon={<Plus />} /><b>Custom test</b><small className="docs-muted">Mix notebooks, sections and length.</small></Card>
         </div>
-        <Card style={{ marginTop: 12 }}><h3 className="docs-card-title"><IconTile size="sm" icon={<Shapes />} />Why you miss questions</h3>
+        <Card style={{ marginTop: 12 }}><h3 className="docs-card-title"><IconTile tone="rose" size="sm" icon={<Shapes />} />Why you miss questions</h3>
           {[['Vocabulary', 3], ['Misread', 2], ['Time pressure', 1]].map(([name, count]) => <div key={name} className="docs-bar"><span>{name}</span><Progress value={count} max={3} label={name} /><b>{count}</b></div>)}
-          <h3 className="docs-card-title" style={{ marginTop: 16 }}><IconTile size="sm" icon={<ChartColumn />} />Added per week</h3>
+          <h3 className="docs-card-title" style={{ marginTop: 16 }}><IconTile tone="blue" size="sm" icon={<ChartColumn />} />Added per week</h3>
           <div className="docs-weeks">{[0, 1, 0, 0, 2, 0, 1, 4].map((count, i) => <i key={i} style={{ height: `${Math.max(6, count * 25)}%` }} />)}</div>
         </Card>
       </Section>

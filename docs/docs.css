@@ -42,7 +42,7 @@ body { margin: 0; background: var(--ck-bg); color: var(--ck-ink); font-family: v
 .docs-form { display: grid; gap: 14px; max-width: 460px; }
 .docs-grid2, .docs-grid3, .docs-grid4 { display: grid; gap: 12px; }
 .docs-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .docs-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .docs-grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.docs-row { display: flex; align-items: center; gap: 12px; } .docs-row > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.docs-row { display: flex; align-items: center; gap: 12px; } .docs-row > div:not(.ck-ring) { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .docs-float-stage { position: relative; display: grid; place-items: center; min-height: 300px; padding: 20px; border-radius: var(--ck-radius-lg); background: repeating-linear-gradient(135deg, var(--ck-fill) 0 12px, var(--ck-gray-fill) 12px 13px); }
 .docs-float { width: min(380px, 100%); overflow: hidden; border-radius: 18px; background: var(--ck-surface); box-shadow: var(--ck-shadow-3); animation: ck-fade-up 260ms var(--ck-ease) both; }
 .docs-float header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 14px; border-bottom: 1px solid var(--ck-line); cursor: grab; }
@@ -103,3 +103,4 @@ body { margin: 0; background: var(--ck-bg); color: var(--ck-ink); font-family: v
   .docs-type > div { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (max-width: 560px) { .docs-grid2, .docs-grid3, .docs-grid4 { grid-template-columns: 1fr; } .docs-streak ol { margin-left: 0; } }
+.docs-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; }
