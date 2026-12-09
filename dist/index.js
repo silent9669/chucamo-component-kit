@@ -25,8 +25,11 @@ var Button = forwardRef(function Button2({ as: Tag = "button", variant = "primar
 function IconButton({ label, icon, variant = "ghost", size = "sm", ...props }) {
   return /* @__PURE__ */ jsx(Button, { variant, size, icon, "aria-label": label, title: label, ...props });
 }
-function Card({ as: Tag = "div", interactive = false, pad = true, className, children, ...props }) {
-  return /* @__PURE__ */ jsx(Tag, { className: cx("ck-card", pad && "ck-card--pad", interactive && "ck-card--interactive", className), ...props, children });
+function Card({ as: Tag = "div", interactive = false, pad = true, spine, className, style, children, ...props }) {
+  return /* @__PURE__ */ jsx(Tag, { className: cx("ck-card", pad && "ck-card--pad", interactive && "ck-card--interactive", spine && "ck-card--spine", className), style: spine ? { "--ck-spine": spine, ...style } : style, ...props, children });
+}
+function IconTile({ icon, tone = "blue", size = "md", className }) {
+  return /* @__PURE__ */ jsx("span", { className: cx("ck-icon-tile", `ck-icon-tile--${tone}`, size !== "md" && `ck-icon-tile--${size}`, className), "aria-hidden": "true", children: icon });
 }
 function Segmented({ options, value, onChange, label, className, renderLink }) {
   const ref = useRef(null);
@@ -222,6 +225,7 @@ export {
   EmptyState,
   Field,
   IconButton,
+  IconTile,
   Input,
   PageHeader,
   Progress,

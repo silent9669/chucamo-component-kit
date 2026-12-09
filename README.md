@@ -7,7 +7,7 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.0.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.1.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -52,6 +52,7 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `PageHeader` | Title, subtitle, back control and actions |
 | `SlideOver` | Side panel on desktop, bottom sheet on phones |
 | `ThemeSwitch`, `useTheme`, `applyTheme` | Light / Dark / System appearance |
+| `IconTile` | Tinted square behind a card icon |
 | `burst()` | Confetti from a point |
 
 Utility classes: `ck-enter` (fade up), `ck-stagger` (children fade up in turn).

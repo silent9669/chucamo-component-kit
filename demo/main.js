@@ -1,31 +1,271 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ThemeSwitch, useTheme, Badge, Button, Card, EmptyState, Field, Input, PageHeader, Progress, Ring, Segmented, SlideOver, Stat, Skeleton, burst } from '../src/index.js';
+import {
+  BookOpen, CalendarDays, Check, ChartColumn, Clock3, Flame, GripHorizontal, Layers, LayoutDashboard, Library, Minus, NotebookPen, Pencil,
+  Play, Plus, RotateCcw, Search, Shapes, Shuffle, Target, Timer, Trash2, Trophy, Upload, X
+} from 'lucide-react';
+import {
+  Badge, Button, Card, EmptyState, Field, IconButton, IconTile, Input, PageHeader, Progress, Ring, Segmented, Select, Skeleton, SlideOver, Stat,
+  Textarea, ThemeSwitch, burst, useTheme
+} from '../src/index.js';
 
-function Demo() {
-  const [tab, setTab] = useState('mine');
-  const [open, setOpen] = useState(false);
-  const theme = useTheme();
-  return <main style={{ maxWidth: 1040, margin: '0 auto', padding: 32, display: 'grid', gap: 24 }}>
-    <PageHeader title="Chucamo component kit" subtitle="Tokens, controls and motion for the Chucamo web app"
-      actions={<><ThemeSwitch value={theme.preference} onChange={theme.setPreference} /><Button variant="secondary" onClick={() => setOpen(true)}>Open panel</Button><Button onClick={event => burst({ x: event.clientX, y: event.clientY })}>Celebrate</Button></>} />
-    <Segmented label="View" value={tab} onChange={setTab} options={[{ value: 'mine', label: 'My sets' }, { value: 'library', label: 'Library' }, { value: 'practice', label: 'Practice' }]} />
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Button>Primary</Button><Button variant="secondary">Secondary</Button><Button variant="tinted">Tinted</Button><Button variant="ghost">Ghost</Button>
-      <Button variant="danger">Delete</Button><Button loading>Saving</Button><Button size="sm">Small</Button><Button size="lg" count={6}>Study</Button>
-    </div>
-    <div className="ck-stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 12 }}>
-      <Stat accent label="Cards left today" value="12" hint="4 new · 8 due" /><Stat label="Streak" value="18 days" hint="Best 21" /><Stat label="Retention" value="86%" hint="last 30 days" />
-    </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 12 }}>
-      <Card interactive><p className="ck-card__title">Words in context</p><p className="ck-card__sub">6 to review · 9 questions</p><div style={{ marginTop: 12 }}><Progress value={3} max={9} label="Mastered" /></div></Card>
-      <Card><div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><Ring value={72} /><div><p className="ck-card__title">Math traps</p><Badge tone="amber">3 to review</Badge></div></div></Card>
-      <Card><Skeleton height={14} width="60%" /><div style={{ height: 8 }} /><Skeleton height={14} /></Card>
-    </div>
-    <EmptyState title="No notebooks yet" action={<Button>New notebook</Button>}>Save a missed question from any result to start.</EmptyState>
-    <SlideOver open={open} onClose={() => setOpen(false)} title="Save to Error Log" footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button>Save</Button></>}>
-      <Field label="Why I missed it" htmlFor="why"><Input id="why" placeholder="Misread the question" /></Field>
-    </SlideOver>
-  </main>;
+const NAV = [
+  ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
+  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
+  ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
+];
+
+const Section = ({ id, title, lead, children }) => <section id={id} className="docs-section">
+  <h2>{title}</h2>{lead && <p className="docs-lead">{lead}</p>}{children}
+</section>;
+const Demo = ({ children, code, row = true }) => <div className="docs-demo">
+  <div className={row ? 'docs-demo__stage docs-demo__stage--row' : 'docs-demo__stage'}>{children}</div>
+  {code && <pre className="docs-code"><code>{code}</code></pre>}
+</div>;
+
+const TOKENS = [
+  ['Accent', [['--ck-blue-600', 'Blue 600'], ['--ck-blue-500', 'Blue 500'], ['--ck-blue-700', 'Blue 700'], ['--ck-blue-50', 'Blue 50']]],
+  ['Ink', [['--ck-ink', 'Ink'], ['--ck-ink-2', 'Ink 2'], ['--ck-ink-3', 'Ink 3'], ['--ck-ink-4', 'Ink 4']]],
+  ['Surfaces', [['--ck-bg', 'Background'], ['--ck-surface', 'Surface'], ['--ck-fill', 'Fill'], ['--ck-gray-fill', 'Gray fill'], ['--ck-line', 'Line']]],
+  ['Status', [['--ck-green', 'Green'], ['--ck-amber', 'Amber'], ['--ck-red', 'Red']]]
+];
+
+function Heatmap() {
+  const days = Array.from({ length: 371 }, (_, i) => { const n = Math.sin(i * 1.7) * Math.cos(i / 9); return i > 326 ? 1 + (i % 4) : n > .55 ? 1 + Math.round(n * 2) : 0; });
+  const weeks = Array.from({ length: 53 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  return <div className="docs-heat" role="img" aria-label="Reviews over the last year">
+    {weeks.map((week, w) => <div key={w}>{week.map((level, d) => <i key={d} data-level={level} />)}</div>)}
+  </div>;
 }
-createRoot(document.getElementById('root')).render(<Demo />);
+
+function FloatingWindow({ onClose }) {
+  const [min, setMin] = useState(false);
+  return <section className="docs-float" role="dialog" aria-modal="false" aria-label="Add to error log">
+    <header><GripHorizontal aria-hidden="true" className="docs-float__grip" /><div><b>Add to error log</b><small>Reading and Writing · Question 2</small></div>
+      <IconButton label={min ? 'Expand' : 'Minimize'} icon={<Minus />} onClick={() => setMin(!min)} /><IconButton label="Close" icon={<X />} onClick={onClose} /></header>
+    {!min && <div className="docs-float__body">
+      <div className="docs-answers"><div><small>Your answer</small><b>A</b></div><div><small>Correct</small><b>B. Confirm</b></div></div>
+      <div className="docs-chips">{['Careless', 'Concept gap', 'Misread', 'Time pressure', 'Vocabulary'].map((tag, i) => <button key={tag} type="button" aria-pressed={i === 4}>{tag}</button>)}</div>
+      <Button onClick={onClose}>Save</Button>
+    </div>}
+  </section>;
+}
+
+function App() {
+  const theme = useTheme();
+  const [tab, setTab] = useState('mine');
+  const [size, setSize] = useState('20');
+  const [panel, setPanel] = useState(false);
+  const [floating, setFloating] = useState(true);
+  const [flipped, setFlipped] = useState(false);
+  const [active, setActive] = useState('colors');
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && setActive(entry.target.id)), { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('.docs-section').forEach(node => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  return <div className="docs">
+    <aside className="docs-nav" aria-label="Contents">
+      <div className="docs-brand"><span>C</span><b>Chucamo kit</b><small>v0.3.1</small></div>
+      <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
+      {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
+        {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
+      <a className="docs-gh" href="https://github.com/silent9669/chucamo-component-kit">GitHub</a>
+    </aside>
+
+    <main className="docs-main">
+      <header className="docs-hero">
+        <h1>Chucamo component kit</h1>
+        <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.1.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+      </header>
+
+      <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
+        {TOKENS.map(([group, list]) => <div key={group} className="docs-swatches"><h3>{group}</h3>
+          <div>{list.map(([token, label]) => <figure key={token}><i style={{ background: `var(${token})` }} /><figcaption><b>{label}</b><code>{token}</code></figcaption></figure>)}</div></div>)}
+      </Section>
+
+      <Section id="type" title="Typography" lead="The system font: SF Pro on Apple devices, Inter, Be Vietnam Pro or Segoe UI elsewhere. All of them render Vietnamese.">
+        <div className="docs-type">
+          {[['Large title', 34, 700, 'Vocabulary'], ['Title', 28, 700, 'Error Logs'], ['Headline', 17, 600, 'Words to look at'], ['Body', 15, 400, 'Save a missed question from any result.'], ['Callout', 13, 500, '8 words · 1 mature'], ['Caption', 12, 500, 'Last added 12/8/2026']].map(([name, px, weight, text]) =>
+            <div key={name}><small>{name} · {px}/{weight}</small><span style={{ fontSize: px, fontWeight: weight, letterSpacing: px > 20 ? '-0.022em' : '-0.01em' }}>{text}</span></div>)}
+        </div>
+      </Section>
+
+      <Section id="shape" title="Radius & depth" lead="Continuous rounded corners, hairline edges instead of borders, and soft layered shadows.">
+        <div className="docs-shapes">
+          {[['--ck-radius-sm', 'sm 8'], ['--ck-radius', 'md 12'], ['--ck-radius-lg', 'lg 20'], ['--ck-radius-xl', 'xl 28']].map(([token, label]) => <div key={token} style={{ borderRadius: `var(${token})` }}>{label}</div>)}
+          {[['--ck-shadow-1', 'Shadow 1'], ['--ck-shadow-2', 'Shadow 2'], ['--ck-shadow-3', 'Shadow 3']].map(([token, label]) => <div key={token} style={{ boxShadow: `var(${token})` }}>{label}</div>)}
+        </div>
+      </Section>
+
+      <Section id="motion" title="Motion" lead="Short, spring-like and interruptible. Everything stops for people who reduce motion.">
+        <Demo code={"--ck-ease: cubic-bezier(.32, .72, 0, 1);  /* iOS sheet curve */\n--ck-fast: 140ms;  --ck-base: 220ms;\n\nburst({ x, y });  // confetti on a finished session"}>
+          <Button onClick={event => burst({ x: event.clientX, y: event.clientY })}>Play confetti</Button>
+          <div className="ck-stagger docs-stagger" key={String(flipped)}>{[1, 2, 3, 4].map(n => <span key={n} />)}</div>
+          <Button variant="secondary" onClick={() => setFlipped(!flipped)}>Replay stagger</Button>
+        </Demo>
+      </Section>
+
+      <Section id="icons" title="Icons" lead="Apple does not license SF Symbols for the web, so the app uses Lucide: thin, rounded strokes close to SF Symbols. Put icons that label a card in a tinted tile.">
+        <Demo>
+          {[['blue', <Target />], ['green', <Timer />], ['violet', <CalendarDays />], ['amber', <Layers />], ['rose', <BookOpen />], ['orange', <Flame />]].map(([tone, icon]) =>
+            <div key={tone} className="docs-tile"><IconTile tone={tone} size="lg" icon={icon} /><code>{tone}</code></div>)}
+        </Demo>
+        <Demo code={'<IconTile tone="violet" icon={<CalendarDays />} />  // size="sm" | "md" | "lg"'}>
+          {[LayoutDashboard, NotebookPen, Library, Shuffle, Upload, Search, Pencil, Trash2, Play, RotateCcw, Trophy, Clock3].map((Icon, i) => <Icon key={i} className="docs-glyph" aria-hidden="true" />)}
+        </Demo>
+      </Section>
+
+      <Section id="buttons" title="Buttons" lead="Filled for the main action, gray fill for secondary, tinted and plain for quieter actions.">
+        <Demo code={'<Button>Study</Button>\n<Button variant="secondary">Edit</Button>  // tinted | ghost | danger\n<Button size="lg" count={6} icon={<Play />}>Study</Button>\n<Button loading>Saving</Button>'}>
+          <Button icon={<Play />}>Primary</Button><Button variant="secondary" icon={<Pencil />}>Secondary</Button><Button variant="tinted">Tinted</Button>
+          <Button variant="ghost">Ghost</Button><Button variant="danger" icon={<Trash2 />}>Delete</Button>
+        </Demo>
+        <Demo>
+          <Button size="sm">Small</Button><Button>Medium</Button><Button size="lg" count={6} icon={<Play />}>Study</Button>
+          <Button loading>Saving</Button><Button disabled>Disabled</Button><IconButton label="Edit" icon={<Pencil />} /><IconButton label="Delete" variant="danger" icon={<Trash2 />} />
+        </Demo>
+      </Section>
+
+      <Section id="segmented" title="Segmented control" lead="Switches views on the same page. The white thumb slides to the selected item.">
+        <Demo code={'<Segmented label="View" value={tab} onChange={setTab}\n  options={[{ value: \'mine\', label: \'My sets\', icon: <Layers /> }, ...]} />'}>
+          <Segmented label="View" value={tab} onChange={setTab} options={[{ value: 'mine', label: 'My sets', icon: <Layers /> }, { value: 'library', label: 'Library', icon: <Library /> }, { value: 'practice', label: 'Practice', icon: <Shuffle /> }]} />
+          <Segmented label="Words" value={size} onChange={setSize} options={['10', '20', 'All'].map(value => ({ value, label: value }))} />
+        </Demo>
+      </Section>
+
+      <Section id="forms" title="Form fields" lead="Gray-filled fields that turn white with a focus ring.">
+        <Demo row={false}>
+          <div className="docs-form">
+            <Field label="Name" htmlFor="f-name"><Input id="f-name" placeholder="e.g. Reading test 4" /></Field>
+            <Field label="Section" htmlFor="f-section"><Select id="f-section"><option>Reading & Writing</option><option>Math</option></Select></Field>
+            <Field label="Why I missed it" htmlFor="f-why" hint="Optional"><Textarea id="f-why" rows={3} placeholder="Read “corroborate” as contradict." /></Field>
+          </div>
+        </Demo>
+      </Section>
+
+      <Section id="badges" title="Badges" lead="Status in a word. Color is never the only signal.">
+        <Demo code={'<Badge tone="green">Mastered</Badge>  // blue | green | amber | red'}>
+          <Badge>New</Badge><Badge tone="blue">Learning</Badge><Badge tone="amber">Due</Badge><Badge tone="green">Mastered</Badge><Badge tone="red">Wrong</Badge>
+        </Demo>
+      </Section>
+
+      <Section id="cards" title="Cards" lead="Surfaces with a hairline edge. A spine marks a notebook color; interactive cards lift on hover.">
+        <div className="docs-grid3">
+          <Card><h3 className="ck-card__title">Plain card</h3><p className="docs-muted">Content on a surface.</p></Card>
+          <Card interactive tabIndex={0}><h3 className="ck-card__title">Interactive</h3><p className="docs-muted">Hover or focus me.</p></Card>
+          <Card spine="#f43f5e"><h3 className="ck-card__title">With spine</h3><p className="docs-muted">{'<Card spine="#f43f5e">'}</p></Card>
+        </div>
+      </Section>
+
+      <Section id="stats" title="Stats & progress">
+        <div className="docs-grid4">
+          <Stat accent label="Cards left today" value="12" hint="4 new · 8 due" />
+          <Stat label="Retention" value="86%" hint="last 30 days" icon={<Timer />} />
+          <Card className="docs-row"><Ring value={72} label="72% mastered" /><div><b>Math traps</b><Progress value={3} max={9} label="3 of 9" /></div></Card>
+          <Card className="docs-row"><IconTile tone="green" icon={<Trophy />} /><div><small className="docs-muted">Mastered</small><b className="docs-big">40%</b></div></Card>
+        </div>
+      </Section>
+
+      <Section id="empty" title="Empty & loading">
+        <div className="docs-grid2">
+          <EmptyState icon={<NotebookPen />} title="No notebooks yet" action={<Button icon={<Plus />}>New notebook</Button>}>Save a missed question from any result to start.</EmptyState>
+          <Card><Skeleton height={18} width="60%" /><div style={{ height: 10 }} /><Skeleton height={12} /><div style={{ height: 8 }} /><Skeleton height={12} width="80%" /></Card>
+        </div>
+      </Section>
+
+      <Section id="header" title="Page header" lead="Large title, then the view switch under it, then actions on the right.">
+        <Demo row={false}>
+          <PageHeader title="Vocabulary" actions={<><Button variant="secondary">How it works</Button><Button icon={<Plus />}>New set</Button></>}>
+            <Segmented label="Vocabulary" value={tab} onChange={setTab} options={[{ value: 'mine', label: 'My sets', icon: <Layers /> }, { value: 'library', label: 'Library', icon: <Library /> }, { value: 'practice', label: 'Practice', icon: <Shuffle /> }]} />
+          </PageHeader>
+        </Demo>
+      </Section>
+
+      <Section id="panels" title="Panels & windows" lead="A slide-over for focused editing (a bottom sheet on phones), and a floating window that stays open while the page behind it keeps working.">
+        <Demo code={'<SlideOver open={open} title="Edit set" onClose={close} footer={<Button>Save</Button>}>…</SlideOver>'}>
+          <Button variant="secondary" onClick={() => setPanel(true)}>Open slide-over</Button>
+          <Button variant="secondary" onClick={() => setFloating(true)}>Show floating window</Button>
+        </Demo>
+        <div className="docs-float-stage">{floating ? <FloatingWindow onClose={() => setFloating(false)} /> : <p className="docs-muted">Closed. Saving closes it; moving to the next question does not.</p>}</div>
+      </Section>
+
+      <Section id="theme" title="Appearance" lead="Light, Dark or System. The choice is saved in localStorage and applied as <html data-theme>.">
+        <Demo code={'const { preference, setPreference } = useTheme();\n<ThemeSwitch value={preference} onChange={setPreference} />'}>
+          <ThemeSwitch value={theme.preference} onChange={theme.setPreference} /><Badge>{theme.resolved}</Badge>
+        </Demo>
+      </Section>
+
+      <Section id="shell" title="App shell" lead="Sidebar with grouped navigation, the appearance switch and the account row.">
+        <div className="docs-shell">
+          <nav>{[[LayoutDashboard, 'Dashboard'], [BookOpen, 'Practice Tests'], [Layers, 'Vocabulary', true], [NotebookPen, 'Error Logs']].map(([Icon, label, on]) => <a key={label} aria-current={on ? 'page' : undefined}><Icon aria-hidden="true" />{label}</a>)}
+            <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} /><div className="docs-account"><span>P</span><b>Paul Pro<small>Pro</small></b></div></nav>
+          <div className="docs-shell__page"><h3>Vocabulary</h3><Skeleton height={60} /><Skeleton height={120} /></div>
+        </div>
+      </Section>
+
+      <Section id="streak" title="Streak">
+        <Card className="docs-streak"><IconTile tone="orange" size="lg" icon={<Flame />} /><div><b className="docs-big">18</b> day streak<small className="docs-muted">Best 18</small></div>
+          <ol>{['T', 'F', 'S', 'S', 'M', 'T', 'W'].map((day, i) => <li key={i} data-done={i < 6 ? 'true' : undefined}><span>{i < 6 && <Check />}</span>{day}</li>)}</ol></Card>
+      </Section>
+
+      <Section id="decks" title="Set table" lead="Anki-style counts. Only the pencil opens the set; Study starts a session.">
+        <Card pad={false} className="docs-decks">
+          <div className="docs-decks__head"><span>Set</span><span>New</span><span>Learn</span><span>Due</span><span /></div>
+          {[['SAT words', '8 words · 1 mature', 4, 0, 2], ['Reading test 4', '24 words · 10 mature', 0, 3, 7]].map(([title, meta, n, l, d]) =>
+            <div key={title} className="docs-decks__row"><div><b>{title}</b><small>{meta}</small></div><span className="is-new">{n}</span><span>{l}</span><span>{d}</span>
+              <div><IconButton label={`Edit ${title}`} icon={<Pencil />} /><Button size="sm" icon={<Play />}>Study</Button></div></div>)}
+        </Card>
+      </Section>
+
+      <Section id="heatmap" title="Activity heatmap" lead="A full year in 53 columns that shrink to fit, never scroll.">
+        <Card><h3 className="docs-card-title"><IconTile tone="violet" size="sm" icon={<CalendarDays />} />Activity</h3><Heatmap /></Card>
+      </Section>
+
+      <Section id="notebooks" title="Notebook cards" lead="Error Logs: the overview tiles and the notebooks share one card shape.">
+        <div className="docs-grid4">
+          {[['blue', RotateCcw, 'To review', '2'], ['green', Trophy, 'Mastered', '0%'], ['violet', Target, 'Redo accuracy', '—'], ['amber', Clock3, 'Added this week', '2']].map(([tone, Icon, label, value]) =>
+            <Card key={label} spine={{ blue: '#2563eb', green: '#34c759', violet: '#af52de', amber: '#ff9500' }[tone]} className="docs-row"><IconTile tone={tone} icon={<Icon />} /><div><small className="docs-muted">{label}</small><b className="docs-big">{value}</b></div></Card>)}
+        </div>
+        <div className="docs-grid3" style={{ marginTop: 12 }}>
+          <Card spine="#f43f5e" interactive><h3 className="ck-card__title">Words in context</h3><p className="docs-muted">2 questions · <b>2 to review</b></p><Progress value={0} label="0 mastered" />
+            <div className="docs-chips docs-chips--static"><span>Vocabulary 1</span><span>Misread 1</span></div><Button size="sm" variant="tinted" icon={<Play />}>Practice</Button></Card>
+          <Card spine="#f59e0b" interactive><h3 className="ck-card__title">Math traps</h3><p className="docs-muted">0 questions</p><Progress value={0} label="Empty" /></Card>
+          <Card className="docs-new"><IconTile tone="blue" size="lg" icon={<Plus />} /><b>Custom test</b><small className="docs-muted">Mix notebooks, sections and length.</small></Card>
+        </div>
+        <Card style={{ marginTop: 12 }}><h3 className="docs-card-title"><IconTile tone="rose" size="sm" icon={<Shapes />} />Why you miss questions</h3>
+          {[['Vocabulary', 3], ['Misread', 2], ['Time pressure', 1]].map(([name, count]) => <div key={name} className="docs-bar"><span>{name}</span><Progress value={count} max={3} label={name} /><b>{count}</b></div>)}
+          <h3 className="docs-card-title" style={{ marginTop: 16 }}><IconTile tone="amber" size="sm" icon={<ChartColumn />} />Added per week</h3>
+          <div className="docs-weeks">{[0, 1, 0, 0, 2, 0, 1, 4].map((count, i) => <i key={i} style={{ height: `${Math.max(6, count * 25)}%` }} />)}</div>
+        </Card>
+      </Section>
+
+      <Section id="study" title="Study card" lead="Show the answer, then rate it. Good is the default; Again brings the card back in minutes.">
+        <div className="docs-study">
+          <button type="button" className="docs-flash" onClick={() => setFlipped(!flipped)} aria-label="Flip card">
+            <Badge tone="amber">Review</Badge><b>corroborate</b>{flipped && <span>chứng thực</span>}</button>
+          {flipped ? <div className="docs-rate">{[['10m', 'Again'], ['2d', 'Hard'], ['3d', 'Good'], ['4d', 'Easy']].map(([when, label]) =>
+            <button key={label} type="button" data-good={label === 'Good' ? 'true' : undefined} onClick={() => setFlipped(false)}><small>{when}</small>{label}</button>)}</div>
+            : <Button size="lg" onClick={() => setFlipped(true)}>Show answer</Button>}
+        </div>
+      </Section>
+
+      <Section id="sheet" title="Sheet" lead="Spreadsheet-style tables for words and saved questions; click a cell to edit.">
+        <Card pad={false} className="docs-sheet">
+          <table><thead><tr><th>#</th><th>Word</th><th>Meaning</th><th>Status</th></tr></thead>
+            <tbody>{[['pragmatic', 'thực dụng', 'New'], ['scrutinize', 'xem xét kỹ', 'Learning'], ['meticulous', 'tỉ mỉ', 'Mastered'], ['mitigate', 'giảm nhẹ', 'Due']].map(([word, meaning, status], i) =>
+              <tr key={word}><td>{i + 1}</td><td contentEditable suppressContentEditableWarning><b>{word}</b></td><td contentEditable suppressContentEditableWarning>{meaning}</td>
+                <td><Badge tone={{ New: undefined, Learning: 'blue', Mastered: 'green', Due: 'amber' }[status]}>{status}</Badge></td></tr>)}</tbody></table>
+        </Card>
+      </Section>
+    </main>
+
+    <SlideOver open={panel} title="Edit set" onClose={() => setPanel(false)} footer={<><Button variant="secondary" onClick={() => setPanel(false)}>Cancel</Button><Button onClick={() => setPanel(false)}>Save</Button></>}>
+      <Field label="Name" htmlFor="p-name"><Input id="p-name" defaultValue="SAT words" /></Field>
+    </SlideOver>
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);

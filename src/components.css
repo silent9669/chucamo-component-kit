@@ -116,3 +116,16 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 .ck-theme { display: inline-flex; }
 .ck-theme svg { width: 15px; height: 15px; }
 .ck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.ck-card--spine { padding-left: 24px; }
+.ck-card--spine::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 6px; border-radius: 0 6px 6px 0; background: var(--ck-spine); }
+.ck-icon-tile { display: inline-grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; }
+.ck-icon-tile svg { width: 18px; height: 18px; }
+.ck-icon-tile--sm { width: 28px; height: 28px; border-radius: 8px; } .ck-icon-tile--sm svg { width: 15px; height: 15px; }
+.ck-icon-tile--lg { width: 48px; height: 48px; border-radius: 14px; } .ck-icon-tile--lg svg { width: 24px; height: 24px; }
+.ck-icon-tile--blue { background: rgb(37 99 235 / .12); color: var(--ck-blue-600); }
+.ck-icon-tile--green { background: rgb(52 199 89 / .14); color: #22a447; }
+.ck-icon-tile--violet { background: rgb(175 82 222 / .14); color: #9b4fd1; }
+.ck-icon-tile--amber { background: rgb(255 149 0 / .14); color: #e08600; }
+.ck-icon-tile--rose { background: rgb(255 45 85 / .12); color: #e0284f; }
+.ck-icon-tile--orange { background: linear-gradient(160deg, #ff9f0a, #ff6b00); color: #fff; }
