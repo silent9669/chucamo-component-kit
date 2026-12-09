@@ -83,7 +83,7 @@ function IconButton({ label, icon, variant = "ghost", size = "sm", ...props }) {
 function Card({ as: Tag = "div", interactive = false, pad = true, spine, className, style, children, ...props }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: cx("ck-card", pad && "ck-card--pad", interactive && "ck-card--interactive", spine && "ck-card--spine", className), style: spine ? { "--ck-spine": spine, ...style } : style, ...props, children });
 }
-function IconTile({ icon, tone = "blue", size = "md", className }) {
+function IconTile({ icon, tone = "neutral", size = "md", className }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx("ck-icon-tile", `ck-icon-tile--${tone}`, size !== "md" && `ck-icon-tile--${size}`, className), "aria-hidden": "true", children: icon });
 }
 function Segmented({ options, value, onChange, label, className, renderLink }) {
