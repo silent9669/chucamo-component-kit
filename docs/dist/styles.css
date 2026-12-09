@@ -110,8 +110,8 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 
 .ck-progress { position: relative; height: 6px; border-radius: var(--ck-pill); background: var(--ck-line-2); overflow: hidden; }
 .ck-progress > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--ck-blue-600); transition: width var(--ck-slow) var(--ck-ease); }
-.ck-ring { --size: 56px; --value: 0; position: relative; width: var(--size); height: var(--size); border-radius: 50%; background: conic-gradient(var(--ck-blue-600) calc(var(--value) * 1%), var(--ck-line-2) 0); display: grid; place-items: center; transition: --value var(--ck-slow); }
-.ck-ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--ck-surface); }
+.ck-ring { --size: 56px; --value: 0; position: relative; flex: 0 0 var(--size); width: var(--size); height: var(--size); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; background: conic-gradient(var(--ck-blue-600) calc(var(--value) * 1%), var(--ck-line-2) 0); display: grid; place-items: center; transition: --value var(--ck-slow); }
+.ck-ring::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ck-surface); }
 .ck-ring > span { position: relative; z-index: 1; font: 700 13px var(--ck-font); color: var(--ck-ink); }
 
 .ck-empty { display: grid; justify-items: center; gap: 10px; padding: 40px 20px; text-align: center; border-radius: var(--ck-radius-lg); background: var(--ck-surface); box-shadow: var(--ck-shadow-1); }
@@ -164,8 +164,6 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 .ck-theme svg { width: 15px; height: 15px; }
 .ck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.ck-card--spine { padding-left: 24px; }
-.ck-card--spine::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 6px; border-radius: 0 6px 6px 0; background: var(--ck-spine); }
 .ck-icon-tile { display: inline-grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; }
 .ck-icon-tile svg { width: 18px; height: 18px; }
 .ck-icon-tile--sm { width: 28px; height: 28px; border-radius: 8px; } .ck-icon-tile--sm svg { width: 15px; height: 15px; }
@@ -177,3 +175,6 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 .ck-icon-tile--rose { background: rgb(255 45 85 / .12); color: #e0284f; }
 .ck-icon-tile--orange { background: linear-gradient(160deg, #ff9f0a, #ff6b00); color: #fff; }
 .ck-icon-tile--neutral { background: var(--ck-gray-fill); color: var(--ck-ink-2); }
+.ck-icon-tile--yellow { background: rgb(255 204 0 / .18); color: #c99400; }
+.ck-icon-tile--red { background: rgb(255 59 48 / .12); color: #e5352b; }
+.ck-icon-tile--teal { background: rgb(48 176 199 / .14); color: #1f9bb0; }
