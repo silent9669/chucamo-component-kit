@@ -27,7 +27,7 @@ export function IconTile({ icon, tone = 'neutral', size = 'md', className }) {
   return <span className={cx('ck-icon-tile', `ck-icon-tile--${tone}`, size !== 'md' && `ck-icon-tile--${size}`, className)} aria-hidden="true">{icon}</span>;
 }
 
-// Segmented control with a sliding thumb. options: [{ value, label, icon }]; renders radios, or links when `href` is set.
+// Segmented control with a sliding thumb. options: [{ value, label, icon, suffix, attrs }]; renders radios, or links with renderLink.
 export function Segmented({ options, value, onChange, label, className, renderLink }) {
   const ref = useRef(null);
   const [thumb, setThumb] = useState(null);
@@ -44,9 +44,9 @@ export function Segmented({ options, value, onChange, label, className, renderLi
     {thumb && <span className="ck-seg__thumb" style={{ left: thumb.left, width: thumb.width }} aria-hidden="true" />}
     {options.map(option => {
       const active = option.value === value;
-      const content = <>{option.icon}{option.label}</>;
+      const content = <>{option.icon}{option.label}{option.suffix}</>;
       if (renderLink) return React.cloneElement(renderLink(option, content), { key: option.value, 'data-active': active, 'aria-current': active ? 'page' : undefined });
-      return <button key={option.value} type="button" role="radio" aria-checked={active} data-active={active} onClick={() => onChange?.(option.value)}>{content}</button>;
+      return <button key={option.value} type="button" role="radio" aria-checked={active} data-active={active} onClick={() => onChange?.(option.value)} {...option.attrs}>{content}</button>;
     })}
   </div>;
 }
@@ -170,4 +170,173 @@ export function ThemeSwitch({ value, onChange, compact = false, className }) {
   const options = [['light', 'Light', sun], ['dark', 'Dark', moon], ['system', 'System', auto]].map(([key, label, icon]) =>
     ({ value: key, label: compact ? <span className="ck-sr">{label}</span> : label, icon }));
   return <Segmented label="Appearance" className={cx('ck-theme', className)} value={value} onChange={onChange} options={options} />;
+}
+
+// ——— Form controls ———
+
+// Checkbox with a visible label. `indeterminate` shows the dash used by "select all".
+export function Checkbox({ checked = false, indeterminate = false, onChange, label, hint, disabled, className, id, ...props }) {
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current) ref.current.indeterminate = indeterminate; }, [indeterminate]);
+  return <label className={cx('ck-check', disabled && 'is-disabled', className)}>
+    <input ref={ref} id={id} type="checkbox" checked={checked} disabled={disabled} onChange={event => onChange?.(event.target.checked, event)} {...props} />
+    <span className="ck-check__box" aria-hidden="true" />
+    {(label || hint) && <span className="ck-check__text">{label}{hint && <small>{hint}</small>}</span>}
+  </label>;
+}
+
+// iOS-style on/off switch.
+export function Switch({ checked = false, onChange, label, disabled, className, ...props }) {
+  return <label className={cx('ck-switch', disabled && 'is-disabled', className)}>
+    <input type="checkbox" role="switch" checked={checked} aria-checked={checked} disabled={disabled} onChange={event => onChange?.(event.target.checked, event)} {...props} />
+    <span className="ck-switch__track" aria-hidden="true"><span /></span>
+    {label && <span className="ck-switch__label">{label}</span>}
+  </label>;
+}
+
+// Radio buttons as a list or as option cards. options: [{ value, label, hint, disabled }].
+export function RadioGroup({ name, value, onChange, options, label, variant = 'list', className }) {
+  return <div role="radiogroup" aria-label={label} className={cx('ck-radios', `ck-radios--${variant}`, className)}>
+    {options.map(option => <label key={option.value} className={cx('ck-radio', option.value === value && 'is-checked', option.disabled && 'is-disabled')}>
+      <input type="radio" name={name} value={option.value} checked={option.value === value} disabled={option.disabled} onChange={() => onChange?.(option.value)} />
+      <span className="ck-radio__dot" aria-hidden="true" />
+      <span className="ck-radio__text">{option.label}{option.hint && <small>{option.hint}</small>}</span>
+    </label>)}
+  </div>;
+}
+
+// Toggle chip for filters and categories.
+export function Chip({ selected = false, onClick, icon, count, children, className, ...props }) {
+  return <button type="button" aria-pressed={selected} onClick={onClick} className={cx('ck-chip', className)} {...props}>
+    {icon}{children}{count != null && <span className="ck-chip__count">{count}</span>}
+  </button>;
+}
+
+// ——— Menus and overlays ———
+
+// Dropdown menu: a trigger and a list of actions. items: [{ label, icon, onSelect, danger, disabled } | 'divider'].
+export function Menu({ trigger, items, label = 'More actions', align = 'end', className }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = event => { if (!root.current?.contains(event.target)) setOpen(false); };
+    const key = event => {
+      if (event.key === 'Escape') { setOpen(false); root.current?.querySelector('[aria-haspopup]')?.focus(); }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const list = [...root.current.querySelectorAll('[role="menuitem"]:not([disabled])')];
+        const at = list.indexOf(document.activeElement);
+        list[(at + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+      }
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', key);
+    requestAnimationFrame(() => root.current?.querySelector('[role="menuitem"]:not([disabled])')?.focus());
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', key); };
+  }, [open]);
+  return <div ref={root} className={cx('ck-menu', className)}>
+    {React.cloneElement(trigger, { 'aria-haspopup': 'menu', 'aria-expanded': open, onClick: () => setOpen(!open) })}
+    {open && <div role="menu" aria-label={label} className={cx('ck-menu__list', `ck-menu__list--${align}`)}>
+      {items.map((item, index) => item === 'divider' ? <hr key={index} className="ck-menu__divider" />
+        : <button key={item.label} type="button" role="menuitem" disabled={item.disabled} className={cx('ck-menu__item', item.danger && 'is-danger')}
+          onClick={() => { setOpen(false); item.onSelect?.(); }}>{item.icon}{item.label}</button>)}
+    </div>}
+  </div>;
+}
+
+// Short label shown on hover and keyboard focus.
+export function Tooltip({ label, children, side = 'top' }) {
+  return <span className={cx('ck-tooltip', `ck-tooltip--${side}`)} data-tip={label}>{children}</span>;
+}
+
+// Centred dialog for confirmations and short forms. Escape and the backdrop close it.
+export function Dialog({ open, title, onClose, footer, children, tone }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const previous = document.activeElement;
+    const onKey = event => event.key === 'Escape' && onClose?.();
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(() => ref.current?.querySelector('button, input, select, textarea, [tabindex]')?.focus());
+    return () => { document.removeEventListener('keydown', onKey); previous?.focus?.(); };
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(<div className="ck ck-dialog-root">
+    <div className="ck-dialog__backdrop" onClick={onClose} />
+    <section ref={ref} role={tone === 'danger' ? 'alertdialog' : 'dialog'} aria-modal="true" aria-labelledby="ck-dialog-title" className="ck-dialog">
+      <h2 id="ck-dialog-title">{title}</h2>
+      <div className="ck-dialog__body">{children}</div>
+      {footer && <footer className="ck-dialog__footer">{footer}</footer>}
+    </section>
+  </div>, document.body);
+}
+
+// ——— Feedback ———
+
+export function Alert({ tone = 'info', title, icon, children, action, className }) {
+  return <div role={tone === 'danger' ? 'alert' : 'status'} className={cx('ck-alert', `ck-alert--${tone}`, className)}>
+    {icon && <span className="ck-alert__icon" aria-hidden="true">{icon}</span>}
+    <div className="ck-alert__text">{title && <b>{title}</b>}{children}</div>
+    {action}
+  </div>;
+}
+
+export function Spinner({ size = 18, label = 'Loading' }) {
+  return <span className="ck-spinner ck-spinner--standalone" style={{ width: size, height: size }} role="status" aria-label={label} />;
+}
+
+// ——— Navigation ———
+
+// "‹ Back to …" link for sub pages. Pass `as` (e.g. react-router Link) and its props.
+export function BackLink({ as: Tag = 'a', children = 'Back', icon, className, ...props }) {
+  return <Tag className={cx('ck-back', className)} {...props}>
+    {icon || <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>}
+    <span>{children}</span>
+  </Tag>;
+}
+
+// items: [{ label, href?, as?, ...props }]; the last item is the current page.
+export function Breadcrumbs({ items, label = 'Breadcrumb' }) {
+  return <nav aria-label={label} className="ck-crumbs"><ol>
+    {items.map((item, index) => { const last = index === items.length - 1; const { label: text, as: Tag = 'a', ...props } = item;
+      return <li key={index}>{last ? <span aria-current="page">{text}</span> : <Tag {...props}>{text}</Tag>}</li>; })}
+  </ol></nav>;
+}
+
+export function Pagination({ page, pages, onChange, label = 'Pages' }) {
+  if (pages <= 1) return null;
+  const list = [...new Set([1, page - 1, page, page + 1, pages].filter(n => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  return <nav aria-label={label} className="ck-pages">
+    <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page">‹</button>
+    {list.map((n, i) => <React.Fragment key={n}>{i > 0 && n - list[i - 1] > 1 && <span aria-hidden="true">…</span>}
+      <button type="button" aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)}>{n}</button></React.Fragment>)}
+    <button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label="Next page">›</button>
+  </nav>;
+}
+
+// ——— Display ———
+
+export function Avatar({ name = '', src, size = 32, className }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('');
+  return <span className={cx('ck-avatar', className)} style={{ width: size, height: size, fontSize: size * 0.4 }} aria-label={name || undefined} role={name ? 'img' : undefined}>
+    {src ? <img src={src} alt="" /> : initials}
+  </span>;
+}
+
+export function Kbd({ children }) { return <kbd className="ck-kbd">{children}</kbd>; }
+
+export function Divider({ label }) {
+  return label ? <div className="ck-divider ck-divider--label" role="separator"><span>{label}</span></div> : <hr className="ck-divider" />;
+}
+
+// Plain data table with the kit's header and row styling. columns: [{ key, label, align, render }].
+export function Table({ columns, rows, rowKey = row => row.id, empty = 'Nothing here yet.', caption }) {
+  return <div className="ck-table-wrap"><table className="ck-table">
+    {caption && <caption>{caption}</caption>}
+    <thead><tr>{columns.map(column => <th key={column.key} scope="col" style={{ textAlign: column.align }}>{column.label}</th>)}</tr></thead>
+    <tbody>{rows.length ? rows.map((row, index) => <tr key={rowKey(row, index)}>{columns.map(column =>
+      <td key={column.key} style={{ textAlign: column.align }}>{column.render ? column.render(row, index) : row[column.key]}</td>)}</tr>)
+      : <tr><td colSpan={columns.length} className="ck-table__empty">{empty}</td></tr>}</tbody>
+  </table></div>;
 }

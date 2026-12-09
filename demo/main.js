@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  BookOpen, CalendarDays, Check, ChartColumn, Clock3, Flame, GripHorizontal, Layers, LayoutDashboard, Library, Minus, NotebookPen, Pencil,
-  Play, Plus, RotateCcw, Search, Shapes, Shuffle, Target, Timer, Trash2, Trophy, Upload, X
+  BookOpen, CalendarDays, Check, ChartColumn, CircleAlert, CircleCheck, Clock3, Copy, Ellipsis, FileSpreadsheet, Flame, GripHorizontal, Info, Layers, LayoutDashboard,
+  Library, Minus, NotebookPen, Pencil, Play, Plus, RotateCcw, Search, Shapes, Shuffle, Target, Timer, Trash2, TriangleAlert, Trophy, Upload, X
 } from 'lucide-react';
 import {
-  Badge, Button, Card, EmptyState, Field, IconButton, IconTile, Input, PageHeader, Progress, Ring, Segmented, Select, Skeleton, SlideOver, Stat,
-  Textarea, ThemeSwitch, burst, useTheme
+  Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
+  PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme
 } from '../src/index.js';
 
 const NAV = [
   ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
-  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
+  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
   ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
 ];
 
@@ -59,6 +59,12 @@ function App() {
   const [floating, setFloating] = useState(true);
   const [flipped, setFlipped] = useState(false);
   const [active, setActive] = useState('colors');
+  const [checks, setChecks] = useState({ math: true, rw: false });
+  const [notify, setNotify] = useState(true);
+  const [mode, setMode] = useState('review');
+  const [chips, setChips] = useState(['Careless']);
+  const [dialog, setDialog] = useState(false);
+  const [page, setPage] = useState(3);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && setActive(entry.target.id)), { rootMargin: '-20% 0px -70% 0px' });
     document.querySelectorAll('.docs-section').forEach(node => observer.observe(node));
@@ -67,7 +73,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><span>C</span><b>Chucamo kit</b><small>v0.3.3</small></div>
+      <div className="docs-brand"><span>C</span><b>Chucamo kit</b><small>v0.4.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -78,7 +84,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.3.3.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.4.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -144,6 +150,78 @@ function App() {
             <Field label="Why I missed it" htmlFor="f-why" hint="Optional"><Textarea id="f-why" rows={3} placeholder="Read “corroborate” as contradict." /></Field>
           </div>
         </Demo>
+      </Section>
+
+      <Section id="controls" title="Checkbox, switch, radio" lead="Native inputs underneath, so keyboard and screen readers work. Labels are always visible.">
+        <Demo code={'<Checkbox checked={on} onChange={setOn} label="Math" />\n<Switch checked={on} onChange={setOn} label="Daily reminder" />\n<RadioGroup name="pool" value={v} onChange={setV} options={[...]} variant="cards" />'} row={false}>
+          <div className="docs-grid3">
+            <div className="docs-stack"><Checkbox checked={checks.math && checks.rw} indeterminate={checks.math !== checks.rw} onChange={on => setChecks({ math: on, rw: on })} label="Both sections" />
+              <Checkbox checked={checks.math} onChange={math => setChecks({ ...checks, math })} label="Math" hint="9 questions" />
+              <Checkbox checked={checks.rw} onChange={rw => setChecks({ ...checks, rw })} label="Reading and Writing" hint="14 questions" /><Checkbox disabled label="Disabled" /></div>
+            <div className="docs-stack"><Switch checked={notify} onChange={setNotify} label="Daily reminder" /><Switch label="Shuffle questions" /><Switch disabled checked label="Locked on" /></div>
+            <RadioGroup name="demo-mode" label="Questions" value={mode} onChange={setMode} options={[{ value: 'review', label: 'To review', hint: '12 questions' }, { value: 'all', label: 'All', hint: '30 questions' }, { value: 'mastered', label: 'Mastered', hint: '18 questions' }]} />
+          </div>
+          <div style={{ marginTop: 16 }}><RadioGroup name="demo-cards" label="Length" variant="cards" value={mode} onChange={setMode} options={[{ value: 'review', label: '10 questions', hint: 'About 12 min' }, { value: 'all', label: '20 questions', hint: 'About 25 min' }, { value: 'mastered', label: 'All', hint: '30 questions' }]} /></div>
+        </Demo>
+      </Section>
+
+      <Section id="chips" title="Chips" lead="Toggle filters and categories in place.">
+        <Demo code={'<Chip selected={on} count={3} onClick={toggle}>Careless</Chip>'}>
+          {[['Careless', 3], ['Concept gap', 1], ['Misread', 2], ['Time pressure', 1], ['Vocabulary', 4]].map(([name, count]) =>
+            <Chip key={name} count={count} selected={chips.includes(name)} onClick={() => setChips(list => list.includes(name) ? list.filter(item => item !== name) : [...list, name])}>{name}</Chip>)}
+        </Demo>
+      </Section>
+
+      <Section id="menus" title="Menus & tooltips" lead="Overflow actions go in a menu; arrow keys move, Escape closes. Tooltips name icon-only buttons.">
+        <Demo code={'<Menu trigger={<IconButton label="More" icon={<Ellipsis />} />} items={[{ label: \'Rename\', icon: <Pencil />, onSelect }, \'divider\', { label: \'Delete\', danger: true }]} />'}>
+          <Menu trigger={<Button variant="secondary" icon={<Ellipsis />}>Notebook</Button>} align="start" items={[{ label: 'Rename', icon: <Pencil /> }, { label: 'Export to Sheets', icon: <FileSpreadsheet /> }, { label: 'Copy link', icon: <Copy /> }, 'divider', { label: 'Delete notebook', icon: <Trash2 />, danger: true }]} />
+          <Tooltip label="Edit set"><IconButton label="Edit set" icon={<Pencil />} /></Tooltip>
+          <Tooltip label="Practice" side="bottom"><IconButton label="Practice" icon={<Play />} /></Tooltip>
+        </Demo>
+      </Section>
+
+      <Section id="dialogs" title="Dialogs" lead="Only for decisions that must interrupt, like deleting. Everything else stays on the page.">
+        <Demo code={'<Dialog open={open} tone="danger" title="Delete this notebook?" onClose={close} footer={<>…</>}>…</Dialog>'}>
+          <Button variant="danger" icon={<Trash2 />} onClick={() => setDialog(true)}>Delete notebook</Button>
+        </Demo>
+        <Dialog open={dialog} tone="danger" title="Delete “Math traps”?" onClose={() => setDialog(false)}
+          footer={<><Button variant="secondary" onClick={() => setDialog(false)}>Cancel</Button><Button variant="danger" onClick={() => setDialog(false)}>Delete</Button></>}>
+          Its 9 saved questions are removed. Your test results stay.
+        </Dialog>
+      </Section>
+
+      <Section id="alerts" title="Alerts & spinner">
+        <div className="docs-stack">
+          <Alert tone="info" icon={<Info />} title="Tip">Highlight a word while reviewing to save it to a set.</Alert>
+          <Alert tone="success" icon={<CircleCheck />}>Script copied. Paste it into Extensions › Apps Script in Google Sheets.</Alert>
+          <Alert tone="warning" icon={<TriangleAlert />} action={<Button size="sm" variant="secondary">Upgrade</Button>}>Error Logs are part of Pro.</Alert>
+          <Alert tone="danger" icon={<CircleAlert />} title="Could not save">Check your connection and try again.</Alert>
+          <div className="docs-row"><Spinner /><span className="docs-muted">Loading…</span><Button loading>Saving</Button></div>
+        </div>
+      </Section>
+
+      <Section id="navigation" title="Back, breadcrumbs, pages" lead="Every sub page starts with a way back to where you came from.">
+        <Demo code={'<BackLink as={Link} to="/error-logs">Error Logs</BackLink>\n<Breadcrumbs items={[{ label: \'Vocabulary\', href: \'#\' }, { label: \'SAT words\' }]} />\n<Pagination page={page} pages={9} onChange={setPage} />'} row={false}>
+          <div className="docs-stack">
+            <BackLink href="#navigation">Error Logs</BackLink>
+            <Breadcrumbs items={[{ label: 'Vocabulary', href: '#navigation' }, { label: 'My sets', href: '#navigation' }, { label: 'SAT words' }]} />
+            <Pagination page={page} pages={9} onChange={setPage} />
+          </div>
+        </Demo>
+      </Section>
+
+      <Section id="display" title="Avatar, kbd, divider">
+        <Demo row={false}>
+          <div className="docs-row"><Avatar name="Paul Pro" /><Avatar name="Minh Mentor" size={40} /><Avatar name="Ada" size={48} /><span>Press <Kbd>Shift</Kbd> <Kbd>T</Kbd> to search</span></div>
+          <Divider label="Or" />
+          <p className="docs-muted">A plain divider:</p><Divider />
+        </Demo>
+      </Section>
+
+      <Section id="table" title="Table" lead="For read-only lists. Editable data uses the sheet pattern below.">
+        <Table rowKey={row => row.title} columns={[{ key: 'title', label: 'Test', render: row => <b>{row.title}</b> }, { key: 'status', label: 'Status', render: row => <Badge tone={row.status === 'Completed' ? 'green' : 'amber'}>{row.status}</Badge> },
+          { key: 'date', label: 'Date' }, { key: 'score', label: 'Score', align: 'right' }]}
+          rows={[{ title: 'Practice Test 1', status: 'Completed', date: 'Dec 8, 2026', score: '1340' }, { title: 'Mock Test (members)', status: 'In progress', date: 'Dec 7, 2026', score: '—' }]} />
       </Section>
 
       <Section id="badges" title="Badges" lead="Status in a word. Color is never the only signal.">
