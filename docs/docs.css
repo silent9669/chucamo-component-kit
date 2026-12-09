@@ -106,3 +106,7 @@ body { margin: 0; background: var(--ck-bg); color: var(--ck-ink); font-family: v
 .docs-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; }
 .docs-stack { display: grid; gap: 12px; align-content: start; }
 .docs-demo > .docs-code { border-radius: 0 0 var(--ck-radius-lg) var(--ck-radius-lg); }
+.docs-brand img { border-radius: 8px; }
+.docs-code--solo { margin-top: 12px; border: 0; border-radius: var(--ck-radius); }
+.docs-grid2 > *, .docs-grid3 > *, .docs-grid4 > * { min-width: 0; }
+.docs-stack > * { min-width: 0; } .docs-row { flex-wrap: wrap; }

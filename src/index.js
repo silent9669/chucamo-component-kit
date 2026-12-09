@@ -340,3 +340,123 @@ export function Table({ columns, rows, rowKey = row => row.id, empty = 'Nothing 
       : <tr><td colSpan={columns.length} className="ck-table__empty">{empty}</td></tr>}</tbody>
   </table></div>;
 }
+
+// ——— Loading ———
+
+// Full-page loader. Pass the mascot loader (chucamo.org uses /mascot-loader.svg); it fades in after a beat so fast loads never flash it.
+export function PageLoader({ src, label = 'Loading', size = 154, fullScreen = false }) {
+  return <div className={cx('ck-page-loader', fullScreen && 'ck-page-loader--full')} role="status">
+    {src ? <img src={src} width={size} height={Math.round(size * 1.11)} alt="" /> : <span className="ck-spinner ck-spinner--standalone" style={{ width: 40, height: 40 }} />}
+    <span className="ck-sr">{label}</span>
+  </div>;
+}
+
+export function LoadingDots({ label = 'Loading' }) {
+  return <span className="ck-dots" role="status" aria-label={label}><i /><i /><i /></span>;
+}
+
+// Bar for work with no known length (uploads, translating a list).
+export function IndeterminateBar({ label = 'Loading' }) {
+  return <div className="ck-indeterminate" role="progressbar" aria-label={label}><i /></div>;
+}
+
+export function SkeletonText({ lines = 3 }) {
+  return <div className="ck-skeleton-text" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <div key={i} className="ck-skeleton" style={{ height: 12, width: i === lines - 1 ? '62%' : '100%' }} />)}</div>;
+}
+
+export function SkeletonCard() {
+  return <div className="ck-card ck-card--pad ck-skeleton-card" aria-hidden="true">
+    <div className="ck-skeleton" style={{ width: 36, height: 36, borderRadius: 10 }} />
+    <div style={{ flex: 1, display: 'grid', gap: 8 }}><div className="ck-skeleton" style={{ height: 14, width: '55%' }} /><div className="ck-skeleton" style={{ height: 12, width: '85%' }} /></div>
+  </div>;
+}
+
+// ——— Motion ———
+
+const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// Counts up to `value` when it changes (stats, scores). Shows the final number at once for reduced motion.
+export function AnimatedNumber({ value = 0, duration = 700, format = n => Math.round(n).toLocaleString() }) {
+  const [shown, setShown] = useState(reduced() ? value : 0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (reduced()) { setShown(value); return undefined; }
+    const start = performance.now(); const origin = from.current; let frame;
+    const step = now => { const t = Math.min(1, (now - start) / duration); const eased = 1 - (1 - t) ** 3; setShown(origin + (value - origin) * eased); if (t < 1) frame = requestAnimationFrame(step); else from.current = value; };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value, duration]);
+  return <span className="ck-number">{format(shown)}</span>;
+}
+
+// Fades and lifts its children in the first time they scroll into view.
+export function Reveal({ as: Tag = 'div', delay = 0, className, children, ...props }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (reduced() || typeof IntersectionObserver === 'undefined') { setSeen(true); return undefined; }
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setSeen(true); observer.disconnect(); } }, { threshold: 0.15 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return <Tag ref={ref} className={cx('ck-reveal', seen && 'is-in', className)} style={{ transitionDelay: `${delay}ms` }} {...props}>{children}</Tag>;
+}
+
+// ——— Toasts ———
+
+const toastListeners = new Set();
+let toastId = 0;
+// toast('Saved') or toast({ title, tone: 'success' | 'danger' | 'info', action }) from anywhere; render <Toaster /> once.
+export function toast(input) {
+  const item = typeof input === 'string' ? { title: input } : input;
+  const next = { id: ++toastId, tone: 'info', duration: 4000, ...item };
+  toastListeners.forEach(listener => listener(next));
+  return next.id;
+}
+
+export function Toaster() {
+  const [items, setItems] = useState([]);
+  useEffect(() => {
+    const add = item => { setItems(list => [...list.slice(-2), item]); setTimeout(() => setItems(list => list.filter(other => other.id !== item.id)), item.duration); };
+    toastListeners.add(add);
+    return () => toastListeners.delete(add);
+  }, []);
+  return <div className="ck ck-toaster" aria-live="polite">
+    {items.map(item => <div key={item.id} className={cx('ck-toast', `ck-toast--${item.tone}`)} role="status">
+      <span className="ck-toast__dot" aria-hidden="true" /><span className="ck-toast__text">{item.title}</span>{item.action}
+    </div>)}
+  </div>;
+}
+
+// ——— Disclosure and steps ———
+
+// Collapsible sections. items: [{ id, title, content }].
+export function Accordion({ items, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen ?? null);
+  return <div className="ck-accordion">
+    {items.map(item => { const isOpen = open === item.id; return <section key={item.id} className={cx('ck-accordion__item', isOpen && 'is-open')}>
+      <h3><button type="button" aria-expanded={isOpen} aria-controls={`ck-acc-${item.id}`} onClick={() => setOpen(isOpen ? null : item.id)}>
+        <span>{item.title}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button></h3>
+      <div id={`ck-acc-${item.id}`} className="ck-accordion__panel" hidden={!isOpen}><div>{item.content}</div></div>
+    </section>; })}
+  </div>;
+}
+
+// Progress through a short flow. steps: ['Choose sets', 'Pick a mode', 'Practise'].
+export function Steps({ steps, current = 0, label = 'Progress' }) {
+  return <ol className="ck-steps" aria-label={label}>
+    {steps.map((step, index) => <li key={step} className={cx(index < current && 'is-done', index === current && 'is-current')} aria-current={index === current ? 'step' : undefined}>
+      <span className="ck-steps__dot">{index < current ? '✓' : index + 1}</span><span className="ck-steps__label">{step}</span>
+    </li>)}
+  </ol>;
+}
+
+// 1–5 star rating; read-only when onChange is missing.
+export function Rating({ value = 0, onChange, label = 'Rating', max = 5 }) {
+  return <div className="ck-rating" role={onChange ? 'radiogroup' : 'img'} aria-label={onChange ? label : `${label}: ${value} of ${max}`}>
+    {Array.from({ length: max }, (_, i) => { const n = i + 1; const star = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z" /></svg>;
+      return onChange ? <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} of ${max}`} className={cx(n <= value && 'is-on')} onClick={() => onChange(n)}>{star}</button>
+        : <span key={n} className={cx(n <= value && 'is-on')}>{star}</span>; })}
+  </div>;
+}

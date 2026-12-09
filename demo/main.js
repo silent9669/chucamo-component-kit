@@ -6,12 +6,13 @@ import {
 } from 'lucide-react';
 import {
   Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
-  PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme
+  PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
+  Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast
 } from '../src/index.js';
 
 const NAV = [
   ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
-  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
+  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
   ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
 ];
 
@@ -65,6 +66,9 @@ function App() {
   const [chips, setChips] = useState(['Careless']);
   const [dialog, setDialog] = useState(false);
   const [page, setPage] = useState(3);
+  const [step, setStep] = useState(1);
+  const [stars, setStars] = useState(4);
+  const [count, setCount] = useState(1340);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && setActive(entry.target.id)), { rootMargin: '-20% 0px -70% 0px' });
     document.querySelectorAll('.docs-section').forEach(node => observer.observe(node));
@@ -73,7 +77,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><span>C</span><b>Chucamo kit</b><small>v0.4.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.5.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -84,7 +88,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.4.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.5.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -122,6 +126,42 @@ function App() {
         <Demo code={'<IconTile tone="violet" icon={<CalendarDays />} />  // size="sm" | "md" | "lg"'}>
           {[LayoutDashboard, NotebookPen, Library, Shuffle, Upload, Search, Pencil, Trash2, Play, RotateCcw, Trophy, Clock3].map((Icon, i) => <Icon key={i} className="docs-glyph" aria-hidden="true" />)}
         </Demo>
+      </Section>
+
+      <Section id="loading" title="Loading" lead="The same loading states as chucamo.org: the mascot page loader, spinners, dots, an open-ended bar and skeletons that keep the layout steady.">
+        <div className="docs-grid2">
+          <Card><PageLoader src="assets/mascot-loader.svg" size={120} /></Card>
+          <Card><div className="docs-stack"><div className="docs-row"><Spinner /><LoadingDots /><Button loading>Saving</Button></div><IndeterminateBar label="Translating" /><SkeletonText lines={3} /></div></Card>
+        </div>
+        <div className="docs-grid3" style={{ marginTop: 12 }}><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>
+        <pre className="docs-code docs-code--solo"><code>{'<PageLoader src="/mascot-loader.svg" />  <LoadingDots />  <IndeterminateBar />  <SkeletonText lines={3} />  <SkeletonCard />'}</code></pre>
+      </Section>
+
+      <Section id="toasts" title="Toasts" lead="Short confirmations at the bottom of the screen. They announce politely and leave on their own.">
+        <Demo code={'<Toaster />  // once, near the root\ntoast({ title: \'Script copied\', tone: \'success\' });'}>
+          <Button onClick={() => toast({ title: 'Script copied. Paste it into Apps Script.', tone: 'success' })}>Success</Button>
+          <Button variant="secondary" onClick={() => toast('Added to “SAT words”')}>Info</Button>
+          <Button variant="danger" onClick={() => toast({ title: 'Could not save. Try again.', tone: 'danger' })}>Error</Button>
+        </Demo>
+      </Section>
+
+      <Section id="accordion" title="Accordion & steps">
+        <div className="docs-grid2">
+          <Accordion defaultOpen="a" items={[{ id: 'a', title: 'How are reviews scheduled?', content: 'Again brings a card back in minutes; Good and Easy push it days ahead.' }, { id: 'b', title: 'Can I import a list?', content: 'Paste word | meaning | definition | example, one per line.' }, { id: 'c', title: 'Does practice change my schedule?', content: 'No. Practice modes never touch your review dates.' }]} />
+          <Card><div className="docs-stack"><Steps steps={['Choose sets', 'Pick a mode', 'Practise']} current={step} />
+            <div className="docs-row"><Button size="sm" variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</Button><Button size="sm" disabled={step === 2} onClick={() => setStep(step + 1)}>Next</Button></div></div></Card>
+        </div>
+      </Section>
+
+      <Section id="rating" title="Rating" lead="Confidence and difficulty columns in Error Logs.">
+        <Demo code={'<Rating value={v} onChange={setV} label="Confidence" />'}><Rating value={stars} onChange={setStars} label="Confidence" /><Rating value={3} label="Difficulty" /></Demo>
+      </Section>
+
+      <Section id="counters" title="Counters & reveal" lead="Numbers count up when they change; sections fade in as they scroll into view. Both are instant with reduced motion.">
+        <div className="docs-grid3">
+          {[0, 120, 240].map((delay, i) => <Reveal key={delay} delay={delay}><Card><small className="docs-muted">{['Score', 'Words studied', 'Day streak'][i]}</small><b className="docs-big"><AnimatedNumber value={[count, 248, 18][i]} /></b></Card></Reveal>)}
+        </div>
+        <div className="docs-row" style={{ marginTop: 12 }}><Button size="sm" variant="secondary" onClick={() => setCount(1200 + Math.round(Math.random() * 400))}>New score</Button></div>
       </Section>
 
       <Section id="buttons" title="Buttons" lead="Filled for the main action, gray fill for secondary, tinted and plain for quieter actions.">
@@ -340,6 +380,7 @@ function App() {
       </Section>
     </main>
 
+    <Toaster />
     <SlideOver open={panel} title="Edit set" onClose={() => setPanel(false)} footer={<><Button variant="secondary" onClick={() => setPanel(false)}>Cancel</Button><Button onClick={() => setPanel(false)}>Save</Button></>}>
       <Field label="Name" htmlFor="p-name"><Input id="p-name" defaultValue="SAT words" /></Field>
     </SlideOver>
