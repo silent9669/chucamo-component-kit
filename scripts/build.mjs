@@ -1,6 +1,6 @@
 // Builds dist/ (ESM, CJS, styles.css). dist/ is committed so the app can install the kit straight from GitHub.
 import { build, context } from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs';
 
 const shared = { entryPoints: ['src/index.js'], bundle: true, jsx: 'automatic', loader: { '.js': 'jsx' }, external: ['react', 'react-dom', 'react/jsx-runtime'], target: 'es2019', logLevel: 'info' };
 mkdirSync('dist', { recursive: true });
@@ -15,6 +15,7 @@ if (process.argv.includes('--pages')) {
   writeFileSync('docs/index.html', readFileSync('demo/index.html', 'utf8'));
   writeFileSync('docs/.nojekyll', '');
   writeFileSync('docs/docs.css', readFileSync('demo/docs.css', 'utf8'));
+  cpSync('demo/assets', 'docs/assets', { recursive: true });
   await build({ entryPoints: ['demo/main.js'], bundle: true, minify: true, jsx: 'automatic', loader: { '.js': 'jsx' }, define: { 'process.env.NODE_ENV': '"production"' }, outfile: 'docs/dist/demo.js', logLevel: 'info' });
 }
 

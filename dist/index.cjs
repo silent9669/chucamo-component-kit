@@ -29,7 +29,9 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/index.js
 var index_exports = {};
 __export(index_exports, {
+  Accordion: () => Accordion,
   Alert: () => Alert,
+  AnimatedNumber: () => AnimatedNumber,
   Avatar: () => Avatar,
   BackLink: () => BackLink,
   Badge: () => Badge,
@@ -44,29 +46,39 @@ __export(index_exports, {
   Field: () => Field,
   IconButton: () => IconButton,
   IconTile: () => IconTile,
+  IndeterminateBar: () => IndeterminateBar,
   Input: () => Input,
   Kbd: () => Kbd,
+  LoadingDots: () => LoadingDots,
   Menu: () => Menu,
   PageHeader: () => PageHeader,
+  PageLoader: () => PageLoader,
   Pagination: () => Pagination,
   Progress: () => Progress,
   RadioGroup: () => RadioGroup,
+  Rating: () => Rating,
+  Reveal: () => Reveal,
   Ring: () => Ring,
   Segmented: () => Segmented,
   Select: () => Select,
   Skeleton: () => Skeleton,
+  SkeletonCard: () => SkeletonCard,
+  SkeletonText: () => SkeletonText,
   SlideOver: () => SlideOver,
   Spinner: () => Spinner,
   Stat: () => Stat,
+  Steps: () => Steps,
   Switch: () => Switch,
   Table: () => Table,
   Textarea: () => Textarea,
   ThemeSwitch: () => ThemeSwitch,
+  Toaster: () => Toaster,
   Tooltip: () => Tooltip,
   applyTheme: () => applyTheme,
   burst: () => burst,
   getThemePreference: () => getThemePreference,
   resolveTheme: () => resolveTheme,
+  toast: () => toast,
   useTheme: () => useTheme
 });
 module.exports = __toCommonJS(index_exports);
@@ -468,4 +480,128 @@ function Table({ columns, rows, rowKey = (row) => row.id, empty = "Nothing here 
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: columns.map((column) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { scope: "col", style: { textAlign: column.align }, children: column.label }, column.key)) }) }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.length ? rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: columns.map((column) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { style: { textAlign: column.align }, children: column.render ? column.render(row, index) : row[column.key] }, column.key)) }, rowKey(row, index))) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { colSpan: columns.length, className: "ck-table__empty", children: empty }) }) })
   ] }) });
+}
+function PageLoader({ src, label = "Loading", size = 154, fullScreen = false }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-page-loader", fullScreen && "ck-page-loader--full"), role: "status", children: [
+    src ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { src, width: size, height: Math.round(size * 1.11), alt: "" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-spinner ck-spinner--standalone", style: { width: 40, height: 40 } }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-sr", children: label })
+  ] });
+}
+function LoadingDots({ label = "Loading" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ck-dots", role: "status", "aria-label": label, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})
+  ] });
+}
+function IndeterminateBar({ label = "Loading" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-indeterminate", role: "progressbar", "aria-label": label, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}) });
+}
+function SkeletonText({ lines = 3 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-skeleton-text", "aria-hidden": "true", children: Array.from({ length: lines }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-skeleton", style: { height: 12, width: i === lines - 1 ? "62%" : "100%" } }, i)) });
+}
+function SkeletonCard() {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-card ck-card--pad ck-skeleton-card", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-skeleton", style: { width: 36, height: 36, borderRadius: 10 } }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { flex: 1, display: "grid", gap: 8 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-skeleton", style: { height: 14, width: "55%" } }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-skeleton", style: { height: 12, width: "85%" } })
+    ] })
+  ] });
+}
+var reduced = () => {
+  var _a;
+  return typeof window !== "undefined" && ((_a = window.matchMedia) == null ? void 0 : _a.call(window, "(prefers-reduced-motion: reduce)").matches);
+};
+function AnimatedNumber({ value = 0, duration = 700, format = (n) => Math.round(n).toLocaleString() }) {
+  const [shown, setShown] = (0, import_react.useState)(reduced() ? value : 0);
+  const from = (0, import_react.useRef)(0);
+  (0, import_react.useEffect)(() => {
+    if (reduced()) {
+      setShown(value);
+      return void 0;
+    }
+    const start = performance.now();
+    const origin = from.current;
+    let frame;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - t) ** 3;
+      setShown(origin + (value - origin) * eased);
+      if (t < 1) frame = requestAnimationFrame(step);
+      else from.current = value;
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value, duration]);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-number", children: format(shown) });
+}
+function Reveal({ as: Tag = "div", delay = 0, className, children, ...props }) {
+  const ref = (0, import_react.useRef)(null);
+  const [seen, setSeen] = (0, import_react.useState)(false);
+  (0, import_react.useEffect)(() => {
+    if (reduced() || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return void 0;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.15 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { ref, className: cx("ck-reveal", seen && "is-in", className), style: { transitionDelay: `${delay}ms` }, ...props, children });
+}
+var toastListeners = /* @__PURE__ */ new Set();
+var toastId = 0;
+function toast(input) {
+  const item = typeof input === "string" ? { title: input } : input;
+  const next = { id: ++toastId, tone: "info", duration: 4e3, ...item };
+  toastListeners.forEach((listener) => listener(next));
+  return next.id;
+}
+function Toaster() {
+  const [items, setItems] = (0, import_react.useState)([]);
+  (0, import_react.useEffect)(() => {
+    const add = (item) => {
+      setItems((list) => [...list.slice(-2), item]);
+      setTimeout(() => setItems((list) => list.filter((other) => other.id !== item.id)), item.duration);
+    };
+    toastListeners.add(add);
+    return () => toastListeners.delete(add);
+  }, []);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck ck-toaster", "aria-live": "polite", children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-toast", `ck-toast--${item.tone}`), role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-toast__dot", "aria-hidden": "true" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-toast__text", children: item.title }),
+    item.action
+  ] }, item.id)) });
+}
+function Accordion({ items, defaultOpen }) {
+  const [open, setOpen] = (0, import_react.useState)(defaultOpen != null ? defaultOpen : null);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-accordion", children: items.map((item) => {
+    const isOpen = open === item.id;
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: cx("ck-accordion__item", isOpen && "is-open"), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", "aria-expanded": isOpen, "aria-controls": `ck-acc-${item.id}`, onClick: () => setOpen(isOpen ? null : item.id), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m6 9 6 6 6-6" }) })
+      ] }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: `ck-acc-${item.id}`, className: "ck-accordion__panel", hidden: !isOpen, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: item.content }) })
+    ] }, item.id);
+  }) });
+}
+function Steps({ steps, current = 0, label = "Progress" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", { className: "ck-steps", "aria-label": label, children: steps.map((step, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: cx(index < current && "is-done", index === current && "is-current"), "aria-current": index === current ? "step" : void 0, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-steps__dot", children: index < current ? "\u2713" : index + 1 }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-steps__label", children: step })
+  ] }, step)) });
+}
+function Rating({ value = 0, onChange, label = "Rating", max = 5 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-rating", role: onChange ? "radiogroup" : "img", "aria-label": onChange ? label : `${label}: ${value} of ${max}`, children: Array.from({ length: max }, (_, i) => {
+    const n = i + 1;
+    const star = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", width: "20", height: "20", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z" }) });
+    return onChange ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", role: "radio", "aria-checked": value === n, "aria-label": `${n} of ${max}`, className: cx(n <= value && "is-on"), onClick: () => onChange(n), children: star }, n) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx(n <= value && "is-on"), children: star }, n);
+  }) });
 }

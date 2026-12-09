@@ -1,6 +1,6 @@
 {
   "name": "chucamo-component-kit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Chucamo UI components: design tokens, buttons, cards, segmented controls, panels and motion for the Chucamo SAT web app.",
   "license": "MIT",
   "type": "module",
