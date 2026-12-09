@@ -17,8 +17,14 @@ export function IconButton({ label, icon, variant = 'ghost', size = 'sm', ...pro
   return <Button variant={variant} size={size} icon={icon} aria-label={label} title={label} {...props} />;
 }
 
-export function Card({ as: Tag = 'div', interactive = false, pad = true, className, children, ...props }) {
-  return <Tag className={cx('ck-card', pad && 'ck-card--pad', interactive && 'ck-card--interactive', className)} {...props}>{children}</Tag>;
+// `spine` draws the coloured edge used by notebook and overview cards.
+export function Card({ as: Tag = 'div', interactive = false, pad = true, spine, className, style, children, ...props }) {
+  return <Tag className={cx('ck-card', pad && 'ck-card--pad', interactive && 'ck-card--interactive', spine && 'ck-card--spine', className)} style={spine ? { '--ck-spine': spine, ...style } : style} {...props}>{children}</Tag>;
+}
+
+// Rounded square behind an icon, tinted by tone: blue, green, violet, amber, rose, orange.
+export function IconTile({ icon, tone = 'blue', size = 'md', className }) {
+  return <span className={cx('ck-icon-tile', `ck-icon-tile--${tone}`, size !== 'md' && `ck-icon-tile--${size}`, className)} aria-hidden="true">{icon}</span>;
 }
 
 // Segmented control with a sliding thumb. options: [{ value, label, icon }]; renders radios, or links when `href` is set.

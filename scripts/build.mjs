@@ -14,6 +14,7 @@ if (process.argv.includes('--pages')) {
   writeFileSync('docs/dist/styles.css', readFileSync('dist/styles.css', 'utf8'));
   writeFileSync('docs/index.html', readFileSync('demo/index.html', 'utf8'));
   writeFileSync('docs/.nojekyll', '');
+  writeFileSync('docs/docs.css', readFileSync('demo/docs.css', 'utf8'));
   await build({ entryPoints: ['demo/main.js'], bundle: true, minify: true, jsx: 'automatic', loader: { '.js': 'jsx' }, define: { 'process.env.NODE_ENV': '"production"' }, outfile: 'docs/dist/demo.js', logLevel: 'info' });
 }
 
