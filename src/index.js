@@ -22,8 +22,8 @@ export function Card({ as: Tag = 'div', interactive = false, pad = true, spine, 
   return <Tag className={cx('ck-card', pad && 'ck-card--pad', interactive && 'ck-card--interactive', spine && 'ck-card--spine', className)} style={spine ? { '--ck-spine': spine, ...style } : style} {...props}>{children}</Tag>;
 }
 
-// Rounded square behind an icon, tinted by tone: blue, green, violet, amber, rose, orange.
-export function IconTile({ icon, tone = 'blue', size = 'md', className }) {
+// Rounded square behind an icon. Neutral by default; use one accent tone per view, only where it carries meaning.
+export function IconTile({ icon, tone = 'neutral', size = 'md', className }) {
   return <span className={cx('ck-icon-tile', `ck-icon-tile--${tone}`, size !== 'md' && `ck-icon-tile--${size}`, className)} aria-hidden="true">{icon}</span>;
 }
 
