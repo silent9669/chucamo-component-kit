@@ -93,7 +93,7 @@ export function Page({ width = 'default', className, children, ...props }) {
 export function PageHeader({ title, subtitle, meta, back, actions, children }) {
   return <header className="ck-header">
     {back && <div className="ck-header__back">{back}</div>}
-    <div className="ck-header__titles"><h1>{title}</h1>{subtitle && <p className="ck-header__sub">{subtitle}</p>}{meta && <p className="ck-header__meta">{meta}</p>}</div>
+    {(title || subtitle || meta) && <div className="ck-header__titles">{title && <h1>{title}</h1>}{subtitle && <p className="ck-header__sub">{subtitle}</p>}{meta && <p className="ck-header__meta">{meta}</p>}</div>}
     {actions && <div className="ck-header__actions">{actions}</div>}
     {children}
   </header>;
