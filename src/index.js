@@ -251,25 +251,168 @@ export function Tooltip({ label, children, side = 'top' }) {
 }
 
 // Centred dialog for confirmations and short forms. Escape and the backdrop close it.
-export function Dialog({ open, title, onClose, footer, children, tone }) {
+let dialogCount = 0;
+export function Dialog({ open, title, description, onClose, footer, children, tone, size = 'sm', closeLabel = 'Close' }) {
   const ref = useRef(null);
+  const [id] = useState(() => `ck-dialog-${++dialogCount}`);
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
-    const onKey = event => event.key === 'Escape' && onClose?.();
+    const onKey = event => {
+      if (event.key === 'Escape') { event.stopPropagation(); onClose?.(); }
+      if (event.key !== 'Tab' || !ref.current) return;
+      const focusable = [...ref.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, [href], [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', onKey);
-    requestAnimationFrame(() => ref.current?.querySelector('button, input, select, textarea, [tabindex]')?.focus());
-    return () => { document.removeEventListener('keydown', onKey); previous?.focus?.(); };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => (ref.current?.querySelector('[autofocus], .ck-dialog__body input, .ck-dialog__body textarea, .ck-dialog__body select') || ref.current?.querySelector('button, input, [tabindex]'))?.focus());
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; previous?.focus?.(); };
   }, [open, onClose]);
   if (!open) return null;
   return createPortal(<div className="ck ck-dialog-root">
     <div className="ck-dialog__backdrop" onClick={onClose} />
-    <section ref={ref} role={tone === 'danger' ? 'alertdialog' : 'dialog'} aria-modal="true" aria-labelledby="ck-dialog-title" className="ck-dialog">
-      <h2 id="ck-dialog-title">{title}</h2>
+    <section ref={ref} role={tone === 'danger' ? 'alertdialog' : 'dialog'} aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-desc` : undefined} className={cx('ck-dialog', `ck-dialog--${size}`)}>
+      <header className="ck-dialog__head">
+        <div><h2 id={`${id}-title`}>{title}</h2>{description && <p id={`${id}-desc`} className="ck-dialog__desc">{description}</p>}</div>
+        {size !== 'sm' && onClose && <button type="button" className="ck-dialog__close" aria-label={closeLabel} onClick={onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>}
+      </header>
       <div className="ck-dialog__body">{children}</div>
       {footer && <footer className="ck-dialog__footer">{footer}</footer>}
     </section>
   </div>, document.body);
+}
+
+// ——— Search, dates, files ———
+
+const searchIcon = <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>;
+let comboCount = 0;
+// Search input with a clear button; pass `suggestions` to get a keyboard-friendly typeahead list.
+export function SearchField({ value, onChange, onSelect, suggestions, placeholder = 'Search', label = 'Search', className, renderSuggestion, ...props }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [id] = useState(() => `ck-search-${++comboCount}`);
+  const list = suggestions || [];
+  const showList = open && list.length > 0;
+  const pick = item => { onSelect?.(item); setOpen(false); setActive(-1); };
+  const onKeyDown = event => {
+    if (event.key === 'Escape') { if (showList) { event.stopPropagation(); setOpen(false); } else if (value) onChange(''); return; }
+    if (!showList) { if (event.key === 'ArrowDown' && list.length) setOpen(true); return; }
+    if (event.key === 'ArrowDown') { event.preventDefault(); setActive(index => (index + 1) % list.length); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(index => (index <= 0 ? list.length : index) - 1); }
+    else if (event.key === 'Enter' && active >= 0) { event.preventDefault(); pick(list[active]); }
+  };
+  return <div className={cx('ck-search', className)}>
+    {searchIcon}
+    <input type="search" className="ck-input ck-search__input" value={value} placeholder={placeholder} aria-label={label}
+      role={suggestions ? 'combobox' : undefined} aria-expanded={suggestions ? showList : undefined} aria-controls={suggestions ? `${id}-list` : undefined}
+      aria-activedescendant={showList && active >= 0 ? `${id}-${active}` : undefined} aria-autocomplete={suggestions ? 'list' : undefined}
+      onChange={event => { onChange(event.target.value); setOpen(true); setActive(-1); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 120)} onKeyDown={onKeyDown} {...props} />
+    {value && <button type="button" className="ck-search__clear" aria-label="Clear search" onMouseDown={event => event.preventDefault()} onClick={() => onChange('')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" /></svg></button>}
+    {showList && <ul id={`${id}-list`} role="listbox" className="ck-search__list">{list.map((item, index) => <li key={item.id ?? item.value ?? index} id={`${id}-${index}`} role="option" aria-selected={index === active}
+      className={cx('ck-search__option', index === active && 'is-active')} onMouseDown={event => event.preventDefault()} onClick={() => pick(item)} onMouseEnter={() => setActive(index)}>
+      {renderSuggestion ? renderSuggestion(item) : item.label}</li>)}</ul>}
+  </div>;
+}
+
+const pad2 = n => String(n).padStart(2, '0');
+export const toISODate = date => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+const fromISODate = value => { const [y, m, d] = String(value || '').split('-').map(Number); return y && m && d ? new Date(y, m - 1, d) : null; };
+const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+// Month grid. `value` and `min`/`max` are YYYY-MM-DD strings; arrow keys move the focused day.
+export function Calendar({ value, onChange, min, max, marks = {}, label = 'Calendar', locale }) {
+  const selected = fromISODate(value);
+  const [view, setView] = useState(() => { const base = selected || new Date(); return new Date(base.getFullYear(), base.getMonth(), 1); });
+  const [focus, setFocus] = useState(() => value || toISODate(new Date()));
+  const gridRef = useRef(null);
+  useEffect(() => { gridRef.current?.querySelector(`[data-day="${focus}"]`)?.focus({ preventScroll: true }); }, [focus]);
+  const first = new Date(view.getFullYear(), view.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7;
+  const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const cells = [...Array(offset).fill(null), ...Array.from({ length: days }, (_, index) => new Date(view.getFullYear(), view.getMonth(), index + 1))];
+  const today = toISODate(new Date());
+  const disabled = iso => (min && iso < min) || (max && iso > max);
+  const move = (date, delta) => { const next = new Date(date); next.setDate(next.getDate() + delta); setView(new Date(next.getFullYear(), next.getMonth(), 1)); setFocus(toISODate(next)); };
+  const onKeyDown = (event, date) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (step) { event.preventDefault(); move(date, step); }
+  };
+  const shift = delta => setView(current => new Date(current.getFullYear(), current.getMonth() + delta, 1));
+  return <div className="ck-calendar" role="group" aria-label={label}>
+    <div className="ck-calendar__head">
+      <button type="button" className="ck-calendar__nav" aria-label="Previous month" onClick={() => shift(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
+      <b aria-live="polite">{view.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</b>
+      <button type="button" className="ck-calendar__nav" aria-label="Next month" onClick={() => shift(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+    </div>
+    <div ref={gridRef} className="ck-calendar__grid" role="grid">
+      {WEEKDAYS.map(day => <span key={day} className="ck-calendar__dow" aria-hidden="true">{day}</span>)}
+      {cells.map((date, index) => {
+        if (!date) return <span key={`blank-${index}`} />;
+        const iso = toISODate(date);
+        return <button key={iso} type="button" data-day={iso} tabIndex={iso === focus ? 0 : -1} disabled={disabled(iso)} aria-pressed={iso === value} aria-current={iso === today ? 'date' : undefined}
+          aria-label={date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+          className={cx('ck-calendar__day', iso === value && 'is-selected', iso === today && 'is-today', marks[iso] && 'has-mark')} onKeyDown={event => onKeyDown(event, date)} onClick={() => { setFocus(iso); onChange?.(iso); }}>
+          {date.getDate()}
+        </button>;
+      })}
+    </div>
+  </div>;
+}
+
+// Button that opens a Calendar in a popover; value is YYYY-MM-DD.
+export function DatePicker({ value, onChange, min, max, placeholder = 'Pick a date', label = 'Date', locale, className, clearable = false }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = event => { if (!ref.current?.contains(event.target)) setOpen(false); };
+    const onKey = event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); ref.current?.querySelector('.ck-datepicker__button')?.focus(); } };
+    document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const date = fromISODate(value);
+  return <div ref={ref} className={cx('ck-datepicker', className)}>
+    <button type="button" className="ck-input ck-datepicker__button" aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}: ${date ? date.toLocaleDateString(locale) : 'not set'}`} onClick={() => setOpen(value => !value)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+      <span className={date ? '' : 'ck-datepicker__placeholder'}>{date ? date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) : placeholder}</span>
+    </button>
+    {clearable && value && <button type="button" className="ck-search__clear" aria-label={`Clear ${label}`} onClick={() => onChange?.('')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" /></svg></button>}
+    {open && <div className="ck-datepicker__pop" role="dialog" aria-label={label}><Calendar value={value} min={min} max={max} locale={locale} label={label} onChange={iso => { onChange?.(iso); setOpen(false); }} /></div>}
+  </div>;
+}
+
+// Drop zone + file button. Shows an image preview when `preview` is a URL.
+export function FileDrop({ accept, onFile, preview, onClear, label = 'Drop a file here or browse', hint, disabled, className }) {
+  const [over, setOver] = useState(false);
+  const input = useRef(null);
+  const take = files => { const file = files?.[0]; if (file && !disabled) onFile?.(file); };
+  return <div className={cx('ck-filedrop', over && 'is-over', preview && 'has-preview', className)}
+    onDragOver={event => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={event => { event.preventDefault(); setOver(false); take(event.dataTransfer.files); }}>
+    {preview ? <img src={preview} alt="" className="ck-filedrop__preview" /> : <svg viewBox="0 0 24 24" aria-hidden="true" className="ck-filedrop__icon"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>}
+    <div className="ck-filedrop__text"><button type="button" className="ck-filedrop__browse" disabled={disabled} onClick={() => input.current?.click()}>{label}</button>{hint && <span>{hint}</span>}</div>
+    {preview && onClear && <button type="button" className="ck-btn ck-btn--secondary ck-btn--sm" onClick={onClear}>Remove</button>}
+    <input ref={input} type="file" accept={accept} hidden onChange={event => { take(event.target.files); event.target.value = ''; }} />
+  </div>;
+}
+
+// Read-only text (a prompt, a script, a sample) with a one-tap copy button.
+export function CopyBlock({ text, label = 'Copy', copiedLabel = 'Copied', maxHeight = 220, className }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { if (!copied) return undefined; const timer = setTimeout(() => setCopied(false), 1600); return () => clearTimeout(timer); }, [copied]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const area = document.createElement('textarea'); area.value = text; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+    }
+    setCopied(true);
+  };
+  return <div className={cx('ck-copyblock', className)}>
+    <pre style={{ maxHeight }} tabIndex={0}>{text}</pre>
+    <button type="button" className={cx('ck-btn ck-btn--sm', copied ? 'ck-btn--secondary' : 'ck-btn--primary', 'ck-copyblock__button')} onClick={copy} aria-live="polite">{copied ? copiedLabel : label}</button>
+  </div>;
 }
 
 // ——— Feedback ———

@@ -37,13 +37,17 @@ __export(index_exports, {
   Badge: () => Badge,
   Breadcrumbs: () => Breadcrumbs,
   Button: () => Button,
+  Calendar: () => Calendar,
   Card: () => Card,
   Checkbox: () => Checkbox,
   Chip: () => Chip,
+  CopyBlock: () => CopyBlock,
+  DatePicker: () => DatePicker,
   Dialog: () => Dialog,
   Divider: () => Divider,
   EmptyState: () => EmptyState,
   Field: () => Field,
+  FileDrop: () => FileDrop,
   IconButton: () => IconButton,
   IconTile: () => IconTile,
   IndeterminateBar: () => IndeterminateBar,
@@ -59,6 +63,7 @@ __export(index_exports, {
   Rating: () => Rating,
   Reveal: () => Reveal,
   Ring: () => Ring,
+  SearchField: () => SearchField,
   Segmented: () => Segmented,
   Select: () => Select,
   Skeleton: () => Skeleton,
@@ -78,6 +83,7 @@ __export(index_exports, {
   burst: () => burst,
   getThemePreference: () => getThemePreference,
   resolveTheme: () => resolveTheme,
+  toISODate: () => toISODate,
   toast: () => toast,
   useTheme: () => useTheme
 });
@@ -399,32 +405,322 @@ function Menu({ trigger, items, label = "More actions", align = "end", className
 function Tooltip({ label, children, side = "top" }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx("ck-tooltip", `ck-tooltip--${side}`), "data-tip": label, children });
 }
-function Dialog({ open, title, onClose, footer, children, tone }) {
+var dialogCount = 0;
+function Dialog({ open, title, description, onClose, footer, children, tone, size = "sm", closeLabel = "Close" }) {
   const ref = (0, import_react.useRef)(null);
+  const [id] = (0, import_react.useState)(() => `ck-dialog-${++dialogCount}`);
   (0, import_react.useEffect)(() => {
     if (!open) return void 0;
     const previous = document.activeElement;
-    const onKey = (event) => event.key === "Escape" && (onClose == null ? void 0 : onClose());
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose == null ? void 0 : onClose();
+      }
+      if (event.key !== "Tab" || !ref.current) return;
+      const focusable = [...ref.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, [href], [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     requestAnimationFrame(() => {
-      var _a, _b;
-      return (_b = (_a = ref.current) == null ? void 0 : _a.querySelector("button, input, select, textarea, [tabindex]")) == null ? void 0 : _b.focus();
+      var _a, _b, _c;
+      return (_c = ((_a = ref.current) == null ? void 0 : _a.querySelector("[autofocus], .ck-dialog__body input, .ck-dialog__body textarea, .ck-dialog__body select")) || ((_b = ref.current) == null ? void 0 : _b.querySelector("button, input, [tabindex]"))) == null ? void 0 : _c.focus();
     });
     return () => {
       var _a;
       document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
       (_a = previous == null ? void 0 : previous.focus) == null ? void 0 : _a.call(previous);
     };
   }, [open, onClose]);
   if (!open) return null;
   return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck ck-dialog-root", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-dialog__backdrop", onClick: onClose }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { ref, role: tone === "danger" ? "alertdialog" : "dialog", "aria-modal": "true", "aria-labelledby": "ck-dialog-title", className: "ck-dialog", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "ck-dialog-title", children: title }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { ref, role: tone === "danger" ? "alertdialog" : "dialog", "aria-modal": "true", "aria-labelledby": `${id}-title`, "aria-describedby": description ? `${id}-desc` : void 0, className: cx("ck-dialog", `ck-dialog--${size}`), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "ck-dialog__head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: `${id}-title`, children: title }),
+          description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: `${id}-desc`, className: "ck-dialog__desc", children: description })
+        ] }),
+        size !== "sm" && onClose && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-dialog__close", "aria-label": closeLabel, onClick: onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 6l12 12M18 6 6 18" }) }) })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-dialog__body", children }),
       footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", { className: "ck-dialog__footer", children: footer })
     ] })
   ] }), document.body);
+}
+var searchIcon = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "11", cy: "11", r: "6.5" }),
+  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m16 16 4.5 4.5" })
+] });
+var comboCount = 0;
+function SearchField({ value, onChange, onSelect, suggestions, placeholder = "Search", label = "Search", className, renderSuggestion, ...props }) {
+  const [open, setOpen] = (0, import_react.useState)(false);
+  const [active, setActive] = (0, import_react.useState)(-1);
+  const [id] = (0, import_react.useState)(() => `ck-search-${++comboCount}`);
+  const list = suggestions || [];
+  const showList = open && list.length > 0;
+  const pick = (item) => {
+    onSelect == null ? void 0 : onSelect(item);
+    setOpen(false);
+    setActive(-1);
+  };
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") {
+      if (showList) {
+        event.stopPropagation();
+        setOpen(false);
+      } else if (value) onChange("");
+      return;
+    }
+    if (!showList) {
+      if (event.key === "ArrowDown" && list.length) setOpen(true);
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive((index) => (index + 1) % list.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive((index) => (index <= 0 ? list.length : index) - 1);
+    } else if (event.key === "Enter" && active >= 0) {
+      event.preventDefault();
+      pick(list[active]);
+    }
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-search", className), children: [
+    searchIcon,
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "input",
+      {
+        type: "search",
+        className: "ck-input ck-search__input",
+        value,
+        placeholder,
+        "aria-label": label,
+        role: suggestions ? "combobox" : void 0,
+        "aria-expanded": suggestions ? showList : void 0,
+        "aria-controls": suggestions ? `${id}-list` : void 0,
+        "aria-activedescendant": showList && active >= 0 ? `${id}-${active}` : void 0,
+        "aria-autocomplete": suggestions ? "list" : void 0,
+        onChange: (event) => {
+          onChange(event.target.value);
+          setOpen(true);
+          setActive(-1);
+        },
+        onFocus: () => setOpen(true),
+        onBlur: () => setTimeout(() => setOpen(false), 120),
+        onKeyDown,
+        ...props
+      }
+    ),
+    value && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-search__clear", "aria-label": "Clear search", onMouseDown: (event) => event.preventDefault(), onClick: () => onChange(""), children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
+    showList && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { id: `${id}-list`, role: "listbox", className: "ck-search__list", children: list.map((item, index) => {
+      var _a, _b;
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "li",
+        {
+          id: `${id}-${index}`,
+          role: "option",
+          "aria-selected": index === active,
+          className: cx("ck-search__option", index === active && "is-active"),
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: () => pick(item),
+          onMouseEnter: () => setActive(index),
+          children: renderSuggestion ? renderSuggestion(item) : item.label
+        },
+        (_b = (_a = item.id) != null ? _a : item.value) != null ? _b : index
+      );
+    }) })
+  ] });
+}
+var pad2 = (n) => String(n).padStart(2, "0");
+var toISODate = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+var fromISODate = (value) => {
+  const [y, m, d] = String(value || "").split("-").map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : null;
+};
+var WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", locale }) {
+  const selected = fromISODate(value);
+  const [view, setView] = (0, import_react.useState)(() => {
+    const base = selected || /* @__PURE__ */ new Date();
+    return new Date(base.getFullYear(), base.getMonth(), 1);
+  });
+  const [focus, setFocus] = (0, import_react.useState)(() => value || toISODate(/* @__PURE__ */ new Date()));
+  const gridRef = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    var _a, _b;
+    (_b = (_a = gridRef.current) == null ? void 0 : _a.querySelector(`[data-day="${focus}"]`)) == null ? void 0 : _b.focus({ preventScroll: true });
+  }, [focus]);
+  const first = new Date(view.getFullYear(), view.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7;
+  const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const cells = [...Array(offset).fill(null), ...Array.from({ length: days }, (_, index) => new Date(view.getFullYear(), view.getMonth(), index + 1))];
+  const today = toISODate(/* @__PURE__ */ new Date());
+  const disabled = (iso) => min && iso < min || max && iso > max;
+  const move = (date, delta) => {
+    const next = new Date(date);
+    next.setDate(next.getDate() + delta);
+    setView(new Date(next.getFullYear(), next.getMonth(), 1));
+    setFocus(toISODate(next));
+  };
+  const onKeyDown = (event, date) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (step) {
+      event.preventDefault();
+      move(date, step);
+    }
+  };
+  const shift = (delta) => setView((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-calendar", role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-calendar__head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-calendar__nav", "aria-label": "Previous month", onClick: () => shift(-1), children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m15 6-6 6 6 6" }) }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { "aria-live": "polite", children: view.toLocaleDateString(locale, { month: "long", year: "numeric" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-calendar__nav", "aria-label": "Next month", onClick: () => shift(1), children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m9 6 6 6-6 6" }) }) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref: gridRef, className: "ck-calendar__grid", role: "grid", children: [
+      WEEKDAYS.map((day) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-calendar__dow", "aria-hidden": "true", children: day }, day)),
+      cells.map((date, index) => {
+        if (!date) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}, `blank-${index}`);
+        const iso = toISODate(date);
+        return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "button",
+          {
+            type: "button",
+            "data-day": iso,
+            tabIndex: iso === focus ? 0 : -1,
+            disabled: disabled(iso),
+            "aria-pressed": iso === value,
+            "aria-current": iso === today ? "date" : void 0,
+            "aria-label": date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+            className: cx("ck-calendar__day", iso === value && "is-selected", iso === today && "is-today", marks[iso] && "has-mark"),
+            onKeyDown: (event) => onKeyDown(event, date),
+            onClick: () => {
+              setFocus(iso);
+              onChange == null ? void 0 : onChange(iso);
+            },
+            children: date.getDate()
+          },
+          iso
+        );
+      })
+    ] })
+  ] });
+}
+function DatePicker({ value, onChange, min, max, placeholder = "Pick a date", label = "Date", locale, className, clearable = false }) {
+  const [open, setOpen] = (0, import_react.useState)(false);
+  const ref = (0, import_react.useRef)(null);
+  (0, import_react.useEffect)(() => {
+    if (!open) return void 0;
+    const onDown = (event) => {
+      var _a;
+      if (!((_a = ref.current) == null ? void 0 : _a.contains(event.target))) setOpen(false);
+    };
+    const onKey = (event) => {
+      var _a, _b;
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        (_b = (_a = ref.current) == null ? void 0 : _a.querySelector(".ck-datepicker__button")) == null ? void 0 : _b.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const date = fromISODate(value);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref, className: cx("ck-datepicker", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "ck-input ck-datepicker__button", "aria-haspopup": "dialog", "aria-expanded": open, "aria-label": `${label}: ${date ? date.toLocaleDateString(locale) : "not set"}`, onClick: () => setOpen((value2) => !value2), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "3.5", y: "5", width: "17", height: "15", rx: "3" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3.5 10h17M8 3v4M16 3v4" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: date ? "" : "ck-datepicker__placeholder", children: date ? date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : placeholder })
+    ] }),
+    clearable && value && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-search__clear", "aria-label": `Clear ${label}`, onClick: () => onChange == null ? void 0 : onChange(""), children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
+    open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-datepicker__pop", role: "dialog", "aria-label": label, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calendar, { value, min, max, locale, label, onChange: (iso) => {
+      onChange == null ? void 0 : onChange(iso);
+      setOpen(false);
+    } }) })
+  ] });
+}
+function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here or browse", hint, disabled, className }) {
+  const [over, setOver] = (0, import_react.useState)(false);
+  const input = (0, import_react.useRef)(null);
+  const take = (files) => {
+    const file = files == null ? void 0 : files[0];
+    if (file && !disabled) onFile == null ? void 0 : onFile(file);
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+    "div",
+    {
+      className: cx("ck-filedrop", over && "is-over", preview && "has-preview", className),
+      onDragOver: (event) => {
+        event.preventDefault();
+        setOver(true);
+      },
+      onDragLeave: () => setOver(false),
+      onDrop: (event) => {
+        event.preventDefault();
+        setOver(false);
+        take(event.dataTransfer.files);
+      },
+      children: [
+        preview ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", { src: preview, alt: "", className: "ck-filedrop__preview" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", className: "ck-filedrop__icon", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-filedrop__text", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-filedrop__browse", disabled, onClick: () => {
+            var _a;
+            return (_a = input.current) == null ? void 0 : _a.click();
+          }, children: label }),
+          hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: hint })
+        ] }),
+        preview && onClear && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-btn ck-btn--secondary ck-btn--sm", onClick: onClear, children: "Remove" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { ref: input, type: "file", accept, hidden: true, onChange: (event) => {
+          take(event.target.files);
+          event.target.value = "";
+        } })
+      ]
+    }
+  );
+}
+function CopyBlock({ text, label = "Copy", copiedLabel = "Copied", maxHeight = 220, className }) {
+  const [copied, setCopied] = (0, import_react.useState)(false);
+  (0, import_react.useEffect)(() => {
+    if (!copied) return void 0;
+    const timer = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    setCopied(true);
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-copyblock", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", { style: { maxHeight }, tabIndex: 0, children: text }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: cx("ck-btn ck-btn--sm", copied ? "ck-btn--secondary" : "ck-btn--primary", "ck-copyblock__button"), onClick: copy, "aria-live": "polite", children: copied ? copiedLabel : label })
+  ] });
 }
 function Alert({ tone = "info", title, icon, children, action, className }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { role: tone === "danger" ? "alert" : "status", className: cx("ck-alert", `ck-alert--${tone}`, className), children: [
