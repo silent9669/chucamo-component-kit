@@ -7,7 +7,7 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.9.1.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.10.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -56,6 +56,8 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `Checkbox`, `Switch`, `RadioGroup`, `Chip` | Form controls on native inputs |
 | `Menu`, `Tooltip` | Dropdown actions, hover labels |
 | `Dialog` | `size`: sm (confirm), md / lg (create and edit windows, close button, bottom sheet on phones) · `description`, `footer`, focus trap |
+| `SelectionBar` | Floating "N selected" bar with actions and Clear for bulk actions |
+| `PlanCard` | Pricing plan card with price, ticks and one action; `featured` + `badge` |
 | `FilterSelect` | Select with its label inside (e.g. Scope), 40px like SearchField and toolbar Segmented |
 | `DateRangePicker` | From–to dates in one calendar popover; value `{ from, to }` |
 | `SearchField` | Search input with clear button; `suggestions` + `onSelect` make it a keyboard typeahead |

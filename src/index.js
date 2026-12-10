@@ -483,6 +483,27 @@ export const FilterSelect = forwardRef(function FilterSelect({ label, icon, clas
   </label>;
 });
 
+// Floating bar for actions on selected rows: "3 selected", the actions, Clear. Hidden when nothing is selected.
+export function SelectionBar({ count = 0, noun = 'selected', onClear, children, className }) {
+  if (!count) return null;
+  return <div className={cx('ck-selbar', className)} role="region" aria-label="Selection actions">
+    <strong className="ck-selbar__count" aria-live="polite">{count} {noun}</strong>
+    <div className="ck-selbar__actions">{children}</div>
+    {onClear && <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm" onClick={onClear}>Clear</button>}
+  </div>;
+}
+
+// Pricing plan: name, price with period, a feature list with ticks and one action. `featured` adds the accent ring and badge.
+export function PlanCard({ name, price, period, description, features = [], action, featured = false, badge, className }) {
+  return <section className={cx('ck-plan', featured && 'is-featured', className)} aria-label={name}>
+    <div className="ck-plan__head"><h3>{name}</h3>{badge && <span className="ck-badge ck-badge--blue">{badge}</span>}</div>
+    <p className="ck-plan__price"><strong>{price}</strong>{period && <span>{period}</span>}</p>
+    {description && <p className="ck-plan__desc">{description}</p>}
+    <ul className="ck-plan__features">{features.map(feature => <li key={String(feature)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{feature}</li>)}</ul>
+    {action && <div className="ck-plan__action">{action}</div>}
+  </section>;
+}
+
 // Drop zone + file button. Shows an image preview when `preview` is a URL.
 export function FileDrop({ accept, onFile, preview, onClear, label = 'Drop a file here or browse', hint, disabled, className }) {
   const [over, setOver] = useState(false);

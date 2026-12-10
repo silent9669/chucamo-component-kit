@@ -62,6 +62,7 @@ __export(index_exports, {
   PageHeader: () => PageHeader,
   PageLoader: () => PageLoader,
   Pagination: () => Pagination,
+  PlanCard: () => PlanCard,
   Progress: () => Progress,
   RadioGroup: () => RadioGroup,
   Rating: () => Rating,
@@ -71,6 +72,7 @@ __export(index_exports, {
   Section: () => Section,
   Segmented: () => Segmented,
   Select: () => Select,
+  SelectionBar: () => SelectionBar,
   Skeleton: () => Skeleton,
   SkeletonCard: () => SkeletonCard,
   SkeletonText: () => SkeletonText,
@@ -793,6 +795,36 @@ var FilterSelect = (0, import_react.forwardRef)(function FilterSelect2({ label, 
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { ref, "aria-label": label, ...props, children })
   ] });
 });
+function SelectionBar({ count = 0, noun = "selected", onClear, children, className }) {
+  if (!count) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-selbar", className), role: "region", "aria-label": "Selection actions", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { className: "ck-selbar__count", "aria-live": "polite", children: [
+      count,
+      " ",
+      noun
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-selbar__actions", children }),
+    onClear && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "ck-btn ck-btn--ghost ck-btn--sm", onClick: onClear, children: "Clear" })
+  ] });
+}
+function PlanCard({ name, price, period, description, features = [], action, featured = false, badge, className }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: cx("ck-plan", featured && "is-featured", className), "aria-label": name, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-plan__head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: name }),
+      badge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-badge ck-badge--blue", children: badge })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "ck-plan__price", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: price }),
+      period && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: period })
+    ] }),
+    description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ck-plan__desc", children: description }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "ck-plan__features", children: features.map((feature) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m5 12.5 4.5 4.5L19 7.5" }) }),
+      feature
+    ] }, String(feature))) }),
+    action && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-plan__action", children: action })
+  ] });
+}
 function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here or browse", hint, disabled, className }) {
   const [over, setOver] = (0, import_react.useState)(false);
   const input = (0, import_react.useRef)(null);

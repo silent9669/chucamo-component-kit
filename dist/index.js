@@ -698,6 +698,36 @@ var FilterSelect = forwardRef(function FilterSelect2({ label, icon, className, c
     /* @__PURE__ */ jsx("select", { ref, "aria-label": label, ...props, children })
   ] });
 });
+function SelectionBar({ count = 0, noun = "selected", onClear, children, className }) {
+  if (!count) return null;
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-selbar", className), role: "region", "aria-label": "Selection actions", children: [
+    /* @__PURE__ */ jsxs("strong", { className: "ck-selbar__count", "aria-live": "polite", children: [
+      count,
+      " ",
+      noun
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "ck-selbar__actions", children }),
+    onClear && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-btn ck-btn--ghost ck-btn--sm", onClick: onClear, children: "Clear" })
+  ] });
+}
+function PlanCard({ name, price, period, description, features = [], action, featured = false, badge, className }) {
+  return /* @__PURE__ */ jsxs("section", { className: cx("ck-plan", featured && "is-featured", className), "aria-label": name, children: [
+    /* @__PURE__ */ jsxs("div", { className: "ck-plan__head", children: [
+      /* @__PURE__ */ jsx("h3", { children: name }),
+      badge && /* @__PURE__ */ jsx("span", { className: "ck-badge ck-badge--blue", children: badge })
+    ] }),
+    /* @__PURE__ */ jsxs("p", { className: "ck-plan__price", children: [
+      /* @__PURE__ */ jsx("strong", { children: price }),
+      period && /* @__PURE__ */ jsx("span", { children: period })
+    ] }),
+    description && /* @__PURE__ */ jsx("p", { className: "ck-plan__desc", children: description }),
+    /* @__PURE__ */ jsx("ul", { className: "ck-plan__features", children: features.map((feature) => /* @__PURE__ */ jsxs("li", { children: [
+      /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m5 12.5 4.5 4.5L19 7.5" }) }),
+      feature
+    ] }, String(feature))) }),
+    action && /* @__PURE__ */ jsx("div", { className: "ck-plan__action", children: action })
+  ] });
+}
 function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here or browse", hint, disabled, className }) {
   const [over, setOver] = useState(false);
   const input = useRef(null);
@@ -975,6 +1005,7 @@ export {
   PageHeader,
   PageLoader,
   Pagination,
+  PlanCard,
   Progress,
   RadioGroup,
   Rating,
@@ -984,6 +1015,7 @@ export {
   Section,
   Segmented,
   Select,
+  SelectionBar,
   Skeleton,
   SkeletonCard,
   SkeletonText,
