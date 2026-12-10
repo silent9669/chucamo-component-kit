@@ -569,6 +569,14 @@ function DatePicker({ value, onChange, min, max, placeholder = "Pick a date", la
     } }) })
   ] });
 }
+function DateTimePicker({ value, onChange, min, max, label = "Date and time", locale, className, defaultTime = "23:59", required }) {
+  const [date = "", time = ""] = String(value || "").split("T");
+  const set = (nextDate, nextTime) => onChange == null ? void 0 : onChange(nextDate ? `${nextDate}T${nextTime || defaultTime}` : "");
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-datetime", className), role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx(DatePicker, { value: date, min: min == null ? void 0 : min.slice(0, 10), max: max == null ? void 0 : max.slice(0, 10), locale, label: `${label} date`, onChange: (next) => set(next, time) }),
+    /* @__PURE__ */ jsx("input", { type: "time", className: "ck-input ck-datetime__time", "aria-label": `${label} time`, value: time.slice(0, 5), required, disabled: !date, onChange: (event) => set(date, event.target.value) })
+  ] });
+}
 function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here or browse", hint, disabled, className }) {
   const [over, setOver] = useState(false);
   const input = useRef(null);
@@ -827,6 +835,7 @@ export {
   Chip,
   CopyBlock,
   DatePicker,
+  DateTimePicker,
   Dialog,
   Divider,
   EmptyState,
