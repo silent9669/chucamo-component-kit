@@ -283,6 +283,7 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-datepicker__button { display: inline-flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
 .ck-datepicker__button svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--ck-ink-3); stroke-width: 1.8; stroke-linecap: round; }
 .ck-datepicker__placeholder { color: var(--ck-ink-4); }
+.ck-datepicker__pop.is-end { left: auto; right: 0; }
 .ck-datepicker__pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 70; padding: 12px; border-radius: 16px; background: var(--ck-material, var(--ck-surface)); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--ck-shadow-3); animation: ck-pop 180ms var(--ck-ease) both; }
 .ck-filedrop { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1.5px dashed var(--ck-gray-fill-2); border-radius: var(--ck-radius-lg); background: var(--ck-fill); transition: border-color 160ms, background 160ms; }
 .ck-filedrop.is-over { border-color: var(--ck-blue-600); background: rgb(37 99 235 / .06); }
@@ -299,6 +300,19 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-datetime .ck-datepicker { flex: 1 1 180px; } .ck-datetime .ck-datepicker__button { width: 100%; }
 .ck-datetime__time { flex: 0 0 120px; width: 120px; }
 .ck-datetime__time:disabled { opacity: .5; }
+
+.ck-seg--md button, .ck-seg--md a { height: 36px; padding: 0 16px; font-size: 14px; }
+.ck-toolbar .ck-seg button, .ck-toolbar .ck-seg a { height: 36px; padding: 0 16px; font-size: 14px; }
+.ck-calendar__day.is-in-range { border-radius: 8px; background: rgb(37 99 235 / .12); color: var(--ck-ink); }
+.ck-daterange__hint { margin: 0 0 6px; font: 500 12.5px var(--ck-font); color: var(--ck-ink-3); }
+.ck-toolbar .ck-input, .ck-toolbar .ck-datepicker__button { height: 40px; }
+.ck-filter { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; max-width: 100%; padding: 0 30px 0 12px; border-radius: var(--ck-radius); background: var(--ck-gray-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center / 16px; font: 400 14px var(--ck-font); color: var(--ck-ink); cursor: pointer; }
+.ck-filter:hover { background-color: var(--ck-gray-fill-2); }
+.ck-filter:focus-within { box-shadow: var(--ck-ring); }
+.ck-filter > svg { flex: none; width: 16px; height: 16px; color: var(--ck-ink-3); }
+.ck-filter__label { flex: none; font-weight: 500; color: var(--ck-ink-3); }
+.ck-filter select { min-width: 0; max-width: 220px; height: 100%; padding: 0; border: 0; background: none; font: 600 14px var(--ck-font); color: var(--ck-ink); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.ck-filter select:focus { outline: none; }
 
 /* ——— Feedback ——— */
 .ck-alert { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; font: 400 14px/1.45 var(--ck-font); }
