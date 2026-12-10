@@ -7,12 +7,15 @@ import {
 import {
   Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
   PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
-  Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast
+  Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast,
+  Calendar, CopyBlock, DatePicker, FileDrop, SearchField
 } from '../src/index.js';
+
+const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'ameliorate', 'anomaly', 'arbitrary', 'benevolent', 'candid', 'cogent', 'concede'];
 
 const NAV = [
   ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
-  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
+  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs & windows'], ['search', 'Search'], ['dates', 'Calendar & date picker'], ['files', 'File drop & copy'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
   ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
 ];
 
@@ -65,6 +68,12 @@ function App() {
   const [mode, setMode] = useState('review');
   const [chips, setChips] = useState(['Careless']);
   const [dialog, setDialog] = useState(false);
+  const [editor, setEditor] = useState(false);
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState('');
+  const [day, setDay] = useState('2026-12-14');
+  const [due, setDue] = useState('');
+  const [image, setImage] = useState('');
   const [page, setPage] = useState(3);
   const [step, setStep] = useState(1);
   const [stars, setStars] = useState(4);
@@ -77,7 +86,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.5.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.6.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -88,7 +97,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.5.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.6.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -220,14 +229,50 @@ function App() {
         </Demo>
       </Section>
 
-      <Section id="dialogs" title="Dialogs" lead="Only for decisions that must interrupt, like deleting. Everything else stays on the page.">
+      <Section id="dialogs" title="Dialogs" lead="Small dialogs confirm a decision, like deleting. A medium or large size opens a window for a create or edit form; on phones it becomes a bottom sheet.">
         <Demo code={'<Dialog open={open} tone="danger" title="Delete this notebook?" onClose={close} footer={<>…</>}>…</Dialog>'}>
           <Button variant="danger" icon={<Trash2 />} onClick={() => setDialog(true)}>Delete notebook</Button>
         </Demo>
+        <Demo code={'<Dialog open={open} size="md" title="Edit set" description="…" onClose={close} footer={<>…</>}>…form…</Dialog>'}>
+          <Button variant="secondary" icon={<Pencil />} onClick={() => setEditor(true)}>Edit set</Button>
+        </Demo>
+        <Dialog open={editor} size="md" title="Edit set" description="Name, daily new cards and the cover image." onClose={() => setEditor(false)}
+          footer={<><Button variant="secondary" onClick={() => setEditor(false)}>Cancel</Button><Button onClick={() => setEditor(false)}>Save</Button></>}>
+          <div style={{ display: 'grid', gap: 14 }}>
+            <Field label="Name" htmlFor="demo-set-name"><Input id="demo-set-name" defaultValue="SAT words · week 3" /></Field>
+            <Field label="Description" htmlFor="demo-set-desc"><Textarea id="demo-set-desc" defaultValue="Words from Practice Test 4." /></Field>
+          </div>
+        </Dialog>
         <Dialog open={dialog} tone="danger" title="Delete “Math traps”?" onClose={() => setDialog(false)}
           footer={<><Button variant="secondary" onClick={() => setDialog(false)}>Cancel</Button><Button variant="danger" onClick={() => setDialog(false)}>Delete</Button></>}>
           Its 9 saved questions are removed. Your test results stay.
         </Dialog>
+      </Section>
+
+      <Section id="search" title="Search" lead="One field for filtering a list in place. Add suggestions for a typeahead; arrow keys and Enter pick one.">
+        <Demo code={'<SearchField value={q} onChange={setQ} suggestions={matches} onSelect={item => open(item)} />'}>
+          <div style={{ width: 320 }}><SearchField value={q} onChange={setQ} placeholder="Search words" label="Search words"
+            suggestions={q ? WORDS.filter(word => word.includes(q.toLowerCase())).slice(0, 6).map(word => ({ value: word, label: word })) : []}
+            onSelect={item => { setPicked(item.value); setQ(item.value); }} /></div>
+          {picked && <Badge tone="blue">Opened {picked}</Badge>}
+        </Demo>
+      </Section>
+
+      <Section id="dates" title="Calendar & date picker" lead="Dates are YYYY-MM-DD strings. Arrow keys move between days; today is blue, dots mark days with activity.">
+        <Demo code={'<DatePicker value={due} onChange={setDue} min="2026-12-01" clearable />\n<Calendar value={day} onChange={setDay} marks={{ "2026-12-08": true }} />'}>
+          <DatePicker value={due} onChange={setDue} min="2026-12-01" placeholder="Due date" label="Due date" clearable />
+          <Card><Calendar value={day} onChange={setDay} marks={{ '2026-12-08': true, '2026-12-09': true, '2026-12-11': true }} /></Card>
+        </Demo>
+      </Section>
+
+      <Section id="files" title="File drop & copy" lead="FileDrop takes a dropped or browsed file and previews images. CopyBlock holds a prompt or script with one-tap copy.">
+        <Demo code={'<FileDrop accept="image/*" preview={url} onFile={read} onClear={clear} hint="PNG, JPG or WebP" />'}>
+          <div style={{ width: 360 }}><FileDrop accept="image/*" preview={image} hint="PNG, JPG or WebP · up to 5 MB" label="Add an image"
+            onFile={file => { const reader = new FileReader(); reader.onload = () => setImage(reader.result); reader.readAsDataURL(file); }} onClear={() => setImage('')} /></div>
+        </Demo>
+        <Demo code={'<CopyBlock text={prompt} label="Copy prompt" />'}>
+          <div style={{ width: 420, maxWidth: '100%' }}><CopyBlock label="Copy prompt" text={'Make a vocabulary list for SAT reading.\nReturn JSON only:\n{ "words": [{ "term": "", "meaning": "", "definition": "", "example": "" }] }'} /></div>
+        </Demo>
       </Section>
 
       <Section id="alerts" title="Alerts & spinner">
