@@ -385,6 +385,16 @@ export function DatePicker({ value, onChange, min, max, placeholder = 'Pick a da
   </div>;
 }
 
+// Date + time in one control; value is the datetime-local format YYYY-MM-DDTHH:mm.
+export function DateTimePicker({ value, onChange, min, max, label = 'Date and time', locale, className, defaultTime = '23:59', required }) {
+  const [date = '', time = ''] = String(value || '').split('T');
+  const set = (nextDate, nextTime) => onChange?.(nextDate ? `${nextDate}T${nextTime || defaultTime}` : '');
+  return <div className={cx('ck-datetime', className)} role="group" aria-label={label}>
+    <DatePicker value={date} min={min?.slice(0, 10)} max={max?.slice(0, 10)} locale={locale} label={`${label} date`} onChange={next => set(next, time)} />
+    <input type="time" className="ck-input ck-datetime__time" aria-label={`${label} time`} value={time.slice(0, 5)} required={required} disabled={!date} onChange={event => set(date, event.target.value)} />
+  </div>;
+}
+
 // Drop zone + file button. Shows an image preview when `preview` is a URL.
 export function FileDrop({ accept, onFile, preview, onClear, label = 'Drop a file here or browse', hint, disabled, className }) {
   const [over, setOver] = useState(false);

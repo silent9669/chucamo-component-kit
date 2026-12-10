@@ -228,6 +228,11 @@ textarea.ck-input { height: auto; min-height: 88px; padding: 10px 12px; line-hei
 .ck-copyblock pre { margin: 0; overflow: auto; padding: 12px 14px 44px; border-radius: var(--ck-radius); background: var(--ck-fill); box-shadow: inset 0 0 0 1px var(--ck-line); font: 400 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ck-ink-2); white-space: pre-wrap; word-break: break-word; }
 .ck-copyblock__button { position: absolute; right: 8px; bottom: 8px; }
 
+.ck-datetime { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ck-datetime .ck-datepicker { flex: 1 1 180px; } .ck-datetime .ck-datepicker__button { width: 100%; }
+.ck-datetime__time { flex: 0 0 120px; width: 120px; }
+.ck-datetime__time:disabled { opacity: .5; }
+
 /* ——— Feedback ——— */
 .ck-alert { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; font: 400 14px/1.45 var(--ck-font); }
 .ck-alert__icon svg { width: 18px; height: 18px; margin-top: 1px; }

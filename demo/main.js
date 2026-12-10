@@ -8,7 +8,7 @@ import {
   Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
   PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
   Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast,
-  Calendar, CopyBlock, DatePicker, FileDrop, SearchField
+  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField
 } from '../src/index.js';
 
 const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'ameliorate', 'anomaly', 'arbitrary', 'benevolent', 'candid', 'cogent', 'concede'];
@@ -73,6 +73,7 @@ function App() {
   const [picked, setPicked] = useState('');
   const [day, setDay] = useState('2026-12-14');
   const [due, setDue] = useState('');
+  const [deadline, setDeadline] = useState('2026-12-20T23:59');
   const [image, setImage] = useState('');
   const [page, setPage] = useState(3);
   const [step, setStep] = useState(1);
@@ -86,7 +87,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.6.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.7.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -97,7 +98,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.6.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.7.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -261,6 +262,7 @@ function App() {
       <Section id="dates" title="Calendar & date picker" lead="Dates are YYYY-MM-DD strings. Arrow keys move between days; today is blue, dots mark days with activity.">
         <Demo code={'<DatePicker value={due} onChange={setDue} min="2026-12-01" clearable />\n<Calendar value={day} onChange={setDay} marks={{ "2026-12-08": true }} />'}>
           <DatePicker value={due} onChange={setDue} min="2026-12-01" placeholder="Due date" label="Due date" clearable />
+          <div style={{ width: 340 }}><DateTimePicker value={deadline} onChange={setDeadline} label="Deadline" /></div>
           <Card><Calendar value={day} onChange={setDay} marks={{ '2026-12-08': true, '2026-12-09': true, '2026-12-11': true }} /></Card>
         </Demo>
       </Section>

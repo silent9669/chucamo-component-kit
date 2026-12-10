@@ -7,7 +7,7 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.6.0.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.7.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -57,7 +57,7 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `Menu`, `Tooltip` | Dropdown actions, hover labels |
 | `Dialog` | `size`: sm (confirm), md / lg (create and edit windows, close button, bottom sheet on phones) · `description`, `footer`, focus trap |
 | `SearchField` | Search input with clear button; `suggestions` + `onSelect` make it a keyboard typeahead |
-| `Calendar`, `DatePicker` | Month grid and popover picker on YYYY-MM-DD strings · `min`, `max`, `marks` |
+| `Calendar`, `DatePicker`, `DateTimePicker` | Month grid and popover picker on YYYY-MM-DD strings (`min`, `max`, `marks`); DateTimePicker adds a time on YYYY-MM-DDTHH:mm |
 | `FileDrop`, `CopyBlock` | Drag-and-drop file input with image preview; read-only text with a copy button |
 | `Alert`, `Spinner` | Inline feedback |
 | `BackLink`, `Breadcrumbs`, `Pagination` | Navigation for sub pages and long lists |
