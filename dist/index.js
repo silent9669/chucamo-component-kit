@@ -115,8 +115,8 @@ function Page({ width = "default", className, children, ...props }) {
 function PageHeader({ title, subtitle, meta, back, actions, children }) {
   return /* @__PURE__ */ jsxs("header", { className: "ck-header", children: [
     back && /* @__PURE__ */ jsx("div", { className: "ck-header__back", children: back }),
-    /* @__PURE__ */ jsxs("div", { className: "ck-header__titles", children: [
-      /* @__PURE__ */ jsx("h1", { children: title }),
+    (title || subtitle || meta) && /* @__PURE__ */ jsxs("div", { className: "ck-header__titles", children: [
+      title && /* @__PURE__ */ jsx("h1", { children: title }),
       subtitle && /* @__PURE__ */ jsx("p", { className: "ck-header__sub", children: subtitle }),
       meta && /* @__PURE__ */ jsx("p", { className: "ck-header__meta", children: meta })
     ] }),
