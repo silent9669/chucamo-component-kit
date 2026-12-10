@@ -56,6 +56,7 @@ __export(index_exports, {
   Kbd: () => Kbd,
   LoadingDots: () => LoadingDots,
   Menu: () => Menu,
+  Page: () => Page,
   PageHeader: () => PageHeader,
   PageLoader: () => PageLoader,
   Pagination: () => Pagination,
@@ -65,6 +66,7 @@ __export(index_exports, {
   Reveal: () => Reveal,
   Ring: () => Ring,
   SearchField: () => SearchField,
+  Section: () => Section,
   Segmented: () => Segmented,
   Select: () => Select,
   Skeleton: () => Skeleton,
@@ -79,6 +81,7 @@ __export(index_exports, {
   Textarea: () => Textarea,
   ThemeSwitch: () => ThemeSwitch,
   Toaster: () => Toaster,
+  Toolbar: () => Toolbar,
   Tooltip: () => Tooltip,
   applyTheme: () => applyTheme,
   burst: () => burst,
@@ -165,8 +168,8 @@ var Input = (0, import_react.forwardRef)(function Input2({ className, ...props }
 var Textarea = (0, import_react.forwardRef)(function Textarea2({ className, ...props }, ref) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { ref, className: cx("ck-input", className), ...props });
 });
-var Select = (0, import_react.forwardRef)(function Select2({ className, children, ...props }, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { ref, className: cx("ck-input", className), ...props, children });
+var Select = (0, import_react.forwardRef)(function Select2({ className, size, children, ...props }, ref) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { ref, className: cx("ck-input", size && `ck-input--${size}`, className), ...props, children });
 });
 function Badge({ tone, className, children, ...props }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: cx("ck-badge", tone && `ck-badge--${tone}`, className), ...props, children });
@@ -199,14 +202,38 @@ function EmptyState({ icon, title, children, action }) {
 function Skeleton({ height = 16, width = "100%", className }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: cx("ck-skeleton", className), style: { height, width }, "aria-hidden": "true" });
 }
-function PageHeader({ title, subtitle, back, actions, children }) {
+function Page({ width = "default", className, children, ...props }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: cx("ck-page", `ck-page--${width}`, className), ...props, children });
+}
+function PageHeader({ title, subtitle, meta, back, actions, children }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "ck-header", children: [
-    back,
+    back && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-header__back", children: back }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-header__titles", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: title }),
-      subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ck-header__sub", children: subtitle })
+      subtitle && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ck-header__sub", children: subtitle }),
+      meta && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ck-header__meta", children: meta })
     ] }),
     actions && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-header__actions", children: actions }),
+    children
+  ] });
+}
+function Toolbar({ search, filters, actions, className, children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: cx("ck-toolbar", className), role: "toolbar", "aria-orientation": "horizontal", children: [
+    search && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-toolbar__search", children: search }),
+    filters && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-toolbar__filters", children: filters }),
+    children,
+    actions && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-toolbar__actions", children: actions })
+  ] });
+}
+function Section({ title, description, actions, className, children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: cx("ck-section", className), children: [
+    (title || actions) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ck-section__head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+        title && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
+        description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: description })
+      ] }),
+      actions && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ck-section__actions", children: actions })
+    ] }),
     children
   ] });
 }

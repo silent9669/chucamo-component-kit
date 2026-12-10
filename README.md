@@ -7,7 +7,7 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.7.0.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.8.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -49,7 +49,7 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `Stat` | Number tile; `accent` for the blue hero tile |
 | `Progress`, `Ring` | Bar and ring progress |
 | `EmptyState`, `Skeleton` | Empty and loading states |
-| `PageHeader` | Title, subtitle, back control and actions |
+| `Page`, `PageHeader`, `Toolbar`, `Section` | The one page layout: width-capped page, header (back, title, meta, actions), toolbar (search, filters, actions), titled sections |
 | `SlideOver` | Side panel on desktop, bottom sheet on phones |
 | `ThemeSwitch`, `useTheme`, `applyTheme` | Light / Dark / System appearance |
 | `IconTile` | Square behind a card icon, tinted by meaning |

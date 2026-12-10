@@ -8,14 +8,14 @@ import {
   Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
   PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
   Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast,
-  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField
+  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField, Page, Toolbar, Section as KitSection
 } from '../src/index.js';
 
 const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'ameliorate', 'anomaly', 'arbitrary', 'benevolent', 'candid', 'cogent', 'concede'];
 
 const NAV = [
   ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
-  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs & windows'], ['search', 'Search'], ['dates', 'Calendar & date picker'], ['files', 'File drop & copy'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
+  ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs & windows'], ['layout', 'Page layout'], ['search', 'Search'], ['dates', 'Calendar & date picker'], ['files', 'File drop & copy'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
   ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
 ];
 
@@ -87,7 +87,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.7.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.8.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -98,7 +98,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.7.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.8.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -248,6 +248,21 @@ function App() {
           footer={<><Button variant="secondary" onClick={() => setDialog(false)}>Cancel</Button><Button variant="danger" onClick={() => setDialog(false)}>Delete</Button></>}>
           Its 9 saved questions are removed. Your test results stay.
         </Dialog>
+      </Section>
+
+      <Section id="layout" title="Page layout" lead="Every page uses the same frame: Page, then PageHeader (back link, title, one meta line, actions), then Toolbar (search, filters, actions), then the content in Sections.">
+        <Demo code={'<Page>\n  <PageHeader back={<BackLink>My sets</BackLink>} title="Week 3" meta="24 words · 6 due" actions={<Button>Study</Button>} />\n  <Toolbar search={<SearchField …/>} filters={<Segmented …/>} actions={<Button variant="secondary">Import</Button>} />\n  <Section title="Words">…</Section>\n</Page>'}>
+          <div style={{ width: '100%', borderRadius: 16, boxShadow: 'inset 0 0 0 1px var(--ck-line)', overflow: 'hidden' }}>
+            <Page width="full">
+              <PageHeader back={<BackLink>My sets</BackLink>} title="SAT words · week 3" meta="24 words · 6 due · 10 mastered"
+                actions={<><Button variant="secondary" icon={<Pencil />}>Edit</Button><Button icon={<Play />}>Study</Button></>} />
+              <Toolbar search={<SearchField value={q} onChange={setQ} label="Search words" />}
+                filters={<Segmented label="Show" value={mode} onChange={setMode} options={[{ value: 'review', label: 'All' }, { value: 'due', label: 'Due' }, { value: 'new', label: 'New' }]} />}
+                actions={<Button variant="secondary">Import</Button>} />
+              <KitSection title="Words" description="Edit any cell; changes save as you go."><Card><p style={{ margin: 0, color: 'var(--ck-ink-3)' }}>Word sheet</p></Card></KitSection>
+            </Page>
+          </div>
+        </Demo>
       </Section>
 
       <Section id="search" title="Search" lead="One field for filtering a list in place. Add suggestions for a typeahead; arrow keys and Enter pick one.">

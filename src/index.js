@@ -56,7 +56,7 @@ export function Field({ label, htmlFor, hint, children }) {
 }
 export const Input = forwardRef(function Input({ className, ...props }, ref) { return <input ref={ref} className={cx('ck-input', className)} {...props} />; });
 export const Textarea = forwardRef(function Textarea({ className, ...props }, ref) { return <textarea ref={ref} className={cx('ck-input', className)} {...props} />; });
-export const Select = forwardRef(function Select({ className, children, ...props }, ref) { return <select ref={ref} className={cx('ck-input', className)} {...props}>{children}</select>; });
+export const Select = forwardRef(function Select({ className, size, children, ...props }, ref) { return <select ref={ref} className={cx('ck-input', size && `ck-input--${size}`, className)} {...props}>{children}</select>; });
 
 export function Badge({ tone, className, children, ...props }) {
   return <span className={cx('ck-badge', tone && `ck-badge--${tone}`, className)} {...props}>{children}</span>;
@@ -85,13 +85,36 @@ export function Skeleton({ height = 16, width = '100%', className }) {
   return <div className={cx('ck-skeleton', className)} style={{ height, width }} aria-hidden="true" />;
 }
 
-export function PageHeader({ title, subtitle, back, actions, children }) {
+// One layout for every page: Page > PageHeader (back, title, meta, actions) > Toolbar (search, filters, actions) > content.
+export function Page({ width = 'default', className, children, ...props }) {
+  return <div className={cx('ck-page', `ck-page--${width}`, className)} {...props}>{children}</div>;
+}
+
+export function PageHeader({ title, subtitle, meta, back, actions, children }) {
   return <header className="ck-header">
-    {back}
-    <div className="ck-header__titles"><h1>{title}</h1>{subtitle && <p className="ck-header__sub">{subtitle}</p>}</div>
+    {back && <div className="ck-header__back">{back}</div>}
+    <div className="ck-header__titles"><h1>{title}</h1>{subtitle && <p className="ck-header__sub">{subtitle}</p>}{meta && <p className="ck-header__meta">{meta}</p>}</div>
     {actions && <div className="ck-header__actions">{actions}</div>}
     {children}
   </header>;
+}
+
+// Search on the left, filters next to it, actions on the right; stacks on phones.
+export function Toolbar({ search, filters, actions, className, children }) {
+  return <div className={cx('ck-toolbar', className)} role="toolbar" aria-orientation="horizontal">
+    {search && <div className="ck-toolbar__search">{search}</div>}
+    {filters && <div className="ck-toolbar__filters">{filters}</div>}
+    {children}
+    {actions && <div className="ck-toolbar__actions">{actions}</div>}
+  </div>;
+}
+
+// A titled block inside a page.
+export function Section({ title, description, actions, className, children }) {
+  return <section className={cx('ck-section', className)}>
+    {(title || actions) && <div className="ck-section__head"><div>{title && <h2>{title}</h2>}{description && <p>{description}</p>}</div>{actions && <div className="ck-section__actions">{actions}</div>}</div>}
+    {children}
+  </section>;
 }
 
 // Side panel on desktop, bottom sheet on phones. Escape and the backdrop close it.
