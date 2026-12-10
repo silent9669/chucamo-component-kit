@@ -40,13 +40,24 @@ export function Segmented({ options, value, onChange, label, className, renderLi
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-  return <div ref={ref} role={renderLink ? 'navigation' : 'radiogroup'} aria-label={label} className={cx('ck-seg', size && `ck-seg--${size}`, className)}>
+  const onKeyDown = event => {
+    if (renderLink) return;
+    const enabled = options.filter(option => !option.attrs?.disabled);
+    const index = enabled.findIndex(option => option.value === value);
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    const next = step ? enabled[(index + step + enabled.length) % enabled.length] : event.key === 'Home' ? enabled[0] : event.key === 'End' ? enabled[enabled.length - 1] : null;
+    if (!next) return;
+    event.preventDefault();
+    onChange?.(next.value);
+    requestAnimationFrame(() => ref.current?.querySelector('[data-active="true"]')?.focus());
+  };
+  return <div ref={ref} role={renderLink ? 'navigation' : 'radiogroup'} aria-label={label} className={cx('ck-seg', size && `ck-seg--${size}`, className)} onKeyDown={onKeyDown}>
     {thumb && <span className="ck-seg__thumb" style={{ left: thumb.left, width: thumb.width }} aria-hidden="true" />}
     {options.map(option => {
       const active = option.value === value;
       const content = <>{option.icon}{option.label}{option.suffix}</>;
       if (renderLink) return React.cloneElement(renderLink(option, content), { key: option.value, 'data-active': active, 'aria-current': active ? 'page' : undefined });
-      return <button key={option.value} type="button" role="radio" aria-checked={active} data-active={active} onClick={() => onChange?.(option.value)} {...option.attrs}>{content}</button>;
+      return <button key={option.value} type="button" role="radio" aria-checked={active} tabIndex={active ? 0 : -1} data-active={active} onClick={() => onChange?.(option.value)} {...option.attrs}>{content}</button>;
     })}
   </div>;
 }

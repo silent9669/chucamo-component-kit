@@ -89,7 +89,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.9.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.9.1</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -100,7 +100,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.9.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.9.1.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
