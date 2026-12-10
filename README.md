@@ -7,7 +7,7 @@ UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design to
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.8.1.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.9.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -43,7 +43,7 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `Button` | `variant`: primary, secondary, tinted, ghost, danger · `size`: sm, lg · `icon`, `count`, `loading`, `as` (e.g. a router `Link`) |
 | `IconButton` | Icon-only button with an accessible `label` |
 | `Card` | `interactive` lifts on hover |
-| `Segmented` | Sliding-thumb control; radios by default, links via `renderLink` |
+| `Segmented` | Sliding-thumb control; radios by default, links via `renderLink`; `size="md"` (and inside `Toolbar`) matches 40px fields |
 | `Field`, `Input`, `Textarea`, `Select` | Form controls |
 | `Badge` | `tone`: blue, green, red, amber |
 | `Stat` | Number tile; `accent` for the blue hero tile |
@@ -56,6 +56,8 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `Checkbox`, `Switch`, `RadioGroup`, `Chip` | Form controls on native inputs |
 | `Menu`, `Tooltip` | Dropdown actions, hover labels |
 | `Dialog` | `size`: sm (confirm), md / lg (create and edit windows, close button, bottom sheet on phones) · `description`, `footer`, focus trap |
+| `FilterSelect` | Select with its label inside (e.g. Scope), 40px like SearchField and toolbar Segmented |
+| `DateRangePicker` | From–to dates in one calendar popover; value `{ from, to }` |
 | `SearchField` | Search input with clear button; `suggestions` + `onSelect` make it a keyboard typeahead |
 | `Calendar`, `DatePicker`, `DateTimePicker` | Month grid and popover picker on YYYY-MM-DD strings (`min`, `max`, `marks`); DateTimePicker adds a time on YYYY-MM-DDTHH:mm |
 | `FileDrop`, `CopyBlock` | Drag-and-drop file input with image preview; read-only text with a copy button |

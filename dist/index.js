@@ -31,7 +31,7 @@ function Card({ as: Tag = "div", interactive = false, pad = true, className, chi
 function IconTile({ icon, tone = "neutral", size = "md", className }) {
   return /* @__PURE__ */ jsx("span", { className: cx("ck-icon-tile", `ck-icon-tile--${tone}`, size !== "md" && `ck-icon-tile--${size}`, className), "aria-hidden": "true", children: icon });
 }
-function Segmented({ options, value, onChange, label, className, renderLink }) {
+function Segmented({ options, value, onChange, label, className, renderLink, size }) {
   const ref = useRef(null);
   const [thumb, setThumb] = useState(null);
   useLayoutEffect(() => {
@@ -48,7 +48,7 @@ function Segmented({ options, value, onChange, label, className, renderLink }) {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  return /* @__PURE__ */ jsxs("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx("ck-seg", className), children: [
+  return /* @__PURE__ */ jsxs("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx("ck-seg", size && `ck-seg--${size}`, className), children: [
     thumb && /* @__PURE__ */ jsx("span", { className: "ck-seg__thumb", style: { left: thumb.left, width: thumb.width }, "aria-hidden": "true" }),
     options.map((option) => {
       const active = option.value === value;
@@ -486,7 +486,7 @@ var fromISODate = (value) => {
   return y && m && d ? new Date(y, m - 1, d) : null;
 };
 var WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", locale }) {
+function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", locale, rangeStart, rangeEnd }) {
   const selected = fromISODate(value);
   const [view, setView] = useState(() => {
     const base = selected || /* @__PURE__ */ new Date();
@@ -536,10 +536,10 @@ function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", l
             "data-day": iso,
             tabIndex: iso === focus ? 0 : -1,
             disabled: disabled(iso),
-            "aria-pressed": iso === value,
+            "aria-pressed": iso === value || iso === rangeStart || iso === rangeEnd,
             "aria-current": iso === today ? "date" : void 0,
             "aria-label": date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-            className: cx("ck-calendar__day", iso === value && "is-selected", iso === today && "is-today", marks[iso] && "has-mark"),
+            className: cx("ck-calendar__day", (iso === value || iso === rangeStart || iso === rangeEnd) && "is-selected", rangeStart && rangeEnd && iso > rangeStart && iso < rangeEnd && "is-in-range", iso === today && "is-today", marks[iso] && "has-mark"),
             onKeyDown: (event) => onKeyDown(event, date),
             onClick: () => {
               setFocus(iso);
@@ -558,6 +558,7 @@ function DatePicker({ value, onChange, min, max, placeholder = "Pick a date", la
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return void 0;
+    alignPop(ref.current);
     const onDown = (event) => {
       var _a;
       if (!((_a = ref.current) == null ? void 0 : _a.contains(event.target))) setOpen(false);
@@ -601,6 +602,85 @@ function DateTimePicker({ value, onChange, min, max, label = "Date and time", lo
     /* @__PURE__ */ jsx("input", { type: "time", className: "ck-input ck-datetime__time", "aria-label": `${label} time`, value: time.slice(0, 5), required, disabled: !date, onChange: (event) => set(date, event.target.value) })
   ] });
 }
+var alignPop = (root) => requestAnimationFrame(() => {
+  const pop = root == null ? void 0 : root.querySelector(".ck-datepicker__pop");
+  if (pop && pop.getBoundingClientRect().right > window.innerWidth - 8) pop.classList.add("is-end");
+});
+var usePopover = () => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return void 0;
+    alignPop(ref.current);
+    const onDown = (event) => {
+      var _a;
+      if (!((_a = ref.current) == null ? void 0 : _a.contains(event.target))) setOpen(false);
+    };
+    const onKey = (event) => {
+      var _a, _b;
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+        (_b = (_a = ref.current) == null ? void 0 : _a.querySelector("button")) == null ? void 0 : _b.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return [open, setOpen, ref];
+};
+function DateRangePicker({ value = {}, onChange, min, max, label = "Dates", placeholder = "Any date", locale, className }) {
+  const [open, setOpen, ref] = usePopover();
+  const [picking, setPicking] = useState(null);
+  const { from = "", to = "" } = value;
+  const fmt = (iso) => {
+    var _a;
+    return (_a = fromISODate(iso)) == null ? void 0 : _a.toLocaleDateString(locale, { day: "numeric", month: "short" });
+  };
+  const text = from && to ? `${fmt(from)} \u2013 ${fmt(to)}` : from ? `From ${fmt(from)}` : to ? `Until ${fmt(to)}` : placeholder;
+  const pick = (iso) => {
+    if (!picking) {
+      setPicking(iso);
+      onChange == null ? void 0 : onChange({ from: iso, to: "" });
+      return;
+    }
+    const [a, b] = iso < picking ? [iso, picking] : [picking, iso];
+    setPicking(null);
+    onChange == null ? void 0 : onChange({ from: a, to: b });
+    setOpen(false);
+  };
+  return /* @__PURE__ */ jsxs("div", { ref, className: cx("ck-datepicker ck-daterange", className), children: [
+    /* @__PURE__ */ jsxs("button", { type: "button", className: "ck-input ck-datepicker__button", "aria-haspopup": "dialog", "aria-expanded": open, "aria-label": `${label}: ${from || to ? text : "any"}`, onClick: () => {
+      setPicking(null);
+      setOpen((current) => !current);
+    }, children: [
+      /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsx("rect", { x: "3.5", y: "5", width: "17", height: "15", rx: "3" }),
+        /* @__PURE__ */ jsx("path", { d: "M3.5 10h17M8 3v4M16 3v4" })
+      ] }),
+      /* @__PURE__ */ jsx("span", { className: from || to ? "" : "ck-datepicker__placeholder", children: text })
+    ] }),
+    (from || to) && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-search__clear", "aria-label": `Clear ${label}`, onClick: () => {
+      setPicking(null);
+      onChange == null ? void 0 : onChange({ from: "", to: "" });
+    }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
+    open && /* @__PURE__ */ jsxs("div", { className: "ck-datepicker__pop", role: "dialog", "aria-label": label, children: [
+      /* @__PURE__ */ jsx("p", { className: "ck-daterange__hint", "aria-live": "polite", children: picking ? "Now pick the end date" : "Pick the start date" }),
+      /* @__PURE__ */ jsx(Calendar, { rangeStart: from, rangeEnd: to, min, max, locale, label, onChange: pick })
+    ] })
+  ] });
+}
+var FilterSelect = forwardRef(function FilterSelect2({ label, icon, className, children, ...props }, ref) {
+  return /* @__PURE__ */ jsxs("label", { className: cx("ck-filter", className), children: [
+    icon,
+    /* @__PURE__ */ jsx("span", { className: "ck-filter__label", children: label }),
+    /* @__PURE__ */ jsx("select", { ref, "aria-label": label, ...props, children })
+  ] });
+});
 function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here or browse", hint, disabled, className }) {
   const [over, setOver] = useState(false);
   const input = useRef(null);
@@ -859,12 +939,14 @@ export {
   Chip,
   CopyBlock,
   DatePicker,
+  DateRangePicker,
   DateTimePicker,
   Dialog,
   Divider,
   EmptyState,
   Field,
   FileDrop,
+  FilterSelect,
   IconButton,
   IconTile,
   IndeterminateBar,

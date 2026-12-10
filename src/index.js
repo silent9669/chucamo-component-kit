@@ -28,7 +28,7 @@ export function IconTile({ icon, tone = 'neutral', size = 'md', className }) {
 }
 
 // Segmented control with a sliding thumb. options: [{ value, label, icon, suffix, attrs }]; renders radios, or links with renderLink.
-export function Segmented({ options, value, onChange, label, className, renderLink }) {
+export function Segmented({ options, value, onChange, label, className, renderLink, size }) {
   const ref = useRef(null);
   const [thumb, setThumb] = useState(null);
   useLayoutEffect(() => {
@@ -40,7 +40,7 @@ export function Segmented({ options, value, onChange, label, className, renderLi
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-  return <div ref={ref} role={renderLink ? 'navigation' : 'radiogroup'} aria-label={label} className={cx('ck-seg', className)}>
+  return <div ref={ref} role={renderLink ? 'navigation' : 'radiogroup'} aria-label={label} className={cx('ck-seg', size && `ck-seg--${size}`, className)}>
     {thumb && <span className="ck-seg__thumb" style={{ left: thumb.left, width: thumb.width }} aria-hidden="true" />}
     {options.map(option => {
       const active = option.value === value;
@@ -347,7 +347,7 @@ export const toISODate = date => `${date.getFullYear()}-${pad2(date.getMonth() +
 const fromISODate = value => { const [y, m, d] = String(value || '').split('-').map(Number); return y && m && d ? new Date(y, m - 1, d) : null; };
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 // Month grid. `value` and `min`/`max` are YYYY-MM-DD strings; arrow keys move the focused day.
-export function Calendar({ value, onChange, min, max, marks = {}, label = 'Calendar', locale }) {
+export function Calendar({ value, onChange, min, max, marks = {}, label = 'Calendar', locale, rangeStart, rangeEnd }) {
   const selected = fromISODate(value);
   const [view, setView] = useState(() => { const base = selected || new Date(); return new Date(base.getFullYear(), base.getMonth(), 1); });
   const [focus, setFocus] = useState(() => value || toISODate(new Date()));
@@ -376,9 +376,9 @@ export function Calendar({ value, onChange, min, max, marks = {}, label = 'Calen
       {cells.map((date, index) => {
         if (!date) return <span key={`blank-${index}`} />;
         const iso = toISODate(date);
-        return <button key={iso} type="button" data-day={iso} tabIndex={iso === focus ? 0 : -1} disabled={disabled(iso)} aria-pressed={iso === value} aria-current={iso === today ? 'date' : undefined}
+        return <button key={iso} type="button" data-day={iso} tabIndex={iso === focus ? 0 : -1} disabled={disabled(iso)} aria-pressed={iso === value || iso === rangeStart || iso === rangeEnd} aria-current={iso === today ? 'date' : undefined}
           aria-label={date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          className={cx('ck-calendar__day', iso === value && 'is-selected', iso === today && 'is-today', marks[iso] && 'has-mark')} onKeyDown={event => onKeyDown(event, date)} onClick={() => { setFocus(iso); onChange?.(iso); }}>
+          className={cx('ck-calendar__day', (iso === value || iso === rangeStart || iso === rangeEnd) && 'is-selected', rangeStart && rangeEnd && iso > rangeStart && iso < rangeEnd && 'is-in-range', iso === today && 'is-today', marks[iso] && 'has-mark')} onKeyDown={event => onKeyDown(event, date)} onClick={() => { setFocus(iso); onChange?.(iso); }}>
           {date.getDate()}
         </button>;
       })}
@@ -392,6 +392,7 @@ export function DatePicker({ value, onChange, min, max, placeholder = 'Pick a da
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return undefined;
+    alignPop(ref.current);
     const onDown = event => { if (!ref.current?.contains(event.target)) setOpen(false); };
     const onKey = event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); ref.current?.querySelector('.ck-datepicker__button')?.focus(); } };
     document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
@@ -417,6 +418,59 @@ export function DateTimePicker({ value, onChange, min, max, label = 'Date and ti
     <input type="time" className="ck-input ck-datetime__time" aria-label={`${label} time`} value={time.slice(0, 5)} required={required} disabled={!date} onChange={event => set(date, event.target.value)} />
   </div>;
 }
+
+// Flips a popover to the right edge of its trigger when it would run off the screen.
+const alignPop = root => requestAnimationFrame(() => {
+  const pop = root?.querySelector('.ck-datepicker__pop');
+  if (pop && pop.getBoundingClientRect().right > window.innerWidth - 8) pop.classList.add('is-end');
+});
+
+const usePopover = () => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    alignPop(ref.current);
+    const onDown = event => { if (!ref.current?.contains(event.target)) setOpen(false); };
+    const onKey = event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); ref.current?.querySelector('button')?.focus(); } };
+    document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return [open, setOpen, ref];
+};
+
+// From–to dates in one popover: first tap sets the start, second the end. value = { from, to } as YYYY-MM-DD.
+export function DateRangePicker({ value = {}, onChange, min, max, label = 'Dates', placeholder = 'Any date', locale, className }) {
+  const [open, setOpen, ref] = usePopover();
+  const [picking, setPicking] = useState(null);
+  const { from = '', to = '' } = value;
+  const fmt = iso => fromISODate(iso)?.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const text = from && to ? `${fmt(from)} – ${fmt(to)}` : from ? `From ${fmt(from)}` : to ? `Until ${fmt(to)}` : placeholder;
+  const pick = iso => {
+    if (!picking) { setPicking(iso); onChange?.({ from: iso, to: '' }); return; }
+    const [a, b] = iso < picking ? [iso, picking] : [picking, iso];
+    setPicking(null); onChange?.({ from: a, to: b }); setOpen(false);
+  };
+  return <div ref={ref} className={cx('ck-datepicker ck-daterange', className)}>
+    <button type="button" className="ck-input ck-datepicker__button" aria-haspopup="dialog" aria-expanded={open} aria-label={`${label}: ${from || to ? text : 'any'}`} onClick={() => { setPicking(null); setOpen(current => !current); }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+      <span className={from || to ? '' : 'ck-datepicker__placeholder'}>{text}</span>
+    </button>
+    {(from || to) && <button type="button" className="ck-search__clear" aria-label={`Clear ${label}`} onClick={() => { setPicking(null); onChange?.({ from: '', to: '' }); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" /></svg></button>}
+    {open && <div className="ck-datepicker__pop" role="dialog" aria-label={label}>
+      <p className="ck-daterange__hint" aria-live="polite">{picking ? 'Now pick the end date' : 'Pick the start date'}</p>
+      <Calendar rangeStart={from} rangeEnd={to} min={min} max={max} locale={locale} label={label} onChange={pick} />
+    </div>}
+  </div>;
+}
+
+// Compact filter select with its label inside, sized to sit next to SearchField and Segmented size="md".
+export const FilterSelect = forwardRef(function FilterSelect({ label, icon, className, children, ...props }, ref) {
+  return <label className={cx('ck-filter', className)}>
+    {icon}<span className="ck-filter__label">{label}</span>
+    <select ref={ref} aria-label={label} {...props}>{children}</select>
+  </label>;
+});
 
 // Drop zone + file button. Shows an image preview when `preview` is a URL.
 export function FileDrop({ accept, onFile, preview, onClear, label = 'Drop a file here or browse', hint, disabled, className }) {
