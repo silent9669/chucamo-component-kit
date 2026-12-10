@@ -75,8 +75,8 @@ var Input = forwardRef(function Input2({ className, ...props }, ref) {
 var Textarea = forwardRef(function Textarea2({ className, ...props }, ref) {
   return /* @__PURE__ */ jsx("textarea", { ref, className: cx("ck-input", className), ...props });
 });
-var Select = forwardRef(function Select2({ className, children, ...props }, ref) {
-  return /* @__PURE__ */ jsx("select", { ref, className: cx("ck-input", className), ...props, children });
+var Select = forwardRef(function Select2({ className, size, children, ...props }, ref) {
+  return /* @__PURE__ */ jsx("select", { ref, className: cx("ck-input", size && `ck-input--${size}`, className), ...props, children });
 });
 function Badge({ tone, className, children, ...props }) {
   return /* @__PURE__ */ jsx("span", { className: cx("ck-badge", tone && `ck-badge--${tone}`, className), ...props, children });
@@ -109,14 +109,38 @@ function EmptyState({ icon, title, children, action }) {
 function Skeleton({ height = 16, width = "100%", className }) {
   return /* @__PURE__ */ jsx("div", { className: cx("ck-skeleton", className), style: { height, width }, "aria-hidden": "true" });
 }
-function PageHeader({ title, subtitle, back, actions, children }) {
+function Page({ width = "default", className, children, ...props }) {
+  return /* @__PURE__ */ jsx("div", { className: cx("ck-page", `ck-page--${width}`, className), ...props, children });
+}
+function PageHeader({ title, subtitle, meta, back, actions, children }) {
   return /* @__PURE__ */ jsxs("header", { className: "ck-header", children: [
-    back,
+    back && /* @__PURE__ */ jsx("div", { className: "ck-header__back", children: back }),
     /* @__PURE__ */ jsxs("div", { className: "ck-header__titles", children: [
       /* @__PURE__ */ jsx("h1", { children: title }),
-      subtitle && /* @__PURE__ */ jsx("p", { className: "ck-header__sub", children: subtitle })
+      subtitle && /* @__PURE__ */ jsx("p", { className: "ck-header__sub", children: subtitle }),
+      meta && /* @__PURE__ */ jsx("p", { className: "ck-header__meta", children: meta })
     ] }),
     actions && /* @__PURE__ */ jsx("div", { className: "ck-header__actions", children: actions }),
+    children
+  ] });
+}
+function Toolbar({ search, filters, actions, className, children }) {
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-toolbar", className), role: "toolbar", "aria-orientation": "horizontal", children: [
+    search && /* @__PURE__ */ jsx("div", { className: "ck-toolbar__search", children: search }),
+    filters && /* @__PURE__ */ jsx("div", { className: "ck-toolbar__filters", children: filters }),
+    children,
+    actions && /* @__PURE__ */ jsx("div", { className: "ck-toolbar__actions", children: actions })
+  ] });
+}
+function Section({ title, description, actions, className, children }) {
+  return /* @__PURE__ */ jsxs("section", { className: cx("ck-section", className), children: [
+    (title || actions) && /* @__PURE__ */ jsxs("div", { className: "ck-section__head", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        title && /* @__PURE__ */ jsx("h2", { children: title }),
+        description && /* @__PURE__ */ jsx("p", { children: description })
+      ] }),
+      actions && /* @__PURE__ */ jsx("div", { className: "ck-section__actions", children: actions })
+    ] }),
     children
   ] });
 }
@@ -848,6 +872,7 @@ export {
   Kbd,
   LoadingDots,
   Menu,
+  Page,
   PageHeader,
   PageLoader,
   Pagination,
@@ -857,6 +882,7 @@ export {
   Reveal,
   Ring,
   SearchField,
+  Section,
   Segmented,
   Select,
   Skeleton,
@@ -871,6 +897,7 @@ export {
   Textarea,
   ThemeSwitch,
   Toaster,
+  Toolbar,
   Tooltip,
   applyTheme,
   burst,
