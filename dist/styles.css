@@ -314,6 +314,25 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-filter select { min-width: 0; max-width: 220px; height: 100%; padding: 0; border: 0; background: none; font: 600 14px var(--ck-font); color: var(--ck-ink); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .ck-filter select:focus { outline: none; }
 
+.ck-selbar { position: sticky; bottom: 16px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: fit-content; max-width: calc(100% - 24px); margin: 12px auto 0; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--ck-surface); box-shadow: 0 0 0 .5px var(--ck-line), 0 12px 32px rgb(0 0 0 / .14); animation: ck-selbar-in .22s cubic-bezier(.2,.8,.2,1); }
+.ck-selbar__count { font: 600 14px var(--ck-font); color: var(--ck-ink); white-space: nowrap; }
+.ck-selbar__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@keyframes ck-selbar-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .ck-selbar { animation: none; } }
+.ck-plan { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 18px; background: var(--ck-surface); box-shadow: 0 0 0 .5px var(--ck-line); }
+.ck-plan.is-featured { box-shadow: 0 0 0 2px var(--ck-blue-600), 0 12px 32px rgb(37 99 235 / .12); }
+.ck-plan__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ck-plan__head h3 { margin: 0; font: 650 17px var(--ck-font); color: var(--ck-ink); }
+.ck-plan__price { display: flex; align-items: baseline; gap: 6px; margin: 0; }
+.ck-plan__price strong { font: 700 34px/1 var(--ck-font); letter-spacing: -.02em; color: var(--ck-ink); }
+.ck-plan__price span { font-size: 14px; color: var(--ck-ink-3); }
+.ck-plan__desc { margin: 0; font-size: 14px; color: var(--ck-ink-2); }
+.ck-plan__features { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--ck-ink); }
+.ck-plan__features li { display: flex; gap: 10px; align-items: flex-start; }
+.ck-plan__features svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--ck-green-600, #16a34a); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ck-plan__action { margin-top: auto; padding-top: 6px; }
+.ck-plan__action > * { width: 100%; }
+
 /* ——— Feedback ——— */
 .ck-alert { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; font: 400 14px/1.45 var(--ck-font); }
 .ck-alert__icon svg { width: 18px; height: 18px; margin-top: 1px; }

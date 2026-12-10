@@ -8,7 +8,7 @@ import {
   Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
   PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
   Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast,
-  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField, Page, Toolbar, Section as KitSection, DateRangePicker, FilterSelect
+  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField, Page, Toolbar, Section as KitSection, DateRangePicker, FilterSelect, SelectionBar, PlanCard
 } from '../src/index.js';
 
 const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'ameliorate', 'anomaly', 'arbitrary', 'benevolent', 'candid', 'cogent', 'concede'];
@@ -55,6 +55,15 @@ function FloatingWindow({ onClose }) {
   </section>;
 }
 
+function SelectionDemo() {
+  const rows = ['Lan Nguyen', 'Minh Tran', 'Vy Do'];
+  const [picked, setPicked] = useState(['Lan Nguyen']);
+  return <div>
+    {rows.map(name => <div key={name} style={{ padding: '8px 0' }}><Checkbox checked={picked.includes(name)} onChange={on => setPicked(on ? [...picked, name] : picked.filter(x => x !== name))} label={name} /></div>)}
+    <SelectionBar count={picked.length} onClear={() => setPicked([])}><Button size="sm" variant="secondary">Change role</Button><Button size="sm" variant="secondary">Deactivate</Button></SelectionBar>
+  </div>;
+}
+
 function App() {
   const theme = useTheme();
   const [tab, setTab] = useState('mine');
@@ -89,7 +98,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.9.1</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.10.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
@@ -100,7 +109,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.9.1.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.10.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -252,6 +261,13 @@ function App() {
         </Dialog>
       </Section>
 
+      <Section id="selection" title="Selection and plans" lead="SelectionBar floats over a list while rows are selected. PlanCard lays out one pricing plan.">
+        <SelectionDemo />
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', marginTop: 24 }}>
+          <PlanCard name="Free" price="0đ" period="/ month" features={['Practice tests', 'Results & Analytics']} action={<Button variant="secondary">Current plan</Button>} />
+          <PlanCard name="Pro" price="99.000đ" period="/ month" badge="Popular" featured features={['Everything in Free', 'Error Logs notebooks', 'Vocabulary sets with review']} action={<Button>Upgrade</Button>} />
+        </div>
+      </Section>
       <Section id="layout" title="Page layout" lead="Every page uses the same frame: Page, then PageHeader (back link, title, one meta line, actions), then Toolbar (search, filters, actions), then the content in Sections.">
         <Demo code={'<Page>\n  <PageHeader back={<BackLink>My sets</BackLink>} title="Week 3" meta="24 words · 6 due" actions={<Button>Study</Button>} />\n  <Toolbar search={<SearchField …/>} filters={<><Segmented …/><FilterSelect label="Scope" …/><DateRangePicker …/></>} actions={<Button variant="secondary">Import</Button>} />\n  <Section title="Words">…</Section>\n</Page>'}>
           <div style={{ width: '100%', borderRadius: 16, boxShadow: 'inset 0 0 0 1px var(--ck-line)', overflow: 'hidden' }}>
