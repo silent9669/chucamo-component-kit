@@ -143,7 +143,24 @@ function Segmented({ options, value, onChange, label, className, renderLink, siz
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx("ck-seg", size && `ck-seg--${size}`, className), children: [
+  const onKeyDown = (event) => {
+    if (renderLink) return;
+    const enabled = options.filter((option) => {
+      var _a;
+      return !((_a = option.attrs) == null ? void 0 : _a.disabled);
+    });
+    const index = enabled.findIndex((option) => option.value === value);
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    const next = step ? enabled[(index + step + enabled.length) % enabled.length] : event.key === "Home" ? enabled[0] : event.key === "End" ? enabled[enabled.length - 1] : null;
+    if (!next) return;
+    event.preventDefault();
+    onChange == null ? void 0 : onChange(next.value);
+    requestAnimationFrame(() => {
+      var _a, _b;
+      return (_b = (_a = ref.current) == null ? void 0 : _a.querySelector('[data-active="true"]')) == null ? void 0 : _b.focus();
+    });
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx("ck-seg", size && `ck-seg--${size}`, className), onKeyDown, children: [
     thumb && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ck-seg__thumb", style: { left: thumb.left, width: thumb.width }, "aria-hidden": "true" }),
     options.map((option) => {
       const active = option.value === value;
@@ -153,7 +170,7 @@ function Segmented({ options, value, onChange, label, className, renderLink, siz
         option.suffix
       ] });
       if (renderLink) return import_react.default.cloneElement(renderLink(option, content), { key: option.value, "data-active": active, "aria-current": active ? "page" : void 0 });
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", role: "radio", "aria-checked": active, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), ...option.attrs, children: content }, option.value);
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", role: "radio", "aria-checked": active, tabIndex: active ? 0 : -1, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), ...option.attrs, children: content }, option.value);
     })
   ] });
 }
