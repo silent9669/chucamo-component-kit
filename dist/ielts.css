@@ -135,6 +135,7 @@
 .ck-paper-grid__cell.is-done { color: var(--ck-ink); }
 .ck-paper-grid__cell.is-done b { font: 750 17px var(--ck-font); font-variant-numeric: tabular-nums; }
 .ck-paper-grid__cell.is-done small { font-size: 11.5px; color: var(--ck-ink-3); font-weight: 500; }
+.ck-paper-grid__cell.is-reviewed { color: var(--ck-green); background: var(--ck-green-50); border-color: transparent; }
 .ck-paper-grid__cell.is-waiting { color: var(--ck-amber); background: var(--ck-amber-50); border-color: transparent; }
 .ck-paper-grid__cell.is-locked { color: var(--ck-ink-3); background: var(--ck-fill); }
 .ck-paper-grid__cell.is-none { border-style: dashed; color: var(--ck-ink-4); cursor: default; background: none; }

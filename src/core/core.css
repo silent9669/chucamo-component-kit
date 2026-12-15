@@ -385,3 +385,12 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-product-switch .ck-seg button { flex: 1; font-weight: 650; letter-spacing: .02em; color: var(--ck-ink-3); }
 .ck-product-switch .ck-seg__thumb { background: var(--ck-brand); box-shadow: none; transition: left var(--ck-base) var(--ck-ease), width var(--ck-base) var(--ck-ease), background-color var(--ck-base) var(--ck-ease); }
 .ck-product-switch .ck-seg [aria-checked="true"] { color: var(--ck-on-brand); }
+
+.ck-navtabs { border-bottom: 1px solid var(--ck-line); overflow-x: auto; scrollbar-width: none; }
+.ck-navtabs ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ck-navtabs__item { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; color: var(--ck-ink-3); font: 550 14px var(--ck-font); white-space: nowrap; text-decoration: none; }
+.ck-navtabs__item:hover { color: var(--ck-ink); }
+.ck-navtabs__item.is-current { color: var(--ck-ink); font-weight: 650; }
+.ck-navtabs__item.is-current::after { content: ""; position: absolute; inset: auto 8px -1px; height: 2px; border-radius: 2px; background: var(--ck-accent); }
+.ck-navtabs__item:focus-visible { outline: none; border-radius: var(--ck-radius-sm); box-shadow: inset var(--ck-ring); }
+.ck-navtabs__count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ck-pill); background: var(--ck-red); color: #fff; font: 700 11px var(--ck-font); }

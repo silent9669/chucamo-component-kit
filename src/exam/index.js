@@ -37,11 +37,13 @@ export function useCountdown(endsAt, onExpire) {
 
 // display: 'clock' (12:05) or 'minutes' ("12 minutes left", as on the computer-delivered IELTS; seconds in the last minute).
 const minutesLeft = s => (s == null ? '' : s >= 60 ? `${Math.ceil(s / 60)} minutes left` : `${s} seconds left`);
-export function ExamTimer({ seconds, warnAt = 300, display = 'clock', hideable = true, label = 'Time remaining', hideLabel = 'Hide', showLabel = 'Show', className }) {
+// flashAt: seconds left at which the clock flashes for 10 s (the computer test flashes at 10 and 5 minutes).
+export function ExamTimer({ seconds, warnAt = 300, flashAt = [], display = 'clock', hideable = true, label = 'Time remaining', hideLabel = 'Hide', showLabel = 'Show', className }) {
   const [hidden, setHidden] = useState(false);
   const warn = seconds != null && seconds <= warnAt;
+  const flash = seconds != null && flashAt.some(at => seconds <= at && seconds > at - 10);
   return (
-    <div className={cx('ck-exam-timer', `ck-exam-timer--${display}`, warn && 'is-warn', hidden && 'is-hidden', className)}>
+    <div className={cx('ck-exam-timer', `ck-exam-timer--${display}`, warn && 'is-warn', flash && 'is-flash', hidden && 'is-hidden', className)}>
       {display === 'minutes' && !hidden && <svg className="ck-exam-timer__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>}
       <span role="timer" aria-label={label} className="ck-exam-timer__value">{hidden ? '' : display === 'minutes' ? minutesLeft(seconds) : formatClock(seconds)}</span>
       {hideable && <button type="button" className="ck-exam-timer__toggle" onClick={() => setHidden(value => !value)}>{hidden ? showLabel : hideLabel}</button>}
@@ -53,12 +55,15 @@ export function ExamTimer({ seconds, warnAt = 300, display = 'clock', hideable =
 
 // Full-screen test frame: header, scrolling body, optional footer (IELTS puts the question palette there).
 // textSize: 'sm' | 'md' | 'lg'. contrast: 'standard' | 'black-on-white' | 'white-on-black' | 'yellow-on-black'.
-export function ExamShell({ layout = 'sat', textSize = 'md', contrast = 'standard', header, footer, className, children }) {
+// hidden: covers the questions (the computer test's Hide button) until onResume; the clock keeps running.
+export function ExamShell({ layout = 'sat', textSize = 'md', contrast = 'standard', header, footer, hidden = false, onResume, labels = {}, className, children }) {
+  const t = { hidden: 'Your screen is hidden', resume: 'Resume test', ...labels };
   return (
     <div className={cx('ck-exam', `ck-exam--${layout}`, `ck-exam--text-${textSize}`, contrast !== 'standard' && `ck-exam--${contrast}`, className)} data-exam-layout={layout}>
       {header && <header className="ck-exam__head">{header}</header>}
-      <main className="ck-exam__body">{children}</main>
-      {footer && <footer className="ck-exam__foot">{footer}</footer>}
+      <main className="ck-exam__body" inert={hidden ? true : undefined}>{children}</main>
+      {footer && <footer className="ck-exam__foot" inert={hidden ? true : undefined}>{footer}</footer>}
+      {hidden && <div className="ck-exam__cover" role="dialog" aria-modal="true" aria-label={t.hidden}><p>{t.hidden}</p><button type="button" className="ck-btn ck-btn--primary" onClick={onResume} autoFocus>{t.resume}</button></div>}
     </div>
   );
 }
@@ -228,16 +233,22 @@ export function PassagePane({ title, subtitle, html, highlightable = false, onHi
   }, [evidence, html]);
 
   const place = rect => { const box = article.current.getBoundingClientRect(); return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top }; };
-  const onMouseUp = event => {
-    if (!highlightable) return;
+  // Select text, then release or right-click (as on the computer test) to highlight; click a highlight to clear it.
+  const openBar = event => {
+    if (!highlightable) return false;
     const mark = event.target.closest?.('mark.ck-hl');
     const selection = window.getSelection();
     if (selection && !selection.isCollapsed && body.current.contains(selection.anchorNode)) {
       const range = selection.getRangeAt(0);
       setBar({ ...place(range.getBoundingClientRect()), range: range.cloneRange() });
-    } else if (mark) setBar({ ...place(mark.getBoundingClientRect()), mark });
-    else setBar(null);
+      return true;
+    }
+    if (mark) { setBar({ ...place(mark.getBoundingClientRect()), mark }); return true; }
+    setBar(null);
+    return false;
   };
+  const onMouseUp = event => { if (event.button === 0) openBar(event); };
+  const onContextMenu = event => { if (openBar(event)) event.preventDefault(); };
   const commit = () => { setBar(null); window.getSelection()?.removeAllRanges(); onHighlightChange?.(serialise(body.current)); };
   const highlight = () => { wrapRange(body.current, bar.range, 'ck-hl'); commit(); };
   const clear = () => {
@@ -252,8 +263,8 @@ export function PassagePane({ title, subtitle, html, highlightable = false, onHi
       {subtitle && <p className="ck-passage__sub">{subtitle}</p>}
       {missing && <p className="ck-passage__missing" role="status">{t.notFound}</p>}
       {inner
-        ? <div ref={body} className="ck-passage__body" onMouseUp={onMouseUp} dangerouslySetInnerHTML={inner} />
-        : <div ref={body} className="ck-passage__body" onMouseUp={onMouseUp}>{children}</div>}
+        ? <div ref={body} className="ck-passage__body" onMouseUp={onMouseUp} onContextMenu={onContextMenu} dangerouslySetInnerHTML={inner} />
+        : <div ref={body} className="ck-passage__body" onMouseUp={onMouseUp} onContextMenu={onContextMenu}>{children}</div>}
       {bar && (
         <div className="ck-hl-bar" style={{ left: bar.x, top: bar.y }} role="toolbar" aria-label={t.highlight} onMouseDown={event => event.preventDefault()}>
           {bar.range && <button type="button" onClick={highlight}><i className="ck-hl-bar__swatch" />{t.highlight}</button>}
@@ -267,7 +278,8 @@ export function PassagePane({ title, subtitle, html, highlightable = false, onHi
 // ——— Audio ———
 
 // mode="exam": one play, no pause or seeking (IELTS Listening); volume only. mode="review": full controls.
-export function AudioPlayer({ src, mode = 'review', startAt = 0, autoPlay = false, onEnded, onProgress, label = 'Audio', playLabel = 'Play', pauseLabel = 'Pause', className }) {
+// compact: only the play button (until it starts, in exam mode) and the volume, for the header of the Listening test.
+export function AudioPlayer({ src, mode = 'review', compact = false, startAt = 0, autoPlay = false, onEnded, onProgress, label = 'Audio', playLabel = 'Play', pauseLabel = 'Pause', className }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
@@ -292,7 +304,7 @@ export function AudioPlayer({ src, mode = 'review', startAt = 0, autoPlay = fals
     if (audio.paused) { audio.play().catch(() => {}); setStarted(true); } else if (!exam) audio.pause();
   };
   return (
-    <div className={cx('ck-audio', exam && 'ck-audio--exam', className)} role="group" aria-label={label}>
+    <div className={cx('ck-audio', exam && 'ck-audio--exam', compact && 'ck-audio--compact', compact && started && 'is-started', className)} role="group" aria-label={label}>
       <audio ref={ref} src={src} preload="auto"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onEnded={() => { setPlaying(false); onEnded?.(); }}
@@ -305,6 +317,7 @@ export function AudioPlayer({ src, mode = 'review', startAt = 0, autoPlay = fals
         ? <div className="ck-audio__track" aria-hidden="true"><i style={{ width: `${duration ? (time / duration) * 100 : 0}%` }} /></div>
         : <input type="range" className="ck-audio__seek" aria-label="Seek" min={0} max={duration || 0} step={0.1} value={time} onChange={event => { ref.current.currentTime = Number(event.target.value); }} />}
       <span className="ck-audio__time">{formatClock(time)} / {formatClock(duration)}</span>
+      {compact && <svg className="ck-audio__speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>}
       <input type="range" className="ck-audio__volume" aria-label="Volume" min={0} max={1} step={0.05} value={volume} onChange={event => setVolume(Number(event.target.value))} />
     </div>
   );

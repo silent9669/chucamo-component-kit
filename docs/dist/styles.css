@@ -483,6 +483,15 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-product-switch .ck-seg__thumb { background: var(--ck-brand); box-shadow: none; transition: left var(--ck-base) var(--ck-ease), width var(--ck-base) var(--ck-ease), background-color var(--ck-base) var(--ck-ease); }
 .ck-product-switch .ck-seg [aria-checked="true"] { color: var(--ck-on-brand); }
 
+.ck-navtabs { border-bottom: 1px solid var(--ck-line); overflow-x: auto; scrollbar-width: none; }
+.ck-navtabs ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ck-navtabs__item { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; color: var(--ck-ink-3); font: 550 14px var(--ck-font); white-space: nowrap; text-decoration: none; }
+.ck-navtabs__item:hover { color: var(--ck-ink); }
+.ck-navtabs__item.is-current { color: var(--ck-ink); font-weight: 650; }
+.ck-navtabs__item.is-current::after { content: ""; position: absolute; inset: auto 8px -1px; height: 2px; border-radius: 2px; background: var(--ck-accent); }
+.ck-navtabs__item:focus-visible { outline: none; border-radius: var(--ck-radius-sm); box-shadow: inset var(--ck-ring); }
+.ck-navtabs__count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ck-pill); background: var(--ck-red); color: #fff; font: 700 11px var(--ck-font); }
+
 /* Exam layer. Component tokens sit on .ck-exam so a layout (sat / ielts) can retune them in one place. */
 .ck-exam {
   --ck-exam-paper: var(--ck-surface);
@@ -500,7 +509,12 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
   background: var(--ck-exam-paper); color: var(--ck-exam-ink); font-family: var(--ck-font);
 }
 /* IELTS computer-delivered look: white header with the timer in the middle, part banner, palette pinned to the bottom. */
-.ck-exam--ielts { --ck-exam-reading-size: 16px; --ck-exam-reading-font: var(--ck-font); }
+.ck-exam--ielts {
+  --ck-exam-reading-size: 16px; --ck-exam-reading-font: Arial, "Helvetica Neue", Helvetica, var(--ck-font);
+  --ck-exam-paper: #fff; --ck-exam-ink: #000; --ck-exam-muted: #3f4650; --ck-exam-rule: #c4c9cf;
+  --ck-exam-head-bg: #fff; --ck-exam-head-ink: #000; --ck-exam-foot-bg: #fff; --ck-exam-band: #f1f3f5;
+  --ck-exam-box: #717981; --ck-exam-pick: #e7f0fd;
+}
 .ck-exam__head { background: var(--ck-exam-head-bg); color: var(--ck-exam-head-ink); border-bottom: 1px solid var(--ck-exam-rule); }
 .ck-exam__body { min-height: 0; overflow: auto; }
 .ck-exam__foot { background: var(--ck-exam-foot-bg); border-top: 1px solid var(--ck-exam-rule); }
@@ -641,6 +655,110 @@ mark.ck-evidence { background: color-mix(in srgb, var(--ck-green) 22%, transpare
 .ck-exam-nav :is(button):focus-visible { outline: none; box-shadow: var(--ck-ring); }
 .ck-exam:is(.ck-exam--white-on-black, .ck-exam--yellow-on-black) .ck-exam-nav__arrow { background: #fff; color: #000; }
 
+/* ——— IELTS computer-delivered screen ———
+   Plain black on white, Arial, hairline rules: a grey part bar under the header, two scrolling panes with a
+   round divider handle, radio-style answers, square question numbers that turn round when marked for review. */
+.ck-exam--ielts { font-family: var(--ck-exam-reading-font); color: var(--ck-exam-ink); background: var(--ck-exam-paper); }
+.ck-exam--ielts .ck-exam-header { min-height: 58px; padding: 0 12px 0 16px; }
+.ck-exam--ielts .ck-exam-header__titles strong { font: 700 15px/1.25 var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-exam-header__titles span { font-size: 13px; opacity: 1; color: var(--ck-exam-muted); }
+.ck-exam--ielts .ck-exam-timer--minutes .ck-exam-timer__value { font: 700 17px/1 var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-exam-timer.is-warn { color: var(--ck-red); }
+.ck-exam-timer.is-flash .ck-exam-timer__value, .ck-exam-timer.is-flash .ck-exam-timer__icon { animation: ck-timer-flash 1s steps(2, jump-none) infinite; }
+@keyframes ck-timer-flash { 50% { opacity: .15; } }
+.ck-exam--ielts .ck-exam-tool { color: var(--ck-exam-head-ink); }
+
+.ck-exam--ielts .ck-part-banner { margin: 0; padding: 12px 20px; border: 0; border-bottom: 1px solid var(--ck-exam-rule); border-radius: 0; background: var(--ck-exam-band); }
+.ck-exam--ielts .ck-part-banner strong { font: 700 16px var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-part-banner span { font-size: 15px; color: var(--ck-exam-ink); }
+
+.ck-exam--ielts .ck-split { grid-template-columns: minmax(0, var(--ck-split)) 14px minmax(0, 1fr); }
+.ck-exam--ielts .ck-split__divider { background: transparent; border: 0; }
+.ck-exam--ielts .ck-split__divider::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--ck-exam-rule); }
+.ck-exam--ielts .ck-split__divider i { width: 26px; height: 26px; border: 1px solid var(--ck-exam-box); border-radius: 50%; background: var(--ck-exam-paper); }
+.ck-exam--ielts .ck-split__divider i::before { content: "\21C6"; display: grid; place-items: center; height: 100%; font: 700 13px/1 var(--ck-exam-reading-font); font-style: normal; color: var(--ck-exam-ink); }
+
+.ck-exam--ielts .ck-passage { max-width: none; padding: 22px 28px 56px; }
+.ck-exam--ielts .ck-passage__title { font: 700 20px/1.3 var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-passage__body { line-height: 1.7; }
+
+.ck-exam--ielts .ck-qgroup { gap: 10px; padding: 20px 24px; }
+.ck-exam--ielts .ck-qgroup + .ck-qgroup { border-top-color: var(--ck-exam-rule); }
+.ck-exam--ielts .ck-qgroup__range { font: 700 17px var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-qgroup__instructions { font-size: 15px; line-height: 1.55; color: var(--ck-exam-ink); }
+.ck-exam--ielts .ck-qgroup__items { gap: 18px; }
+.ck-exam--ielts .ck-qitem { padding: 8px 8px 8px 10px; margin: -8px -8px -8px -10px; border-left: 3px solid transparent; border-radius: 0 4px 4px 0; }
+.ck-exam--ielts .ck-qitem.is-active { border-left-color: var(--ck-accent); background: transparent; }
+.ck-exam--ielts .ck-qitem__num { min-width: 30px; height: 26px; border: 1px solid var(--ck-exam-box); border-radius: 3px; background: var(--ck-exam-paper); font: 700 14px var(--ck-exam-reading-font); color: var(--ck-exam-ink); }
+.ck-exam--ielts .ck-qitem.is-active .ck-qitem__num { border-color: var(--ck-accent); box-shadow: 0 0 0 1px var(--ck-accent); }
+.ck-exam--ielts .ck-qitem__prompt { font-size: 16px; line-height: 1.5; padding-top: 2px; }
+
+/* Answers as radio rows (checkboxes for "Choose TWO"); TRUE / FALSE / NOT GIVEN stack like the real screen. */
+.ck-choice__mark { display: none; }
+.ck-exam--ielts .ck-choices, .ck-exam--ielts .ck-choices--inline { display: grid; gap: 2px; }
+.ck-exam--ielts .ck-choice { min-height: 38px; gap: 12px; padding: 6px 10px; border: 1px solid transparent; border-radius: 4px; background: transparent; font-size: 16px; }
+.ck-exam--ielts .ck-choice:hover { background: var(--ck-gray-fill); border-color: transparent; }
+.ck-exam--ielts .ck-choice.is-checked { background: var(--ck-exam-pick); border-color: transparent; }
+.ck-exam--ielts .ck-choice__mark { display: inline-grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border: 2px solid var(--ck-exam-box); border-radius: 50%; background: var(--ck-exam-paper); }
+.ck-exam--ielts .ck-choice__mark.is-box { border-radius: 4px; }
+.ck-exam--ielts .ck-choice.is-checked .ck-choice__mark { border-color: var(--ck-accent); }
+.ck-exam--ielts .ck-choice.is-checked .ck-choice__mark::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ck-accent); }
+.ck-exam--ielts .ck-choice.is-checked .ck-choice__mark.is-box { background: var(--ck-accent); }
+.ck-exam--ielts .ck-choice.is-checked .ck-choice__mark.is-box::after { width: 10px; height: 5px; border-radius: 0; background: none; border: solid #fff; border-width: 0 0 2px 2px; transform: translate(0, -1px) rotate(-45deg); }
+.ck-exam--ielts .ck-choice__letter, .ck-exam--ielts .ck-choice.is-checked .ck-choice__letter { width: auto; min-width: 14px; height: auto; border: 0; border-radius: 0; background: none; color: inherit; font: 700 16px var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-choices--inline .ck-choice__label { text-transform: uppercase; letter-spacing: .01em; }
+.ck-exam--ielts .ck-choice:has(input:focus-visible) { box-shadow: var(--ck-ring); }
+
+/* Review on the same screen: the key in green with a tick, a wrong pick in red with a cross. */
+.ck-exam--ielts .ck-choice.is-key { background: var(--ck-green-50); }
+.ck-exam--ielts .ck-choice.is-key .ck-choice__mark { border-color: var(--ck-green); }
+.ck-exam--ielts .ck-choice.is-key.is-checked .ck-choice__mark::after { background: var(--ck-green); }
+.ck-exam--ielts .ck-choice.is-key .ck-choice__label::after { content: "  \2713"; color: var(--ck-green); font-weight: 700; }
+.ck-exam--ielts .ck-choice.is-wrong { background: var(--ck-red-50); }
+.ck-exam--ielts .ck-choice.is-wrong .ck-choice__mark { border-color: var(--ck-red); }
+.ck-exam--ielts .ck-choice.is-wrong .ck-choice__mark::after { background: var(--ck-red); }
+.ck-exam--ielts .ck-choice.is-wrong .ck-choice__label::after { content: "  \2717"; color: var(--ck-red); font-weight: 700; }
+.ck-exam--ielts .ck-choices.is-readonly .ck-choice:has(input:disabled) { opacity: .55; }
+.ck-exam--ielts .ck-qitem.is-correct .ck-qitem__num { border-color: var(--ck-green); background: var(--ck-green); color: #fff; }
+.ck-exam--ielts .ck-qitem.is-wrong .ck-qitem__num { border-color: var(--ck-red); background: var(--ck-red); color: #fff; }
+.ck-exam--ielts .ck-qitem.is-skipped .ck-qitem__num { border-style: dashed; background: var(--ck-exam-paper); }
+
+/* Bottom navigation: square numbers, an underline once answered, round when marked for review. */
+.ck-exam--ielts .ck-exam__foot { border-top: 1px solid var(--ck-exam-rule); background: var(--ck-exam-foot-bg); }
+.ck-exam--ielts .ck-palette { min-height: 60px; gap: 2px; padding: 8px 10px; }
+.ck-exam--ielts .ck-palette__part { padding: 0 4px; }
+.ck-exam--ielts .ck-palette__part.is-current { background: transparent; box-shadow: none; }
+.ck-exam--ielts .ck-palette__label { font: 15px var(--ck-exam-reading-font); color: var(--ck-exam-ink); }
+.ck-exam--ielts .ck-palette__label strong { font-weight: 700; }
+.ck-exam--ielts .ck-palette__label span { color: var(--ck-exam-muted); }
+.ck-exam--ielts .ck-palette__item { min-width: 32px; height: 32px; border: 1px solid var(--ck-exam-box); border-radius: 3px; background: var(--ck-exam-paper); color: var(--ck-exam-ink); font: 600 14px var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-palette__item.is-answered { background: var(--ck-exam-paper); color: var(--ck-exam-ink); border-color: var(--ck-exam-box); box-shadow: inset 0 -4px 0 var(--ck-exam-ink); }
+.ck-exam--ielts .ck-palette__item.is-flagged { border-radius: 50%; }
+.ck-exam--ielts .ck-palette__item.is-flagged::after { display: none; }
+.ck-exam--ielts .ck-palette__item[aria-current="step"] { outline: 2px solid var(--ck-accent); outline-offset: 1px; }
+.ck-exam--ielts .ck-palette__item.is-correct { border-color: var(--ck-green); background: var(--ck-green); color: #fff; box-shadow: none; }
+.ck-exam--ielts .ck-palette__item.is-wrong { border-color: var(--ck-red); background: var(--ck-red); color: #fff; box-shadow: none; }
+.ck-exam--ielts .ck-palette__item.is-skipped { border-style: dashed; background: var(--ck-exam-paper); color: var(--ck-exam-muted); box-shadow: none; }
+.ck-exam--ielts .ck-review-toggle { height: 40px; border-radius: 4px; border-color: var(--ck-exam-box); font: 600 14px var(--ck-exam-reading-font); color: var(--ck-exam-ink); }
+.ck-exam--ielts .ck-review-toggle[aria-pressed="true"] { background: var(--ck-exam-ink); border-color: var(--ck-exam-ink); color: var(--ck-exam-paper); }
+
+/* Completion boxes and matching selects: bordered boxes with the number inside until answered. */
+.ck-exam--ielts .ck-gap input, .ck-exam--ielts .ck-match select { height: 32px; border: 1px solid var(--ck-exam-box); border-radius: 3px; background: var(--ck-exam-paper); color: var(--ck-exam-ink); font: 16px var(--ck-exam-reading-font); }
+.ck-exam--ielts .ck-gap input::placeholder { color: var(--ck-exam-ink); font-weight: 700; opacity: 1; }
+.ck-exam--ielts .ck-gap input:focus, .ck-exam--ielts .ck-match select:focus { outline: none; border-color: var(--ck-accent); box-shadow: 0 0 0 2px var(--ck-accent-line); }
+.ck-exam--ielts .ck-gap-text { font-size: 16px; line-height: 2.3; }
+
+/* Hide (toilet break) cover and the compact Listening volume in the header. */
+.ck-exam__cover { position: absolute; inset: 58px 0 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 16px; background: var(--ck-exam-paper, var(--ck-surface)); color: var(--ck-exam-ink, var(--ck-ink)); font: 600 18px var(--ck-font); }
+.ck-exam__cover p { margin: 0; }
+.ck-audio--compact { gap: 8px; padding: 0 4px; border: 0; background: none; }
+.ck-audio--compact .ck-audio__track, .ck-audio--compact .ck-audio__seek, .ck-audio--compact .ck-audio__time { display: none; }
+.ck-audio--compact .ck-audio__play { width: 32px; height: 32px; }
+.ck-audio--compact.ck-audio--exam.is-started .ck-audio__play { display: none; }
+.ck-audio__speaker { width: 20px; height: 20px; flex-shrink: 0; }
+.ck-audio--compact .ck-audio__volume { width: 96px; }
+@media (prefers-reduced-motion: reduce) { .ck-exam-timer.is-flash .ck-exam-timer__value, .ck-exam-timer.is-flash .ck-exam-timer__icon { animation: none; text-decoration: underline; } }
+
 /* IELTS layer: answer types, review states, result and study pieces. */
 .ck-choices { display: grid; gap: 6px; }
 .ck-choices--inline { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -778,6 +896,7 @@ mark.ck-evidence { background: color-mix(in srgb, var(--ck-green) 22%, transpare
 .ck-paper-grid__cell.is-done { color: var(--ck-ink); }
 .ck-paper-grid__cell.is-done b { font: 750 17px var(--ck-font); font-variant-numeric: tabular-nums; }
 .ck-paper-grid__cell.is-done small { font-size: 11.5px; color: var(--ck-ink-3); font-weight: 500; }
+.ck-paper-grid__cell.is-reviewed { color: var(--ck-green); background: var(--ck-green-50); border-color: transparent; }
 .ck-paper-grid__cell.is-waiting { color: var(--ck-amber); background: var(--ck-amber-50); border-color: transparent; }
 .ck-paper-grid__cell.is-locked { color: var(--ck-ink-3); background: var(--ck-fill); }
 .ck-paper-grid__cell.is-none { border-style: dashed; color: var(--ck-ink-4); cursor: default; background: none; }

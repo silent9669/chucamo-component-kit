@@ -29,6 +29,7 @@ export function ChoiceList({ options = [], value, onChange, multiple = false, ma
           <label key={option.value} className={cx('ck-choice', checked && 'is-checked', state)}>
             <input type={multiple ? 'checkbox' : 'radio'} name={name || autoName} checked={checked} readOnly={readOnly}
               disabled={readOnly ? !checked && !isKey : !checked && full} onChange={() => toggle(option.value)} />
+            <span className={cx('ck-choice__mark', multiple && 'is-box')} aria-hidden="true" />
             {lettered && <span className="ck-choice__letter">{option.letter || LETTERS[index]}</span>}
             <span className="ck-choice__label">{option.label}</span>
           </label>
@@ -286,7 +287,7 @@ export function TypeAccuracy({ rows = [], onSelect, actionLabel = 'Practise', em
   );
 }
 
-const CELL_TEXT = { start: 'Start', continue: 'Continue', waiting: 'Grading', locked: 'Pro', none: '–' };
+const CELL_TEXT = { start: 'Start', continue: 'Continue', waiting: 'Grading', reviewed: 'Reviewed', locked: 'Pro', none: '–' };
 // Test catalogue as rows: one row per test, one cell per skill. A cell shows its band when done.
 // rows: [{ id, title, meta, cells: { [skill]: { state: 'start'|'continue'|'waiting'|'done'|'locked'|'none', band, to } } }]
 // renderLink(cell, props) renders the cell as the app's router link; without it the cell is a button calling onOpen(row, skill).

@@ -46,6 +46,7 @@ function ChoiceList({ options = [], value, onChange, multiple = false, max, lett
           onChange: () => toggle(option.value)
         }
       ),
+      /* @__PURE__ */ jsx3("span", { className: cx("ck-choice__mark", multiple && "is-box"), "aria-hidden": "true" }),
       lettered && /* @__PURE__ */ jsx3("span", { className: "ck-choice__letter", children: option.letter || LETTERS[index] }),
       /* @__PURE__ */ jsx3("span", { className: "ck-choice__label", children: option.label })
     ] }, option.value);
@@ -312,7 +313,7 @@ function TypeAccuracy({ rows = [], onSelect, actionLabel = "Practise", empty = "
     ] }, row.key);
   }) });
 }
-var CELL_TEXT = { start: "Start", continue: "Continue", waiting: "Grading", locked: "Pro", none: "\u2013" };
+var CELL_TEXT = { start: "Start", continue: "Continue", waiting: "Grading", reviewed: "Reviewed", locked: "Pro", none: "\u2013" };
 function PaperGrid({ rows = [], skills = [], renderLink, onOpen, labels = {}, empty = "No tests yet.", className }) {
   const t = { ...CELL_TEXT, test: "Test", ...labels };
   if (!rows.length) return /* @__PURE__ */ jsx3("p", { className: "ck-paper-grid__empty", children: empty });

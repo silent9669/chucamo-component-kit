@@ -39,6 +39,27 @@ export function PlanCard({ name, price, period, description, features = [], acti
   </section>;
 }
 
+// Links between the pages of one section (an admin area's sub-pages). items: [{ key, label, to, count }];
+// renderLink(item, props) returns the router link; current is the key of the open page.
+export function NavTabs({ items = [], current, renderLink, label = 'Sections', className }) {
+  const link = renderLink || ((item, props) => <a href={item.to} {...props} />);
+  return (
+    <nav className={cx('ck-navtabs', className)} aria-label={label}>
+      <ul>
+        {items.map(item => (
+          <li key={item.key}>
+            {link(item, {
+              className: cx('ck-navtabs__item', item.key === current && 'is-current'),
+              'aria-current': item.key === current ? 'page' : undefined,
+              children: <>{item.label}{item.count ? <span className="ck-navtabs__count">{item.count}</span> : null}</>
+            })}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 // items: [{ label, href?, as?, ...props }]; the last item is the current page.
 export function Breadcrumbs({ items, label = 'Breadcrumb' }) {
   return <nav aria-label={label} className="ck-crumbs"><ol>

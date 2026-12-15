@@ -5,7 +5,7 @@ Import from `chucamo-component-kit`. Families: action (`Button`, `IconButton`, `
 `SearchField`, `FilterSelect`, `FileDrop`, `Rating`, `Calendar`, `DatePicker`, `DateTimePicker`,
 `DateRangePicker`), layout (`Page`, `PageHeader`, `Toolbar`, `Section`, `Card`, `Divider`, `SelectionBar`,
 `Accordion`), display (`Badge`, `Stat`, `Progress`, `Ring`, `IconTile`, `Avatar`, `Kbd`, `Table`, `Steps`,
-`Pagination`, `Breadcrumbs`, `PlanCard`), feedback (`EmptyState`, `Skeleton*`, `Alert`, `Spinner`, `PageLoader`,
+`Pagination`, `Breadcrumbs`, `NavTabs`, `PlanCard`), feedback (`EmptyState`, `Skeleton*`, `Alert`, `Spinner`, `PageLoader`,
 `LoadingDots`, `IndeterminateBar`, `toast`, `Toaster`), overlay (`Dialog`, `SlideOver`, `Tooltip`), theme
 (`useTheme`, `ThemeSwitch`, `applyProduct`, `ProductSwitch`, `ProductMark`), motion (`burst`,
 `AnimatedNumber`, `Reveal`).
@@ -52,6 +52,11 @@ Do: show it once, in the app shell. Don't: use it as a status badge.
 ### Table
 `columns: [{ key, label, align, render(row) }]`, `rows`, `rowKey`, `empty`, `caption`. Rules and alignment, no zebra
 stripes; right-align numbers with `align: 'right'`. Wrap in `<Card pad={false}>`.
+
+### NavTabs
+`items: [{ key, label, to, count }]`, `current` (key), `renderLink(item, props)` for the router link, `label`.
+Links between the sub-pages of one area (the admin pages). Do: keep it to one row; it scrolls sideways on
+narrow screens. Don't: use it for in-page views; use `Segmented` for those.
 
 ### FileDrop
 `accept`, `onFile(file)`, `label`, `hint`, `preview` + `onClear` (images), `disabled`. `multiple` with `onFiles(files)` takes a batch

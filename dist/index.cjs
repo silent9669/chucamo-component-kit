@@ -64,6 +64,7 @@ __export(index_exports, {
   Kbd: () => Kbd,
   LoadingDots: () => LoadingDots,
   Menu: () => Menu,
+  NavTabs: () => NavTabs,
   PRODUCTS: () => PRODUCTS,
   Page: () => Page,
   PageHeader: () => PageHeader,
@@ -808,6 +809,17 @@ function PlanCard({ name, price, period, description, features = [], action, fea
     action && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "ck-plan__action", children: action })
   ] });
 }
+function NavTabs({ items = [], current, renderLink, label = "Sections", className }) {
+  const link = renderLink || ((item, props) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("a", { href: item.to, ...props }));
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("nav", { className: cx("ck-navtabs", className), "aria-label": label, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { children: items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("li", { children: link(item, {
+    className: cx("ck-navtabs__item", item.key === current && "is-current"),
+    "aria-current": item.key === current ? "page" : void 0,
+    children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      item.label,
+      item.count ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "ck-navtabs__count", children: item.count }) : null
+    ] })
+  }) }, item.key)) }) });
+}
 function Breadcrumbs({ items, label = "Breadcrumb" }) {
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("nav", { "aria-label": label, className: "ck-crumbs", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ol", { children: items.map((item, index) => {
     const last = index === items.length - 1;
@@ -1172,10 +1184,11 @@ function useCountdown(endsAt, onExpire) {
   return left;
 }
 var minutesLeft = (s) => s == null ? "" : s >= 60 ? `${Math.ceil(s / 60)} minutes left` : `${s} seconds left`;
-function ExamTimer({ seconds, warnAt = 300, display = "clock", hideable = true, label = "Time remaining", hideLabel = "Hide", showLabel = "Show", className }) {
+function ExamTimer({ seconds, warnAt = 300, flashAt = [], display = "clock", hideable = true, label = "Time remaining", hideLabel = "Hide", showLabel = "Show", className }) {
   const [hidden, setHidden] = (0, import_react10.useState)(false);
   const warn = seconds != null && seconds <= warnAt;
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: cx("ck-exam-timer", `ck-exam-timer--${display}`, warn && "is-warn", hidden && "is-hidden", className), children: [
+  const flash = seconds != null && flashAt.some((at) => seconds <= at && seconds > at - 10);
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: cx("ck-exam-timer", `ck-exam-timer--${display}`, warn && "is-warn", flash && "is-flash", hidden && "is-hidden", className), children: [
     display === "minutes" && !hidden && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("svg", { className: "ck-exam-timer__icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "12", cy: "13", r: "8" }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "M12 9v4l2.5 2M9 2h6" })
@@ -1184,11 +1197,16 @@ function ExamTimer({ seconds, warnAt = 300, display = "clock", hideable = true, 
     hideable && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "ck-exam-timer__toggle", onClick: () => setHidden((value) => !value), children: hidden ? showLabel : hideLabel })
   ] });
 }
-function ExamShell({ layout = "sat", textSize = "md", contrast = "standard", header, footer, className, children }) {
+function ExamShell({ layout = "sat", textSize = "md", contrast = "standard", header, footer, hidden = false, onResume, labels = {}, className, children }) {
+  const t = { hidden: "Your screen is hidden", resume: "Resume test", ...labels };
   return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: cx("ck-exam", `ck-exam--${layout}`, `ck-exam--text-${textSize}`, contrast !== "standard" && `ck-exam--${contrast}`, className), "data-exam-layout": layout, children: [
     header && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("header", { className: "ck-exam__head", children: header }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("main", { className: "ck-exam__body", children }),
-    footer && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("footer", { className: "ck-exam__foot", children: footer })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("main", { className: "ck-exam__body", inert: hidden ? true : void 0, children }),
+    footer && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("footer", { className: "ck-exam__foot", inert: hidden ? true : void 0, children: footer }),
+    hidden && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ck-exam__cover", role: "dialog", "aria-modal": "true", "aria-label": t.hidden, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { children: t.hidden }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "ck-btn ck-btn--primary", onClick: onResume, autoFocus: true, children: t.resume })
+    ] })
   ] });
 }
 function ExamHeader({ title, subtitle, timer, children }) {
@@ -1402,16 +1420,28 @@ function PassagePane({ title, subtitle, html, highlightable = false, onHighlight
     const box = article.current.getBoundingClientRect();
     return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top };
   };
-  const onMouseUp = (event) => {
+  const openBar = (event) => {
     var _a, _b;
-    if (!highlightable) return;
+    if (!highlightable) return false;
     const mark = (_b = (_a = event.target).closest) == null ? void 0 : _b.call(_a, "mark.ck-hl");
     const selection = window.getSelection();
     if (selection && !selection.isCollapsed && body.current.contains(selection.anchorNode)) {
       const range = selection.getRangeAt(0);
       setBar({ ...place(range.getBoundingClientRect()), range: range.cloneRange() });
-    } else if (mark) setBar({ ...place(mark.getBoundingClientRect()), mark });
-    else setBar(null);
+      return true;
+    }
+    if (mark) {
+      setBar({ ...place(mark.getBoundingClientRect()), mark });
+      return true;
+    }
+    setBar(null);
+    return false;
+  };
+  const onMouseUp = (event) => {
+    if (event.button === 0) openBar(event);
+  };
+  const onContextMenu = (event) => {
+    if (openBar(event)) event.preventDefault();
   };
   const commit = () => {
     var _a;
@@ -1432,7 +1462,7 @@ function PassagePane({ title, subtitle, html, highlightable = false, onHighlight
     title && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { className: "ck-passage__title", children: title }),
     subtitle && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "ck-passage__sub", children: subtitle }),
     missing && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "ck-passage__missing", role: "status", children: t.notFound }),
-    inner ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: body, className: "ck-passage__body", onMouseUp, dangerouslySetInnerHTML: inner }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: body, className: "ck-passage__body", onMouseUp, children }),
+    inner ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: body, className: "ck-passage__body", onMouseUp, onContextMenu, dangerouslySetInnerHTML: inner }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: body, className: "ck-passage__body", onMouseUp, onContextMenu, children }),
     bar && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ck-hl-bar", style: { left: bar.x, top: bar.y }, role: "toolbar", "aria-label": t.highlight, onMouseDown: (event) => event.preventDefault(), children: [
       bar.range && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", onClick: highlight, children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { className: "ck-hl-bar__swatch" }),
@@ -1442,7 +1472,7 @@ function PassagePane({ title, subtitle, html, highlightable = false, onHighlight
     ] })
   ] });
 }
-function AudioPlayer({ src, mode = "review", startAt = 0, autoPlay = false, onEnded, onProgress, label = "Audio", playLabel = "Play", pauseLabel = "Pause", className }) {
+function AudioPlayer({ src, mode = "review", compact = false, startAt = 0, autoPlay = false, onEnded, onProgress, label = "Audio", playLabel = "Play", pauseLabel = "Pause", className }) {
   const ref = (0, import_react10.useRef)(null);
   const [playing, setPlaying] = (0, import_react10.useState)(false);
   const [started, setStarted] = (0, import_react10.useState)(false);
@@ -1476,7 +1506,7 @@ function AudioPlayer({ src, mode = "review", startAt = 0, autoPlay = false, onEn
       setStarted(true);
     } else if (!exam) audio.pause();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: cx("ck-audio", exam && "ck-audio--exam", className), role: "group", "aria-label": label, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: cx("ck-audio", exam && "ck-audio--exam", compact && "ck-audio--compact", compact && started && "is-started", className), role: "group", "aria-label": label, children: [
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       "audio",
       {
@@ -1506,6 +1536,10 @@ function AudioPlayer({ src, mode = "review", startAt = 0, autoPlay = false, onEn
       formatClock(time),
       " / ",
       formatClock(duration)
+    ] }),
+    compact && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("svg", { className: "ck-audio__speaker", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "M11 5 6 9H3v6h3l5 4V5Z" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("input", { type: "range", className: "ck-audio__volume", "aria-label": "Volume", min: 0, max: 1, step: 0.05, value: volume, onChange: (event) => setVolume(Number(event.target.value)) })
   ] });

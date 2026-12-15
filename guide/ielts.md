@@ -77,7 +77,7 @@ weakest first; red under 50%, amber under 75%. Use it to send the learner to pra
 ### PaperGrid
 `skills: [{ key, label }]`, `rows: [{ id, title, meta, cells: { [skill]: { state, band, to } } }]`,
 `renderLink(cell, props)` (router link) or `onOpen(row, skill)`. `state`: `start` · `continue` · `waiting`
-(graded by a mentor) · `done` (shows the band) · `locked` (Pro) · `none`. The catalogue: one row per test,
+(graded by a mentor) · `reviewed` (checked by the candidate, no band) · `done` (shows the band) · `locked` (Pro) · `none`. The catalogue: one row per test,
 one cell per skill. Example: `renderLink={(cell, props) => <Link to={cell.to} {...props} />}`.
 `row.to` with `renderLink` makes the row title a link (for example, to a full-test page).
 
