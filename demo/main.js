@@ -31,7 +31,8 @@ const Demo = ({ children, code, row = true }) => <div className="docs-demo">
 </div>;
 
 const TOKENS = [
-  ['Accent (follows the product)', [['--ck-accent', 'Accent'], ['--ck-accent-bright', 'Bright'], ['--ck-accent-strong', 'Strong'], ['--ck-accent-soft', 'Soft']]],
+  ['Accent', [['--ck-accent', 'Accent'], ['--ck-accent-bright', 'Bright'], ['--ck-accent-strong', 'Strong'], ['--ck-accent-soft', 'Soft']]],
+  ['Brand (follows the product)', [['--ck-brand', 'Brand'], ['--ck-brand-strong', 'Strong'], ['--ck-brand-soft', 'Soft']]],
   ['Ink', [['--ck-ink', 'Ink'], ['--ck-ink-2', 'Ink 2'], ['--ck-ink-3', 'Ink 3'], ['--ck-ink-4', 'Ink 4']]],
   ['Surfaces', [['--ck-bg', 'Background'], ['--ck-surface', 'Surface'], ['--ck-fill', 'Fill'], ['--ck-gray-fill', 'Gray fill'], ['--ck-line', 'Line']]],
   ['Status', [['--ck-green', 'Green'], ['--ck-amber', 'Amber'], ['--ck-red', 'Red']]]

@@ -35,27 +35,30 @@ Three layers, in `src/tokens.css`:
 
 | Layer | Examples | Who uses it |
 | --- | --- | --- |
-| Primitive | `--ck-blue-600`, `--ck-violet-600` | Only the semantic layer |
-| Semantic | `--ck-accent`, `--ck-accent-soft`, `--ck-accent-strong`, `--ck-accent-tint`, `--ck-ring`, `--ck-ink`…`--ck-ink-4`, `--ck-surface`, `--ck-fill`, `--ck-gray-fill`, `--ck-line`, `--ck-green`/`-50`, `--ck-red`/`-50`, `--ck-amber`/`-50`, `--ck-radius*`, `--ck-shadow-1..3`, `--ck-ease`, `--ck-fast/base/slow` | Components and app CSS |
+| Primitive | `--ck-blue-600`, `--ck-crimson-600` | Only the semantic layer |
+| Semantic | `--ck-accent`, `--ck-accent-soft`, `--ck-brand`, `--ck-brand-soft`, `--ck-brand-strong`, `--ck-accent-strong`, `--ck-accent-tint`, `--ck-ring`, `--ck-ink`…`--ck-ink-4`, `--ck-surface`, `--ck-fill`, `--ck-gray-fill`, `--ck-line`, `--ck-green`/`-50`, `--ck-red`/`-50`, `--ck-amber`/`-50`, `--ck-radius*`, `--ck-shadow-1..3`, `--ck-ease`, `--ck-fast/base/slow` | Components and app CSS |
 | Component | `--ck-exam-paper`, `--ck-exam-head-bg`, `--ck-exam-reading-font`, `--ck-split` | One composite |
 
 Accent family: `accent` (fills, links), `accent-hover`, `accent-strong` (text on a soft background),
 `accent-bright` (gradients, dots), `accent-soft` / `accent-soft-2` (soft backgrounds), `accent-line`
 (borders), `accent-tint` / `accent-tint-2` / `accent-wash` (12% / 18% / 6% overlays), `on-accent` (text on a fill).
 
+Brand family: `brand` (logo dot, product mark text), `brand-soft` (product mark background), `brand-strong`.
+Use brand only for identity (logo area, the SAT / IELTS mark). Everything interactive uses the accent.
+
 ## Products and appearance
 
 | Attribute on `<html>` | Values | Effect |
 | --- | --- | --- |
-| `data-product` | `sat` (default), `ielts` | Swaps the accent family: SAT blue, IELTS violet |
-| `data-theme` | `light`, `dark`, unset = system | Swaps primitives and neutrals |
+| `data-product` | `sat` (default), `ielts` | Swaps the brand colour: SAT blue, IELTS red. The accent stays blue |
+| `data-theme` | `light`, `dark` (deep navy), unset = system | Swaps primitives and neutrals |
 
 `applyProduct('ielts')` sets the attribute; `<ProductSwitch value onChange />` renders the SAT / IELTS
 control. The app stores the choice (per user on the server). A subtree can carry its own
 `data-product` (the demo does this); semantic tokens recompute inside it.
 
 What differs between products is decided in the app (routes, filters, test layouts). The kit gives each
-product its colour and the exam layouts; it does not know about tests or users.
+product its brand colour and the exam layouts; it does not know about tests or users.
 
 ## Component bands
 

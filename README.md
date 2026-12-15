@@ -34,7 +34,7 @@ npx chucamo-kit component ChoiceList  # prints one component's spec
 
 ## Products
 
-`<html data-product="sat">` (default) uses the blue accent; `data-product="ielts"` uses violet. Components read semantic tokens (`--ck-accent`, `--ck-accent-soft`…), so the whole kit follows the product. Use the same tokens in app CSS, never `--ck-blue-*`.
+`<html data-product="sat">` (default) has a blue brand colour, `data-product="ielts"` a red one (`--ck-brand`, for the logo and the product mark). Buttons, selection and links use `--ck-accent`, which stays blue in both. Use these tokens in app CSS, never `--ck-blue-*`.
 
 ```js
 applyProduct('ielts');
@@ -43,7 +43,7 @@ applyProduct('ielts');
 
 ## Appearance
 
-Light and dark tokens ship together. Dark applies with `<html data-theme="dark">`, or follows the system when `data-theme` is not set.
+Light and dark (deep navy) tokens ship together. Dark applies with `<html data-theme="dark">`, or follows the system when `data-theme` is not set.
 
 ```js
 const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system', saved in localStorage
