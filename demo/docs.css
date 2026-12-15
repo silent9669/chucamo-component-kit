@@ -112,3 +112,5 @@ body { margin: 0; background: var(--ck-bg); color: var(--ck-ink); font-family: v
 .docs-stack > * { min-width: 0; } .docs-row { flex-wrap: wrap; }
 .docs-exam { position: relative; height: 560px; border-radius: 16px; overflow: hidden; box-shadow: var(--ck-shadow-2); transform: translateZ(0); }
 .docs-exam .ck-exam { position: absolute; }
+.docs-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.docs-note { margin: 0; font-size: 13px; color: var(--ck-ink-3); }

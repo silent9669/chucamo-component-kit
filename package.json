@@ -1,7 +1,7 @@
 {
   "name": "chucamo-component-kit",
   "version": "1.0.0",
-  "description": "Chucamo UI components: design tokens, buttons, cards, segmented controls, panels and motion for the Chucamo SAT and IELTS web app.",
+  "description": "Chucamo UI kit: Astryx-style tokens and core components, a shared exam frame, and separate SAT and IELTS exam layers.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.cjs",
@@ -11,11 +11,22 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./styles.css": "./dist/styles.css"
+    "./ielts": {
+      "import": "./dist/ielts.js",
+      "require": "./dist/ielts.cjs"
+    },
+    "./sat": {
+      "import": "./dist/sat.js",
+      "require": "./dist/sat.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./ielts.css": "./dist/ielts.css",
+    "./sat.css": "./dist/sat.css"
   },
   "files": [
     "dist",
     "bin",
+    "guide",
     "README.md",
     "GUIDE.md"
   ],

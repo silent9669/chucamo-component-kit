@@ -1,16 +1,18 @@
 /* Chucamo design tokens, in three layers (see GUIDE.md → Tokens):
    1. Primitives: raw palette values (--ck-blue-600, --ck-crimson-600). Components never use them directly.
    2. Semantic: what a value is for (--ck-accent, --ck-brand, --ck-ink, --ck-surface). Components use these.
-   3. Products: <html data-product="sat|ielts"> swaps the brand colour (logo, product mark): SAT blue, IELTS red.
+   3. Products: <html data-product="sat|ielts"> swaps the brand colour (wordmark, product mark, product switch): SAT black, IELTS red.
       The interface accent (buttons, selection, links) stays blue in both products.
-   Light follows Apple's Human Interface Guidelines; dark is a deep navy. The font stack shows SF Pro on Apple
+   Light takes Astryx's neutral values (cool grey ground #f1f4f7, ink #0a1317, blue-grey hairlines, #0064e0
+   accent, 28/32/36 px control heights); dark is a deep navy. The font stack shows SF Pro on Apple
    devices through the system font (Apple's license does not allow shipping SF Pro on the web) and Inter /
    Be Vietnam Pro elsewhere; every font in the stack covers Vietnamese. */
 
 /* 1. Primitives (light) */
 :root {
-  --ck-blue-50: #eff6ff; --ck-blue-100: #dbeafe; --ck-blue-200: #bfdbfe; --ck-blue-500: #3b82f6; --ck-blue-600: #2563eb; --ck-blue-700: #1d4ed8; --ck-blue-hover: #3474f0;
+  --ck-blue-50: #eaf3ff; --ck-blue-100: #d6e8ff; --ck-blue-200: #a9cfff; --ck-blue-500: #2694fe; --ck-blue-600: #0064e0; --ck-blue-700: #0050b8; --ck-blue-hover: #0b6fe8;
   --ck-crimson-50: #fff1f2; --ck-crimson-100: #ffe4e6; --ck-crimson-500: #f43f5e; --ck-crimson-600: #e11d48; --ck-crimson-700: #be123c;
+  --ck-sat-ink: #0a1317; --ck-sat-soft: rgb(10 19 23 / .07); --ck-sat-on: #ffffff;
 }
 
 /* 2. Semantic (light). Also declared on [data-product] so a product subtree recomputes the derived tokens. */
@@ -29,15 +31,17 @@
   --ck-accent-tint-2: color-mix(in srgb, var(--ck-accent) 18%, transparent);
   --ck-accent-wash: color-mix(in srgb, var(--ck-accent) 6%, transparent);
   --ck-on-accent: #ffffff;
-  --ck-brand: var(--ck-blue-600);
-  --ck-brand-strong: var(--ck-blue-700);
-  --ck-brand-soft: var(--ck-blue-50);
+  --ck-brand: var(--ck-sat-ink);
+  --ck-brand-strong: var(--ck-sat-ink);
+  --ck-brand-soft: var(--ck-sat-soft);
+  --ck-on-brand: var(--ck-sat-on);
   --ck-ring: 0 0 0 4px color-mix(in srgb, var(--ck-accent) 30%, transparent);
 
-  --ck-ink: #1d1d1f; --ck-ink-2: #424245; --ck-ink-3: #6e6e73; --ck-ink-4: #86868b;
-  --ck-line: rgb(0 0 0 / .08); --ck-line-2: rgb(0 0 0 / .05); --ck-fill: #f5f5f7; --ck-gray-fill: rgb(120 120 128 / .12); --ck-gray-fill-2: rgb(120 120 128 / .2); --ck-surface: #ffffff; --ck-material: rgb(255 255 255 / .78);
-  --ck-green: #059669; --ck-green-50: #ecfdf5; --ck-red: #dc2626; --ck-red-50: #fef2f2; --ck-amber: #b45309; --ck-amber-50: #fffbeb;
-  --ck-thumb: #ffffff; --ck-thumb-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04), 0 0 0 .5px rgb(0 0 0 / .04); --ck-bg: #f5f5f7;
+  --ck-ink: #0a1317; --ck-ink-2: #445564; --ck-ink-3: #5f6e7b; --ck-ink-4: #8a97a3;
+  --ck-line: rgb(5 54 89 / .1); --ck-line-2: rgb(5 54 89 / .06); --ck-fill: #f1f4f7; --ck-gray-fill: rgb(5 54 89 / .06); --ck-gray-fill-2: rgb(5 54 89 / .11); --ck-surface: #ffffff; --ck-material: rgb(255 255 255 / .8);
+  --ck-green: #0d8626; --ck-green-50: #e7f6ea; --ck-red: #d31130; --ck-red-50: #fdecee; --ck-amber: #a15c00; --ck-amber-50: #fff6e0;
+  --ck-size-sm: 28px; --ck-size-md: 32px; --ck-size-lg: 36px;
+  --ck-thumb: #ffffff; --ck-thumb-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04), 0 0 0 .5px rgb(0 0 0 / .04); --ck-bg: #f1f4f7;
   --ck-radius-sm: 8px; --ck-radius: 12px; --ck-radius-lg: 20px; --ck-radius-xl: 28px; --ck-pill: 999px;
   --ck-shadow-1: 0 0 0 .5px rgb(0 0 0 / .06), 0 1px 2px rgb(0 0 0 / .04);
   --ck-shadow-2: 0 0 0 .5px rgb(0 0 0 / .06), 0 4px 12px rgb(0 0 0 / .06), 0 16px 32px -12px rgb(0 0 0 / .12);
@@ -53,6 +57,7 @@
   --ck-brand: var(--ck-crimson-600);
   --ck-brand-strong: var(--ck-crimson-700);
   --ck-brand-soft: var(--ck-crimson-50);
+  --ck-on-brand: #ffffff;
 }
 
 /* Dark appearance (deep navy): set <html data-theme="dark">, or leave data-theme off to follow the system.
@@ -60,6 +65,7 @@
 :root[data-theme="dark"], :root[data-theme="dark"] [data-product] {
     --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .26); --ck-blue-200: rgb(96 165 250 / .38); --ck-blue-500: #60a5fa; --ck-blue-600: #3b82f6; --ck-blue-700: #93c5fd; --ck-blue-hover: #5b9cf8;
     --ck-crimson-50: rgb(244 63 94 / .16); --ck-crimson-100: rgb(244 63 94 / .26); --ck-crimson-500: #fb7185; --ck-crimson-600: #f43f5e; --ck-crimson-700: #fda4af;
+    --ck-sat-ink: #f1f5f9; --ck-sat-soft: rgb(241 245 249 / .1); --ck-sat-on: #0b1120;
     --ck-bg: #0b1120; --ck-surface: #121a2c; --ck-fill: #172135; --ck-material: rgb(18 26 44 / .82);
     --ck-gray-fill: rgb(148 163 184 / .12); --ck-gray-fill-2: rgb(148 163 184 / .2);
     --ck-line: rgb(148 163 184 / .16); --ck-line-2: rgb(148 163 184 / .09);
@@ -75,6 +81,7 @@
   :root:not([data-theme]), :root:not([data-theme]) [data-product] {
     --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .26); --ck-blue-200: rgb(96 165 250 / .38); --ck-blue-500: #60a5fa; --ck-blue-600: #3b82f6; --ck-blue-700: #93c5fd; --ck-blue-hover: #5b9cf8;
     --ck-crimson-50: rgb(244 63 94 / .16); --ck-crimson-100: rgb(244 63 94 / .26); --ck-crimson-500: #fb7185; --ck-crimson-600: #f43f5e; --ck-crimson-700: #fda4af;
+    --ck-sat-ink: #f1f5f9; --ck-sat-soft: rgb(241 245 249 / .1); --ck-sat-on: #0b1120;
     --ck-bg: #0b1120; --ck-surface: #121a2c; --ck-fill: #172135; --ck-material: rgb(18 26 44 / .82);
     --ck-gray-fill: rgb(148 163 184 / .12); --ck-gray-fill-2: rgb(148 163 184 / .2);
     --ck-line: rgb(148 163 184 / .16); --ck-line-2: rgb(148 163 184 / .09);

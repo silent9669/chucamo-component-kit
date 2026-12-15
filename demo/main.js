@@ -9,16 +9,22 @@ import {
   PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
   Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast,
   Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField, Page, Toolbar, Section as KitSection, DateRangePicker, FilterSelect, SelectionBar, PlanCard,
-  ProductSwitch, applyProduct, ExamShell, ExamHeader, ExamTimer, PartBanner, SplitPane, PassagePane, AudioPlayer, QuestionPalette, QuestionGrid, ReviewToggle,
-  QuestionGroup, QuestionItem, ChoiceList, JudgementChoice, GapText, OptionBank, MatchingSelect, EssayBox, SpeakingRecorder, BandScore
+  ProductSwitch, ProductMark, applyProduct, ExamShell, ExamHeader, ExamTimer, ExamSettings, ExamNav, PartBanner, SplitPane, PassagePane, AudioPlayer, QuestionPalette, QuestionGrid, ReviewToggle,
+  QuestionGroup, QuestionItem
 } from '../src/index.js';
+import {
+  ChoiceList, JudgementChoice, GapText, OptionBank, MatchingSelect, EssayBox, SpeakingRecorder, BandScore, AnswerReview, ResultSummary, BandProfile, TypeAccuracy, PaperGrid, CriteriaScores
+} from '../src/ielts/index.js';
+import { SatQuestionHeader, SatAnswerList, SatGridIn, SatQuestionNavigator, SatScore } from '../src/sat/index.js';
 
 const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'ameliorate', 'anomaly', 'arbitrary', 'benevolent', 'candid', 'cogent', 'concede'];
 
 const NAV = [
   ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
   ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs & windows'], ['layout', 'Page layout'], ['search', 'Search'], ['dates', 'Calendar & date picker'], ['files', 'File drop & copy'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
-  ['Exam layer', [['exam-shell', 'IELTS test frame'], ['exam-answers', 'IELTS answer types'], ['exam-writing', 'Writing & speaking'], ['exam-audio', 'Audio & bands']]],
+  ['Exam frame', [['exam-shell', 'Test frame'], ['exam-audio', 'Audio & palette']]],
+  ['IELTS layer · /ielts', [['exam-answers', 'Answer types'], ['ielts-review', 'Review & locate'], ['exam-writing', 'Writing & speaking'], ['ielts-study', 'Results & study']]],
+  ['SAT layer · /sat', [['sat', 'Bluebook pieces']]],
   ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
 ];
 
@@ -96,6 +102,16 @@ function App() {
   const [count, setCount] = useState(1340);
   const [product, setProduct] = useState('sat');
   const [examQ, setExamQ] = useState(3);
+  const [textSize, setTextSize] = useState('md');
+  const [contrast, setContrast] = useState('standard');
+  const [locate, setLocate] = useState('');
+  const [passage, setPassage] = useState('<p><b>A</b> For most of the last century, alpine glaciers retreated at a modest pace. Since the 1980s, that pace has more than doubled, and the meltwater now feeds rivers that millions of people depend on.</p><p><b>B</b> Measuring a glacier is harder than it sounds. Surveyors once relied on stakes driven into the ice; today, satellites compare surface heights year by year.</p>');
+  const [criteria, setCriteria] = useState({ task: 6, cc: 6 });
+  const [satFlag, setSatFlag] = useState(false);
+  const [satElim, setSatElim] = useState(true);
+  const [satStruck, setSatStruck] = useState(['D']);
+  const [satAnswer, setSatAnswer] = useState('B');
+  const [gridIn, setGridIn] = useState('3/4');
   const [answers, setAnswers] = useState({ 1: 'B', 2: 'TRUE', 7: 'glacier' });
   const [essay, setEssay] = useState('The chart compares the number of visitors to three museums between 2010 and 2020.');
   const setAnswer = (n, v) => setAnswers(a => ({ ...a, [n]: v }));
@@ -108,7 +124,7 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v1.0.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><ProductMark /><small>v1.0.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
       <ProductSwitch value={product} onChange={setProduct} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
@@ -456,19 +472,20 @@ function App() {
       </Section>
 
 
-      <Section id="exam-shell" title="IELTS test frame" lead="ExamShell layout=&quot;ielts&quot;: dark header with the timer in the middle, a part banner, passage and questions side by side, and the question palette pinned to the bottom. The app owns time and answers; the frame only renders them.">
+      <Section id="exam-shell" title="Test frame" lead="ExamShell layout=&quot;ielts&quot;: timer in the middle, Settings for text size and contrast, a part banner, passage and questions side by side, and the palette pinned to the bottom. Select passage text to highlight it. The app owns time and answers; the frame only renders them.">
         <div className="docs-exam">
           <ExamShell layout="ielts"
-            header={<ExamHeader title="Academic Reading · Test 3" subtitle="Candidate 102938" timer={<ExamTimer seconds={1715} />}><ReviewToggle flagged={examQ === 3} onChange={() => {}} /></ExamHeader>}
-            footer={<QuestionPalette currentId={examQ} onSelect={setExamQ} parts={[
+            textSize={textSize} contrast={contrast}
+            header={<ExamHeader title="Academic Reading · Test 3" subtitle="Candidate 102938" timer={<ExamTimer seconds={1715} display="minutes" />}><ExamSettings compact textSize={textSize} onTextSize={setTextSize} contrast={contrast} onContrast={setContrast} /></ExamHeader>}
+            footer={<div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingRight: 10 }}><div style={{ flex: 1, minWidth: 0 }}><QuestionPalette currentId={examQ} onSelect={setExamQ} parts={[
               { label: 'Part 1', items: Array.from({ length: 13 }, (_, i) => ({ id: i + 1, label: String(i + 1), answered: !!answers[i + 1], flagged: i === 2 })) },
               { label: 'Part 2', items: Array.from({ length: 13 }, (_, i) => ({ id: i + 14, label: String(i + 14), answered: i < 4 })) },
-              { label: 'Part 3', items: Array.from({ length: 14 }, (_, i) => ({ id: i + 27, label: String(i + 27) })) }]} />}>
+              { label: 'Part 3', items: Array.from({ length: 14 }, (_, i) => ({ id: i + 27, label: String(i + 27) })) }]} /></div>
+              <ReviewToggle flagged={examQ === 3} onChange={() => {}} />
+              <ExamNav prevDisabled={examQ === 1} nextDisabled={examQ === 40} onPrev={() => setExamQ(q => Math.max(1, q - 1))} onNext={() => setExamQ(q => Math.min(40, q + 1))} onSubmit={() => {}} /></div>}>
             <PartBanner title="Part 1">Read the text and answer questions 1–13.</PartBanner>
             <SplitPane
-              start={<PassagePane title="The retreat of the glaciers" subtitle="You should spend about 20 minutes on Questions 1–13.">
-                <p><b>A</b> For most of the last century, alpine glaciers retreated at a modest pace. Since the 1980s, that pace has more than doubled, and the meltwater now feeds rivers that millions of people depend on.</p>
-                <p><b>B</b> Measuring a glacier is harder than it sounds. Surveyors once relied on stakes driven into the ice; today, satellites compare surface heights year by year.</p></PassagePane>}
+              start={<PassagePane title="The retreat of the glaciers" subtitle="You should spend about 20 minutes on Questions 1–13." highlightable html={passage} onHighlightChange={setPassage} evidence={locate} />}
               end={<QuestionGroup range="Questions 1–3" instructions={<>Choose the correct letter, <b>A</b>, <b>B</b>, <b>C</b> or <b>D</b>.</>}>
                 <QuestionItem number={1} prompt="Since the 1980s, glacier retreat has" active={examQ === 1}>
                   <ChoiceList value={answers[1]} onChange={v => setAnswer(1, v)} options={[{ value: 'A', label: 'slowed down.' }, { value: 'B', label: 'more than doubled.' }, { value: 'C', label: 'stopped in the Alps.' }, { value: 'D', label: 'been impossible to measure.' }]} />
@@ -505,6 +522,47 @@ function App() {
             <BandScore band={7} label="Overall" size="lg" /><BandScore band={7.5} label="Listening" /><BandScore band={6.5} label="Reading" /><BandScore band={6} label="Writing" /><BandScore band={7} label="Speaking" />
           </div>
           <QuestionGrid items={Array.from({ length: 20 }, (_, i) => ({ id: i + 1, label: String(i + 1), answered: i % 3 !== 0, flagged: i === 5 }))} currentId={examQ} onSelect={setExamQ} />
+        </Demo>
+      </Section>
+
+      <Section id="ielts-review" title="Review & locate" lead="After submitting, the same test screen opens read-only: every answer shows its state, AnswerReview gives the key and the admin's explanation, and Locate marks the sentence that proves it in the passage.">
+        <Demo row={false} code={'<ChoiceList readOnly value="A" correct="B" options={…} />\n<GapText readOnly text="… used {{8}} driven into the ice." values={a} review={{ 8: { status: \'wrong\', correct: \'stakes\' } }} />\n<AnswerReview status="wrong" given="A" correct="B" explanation="…" onLocate={() => setEvidence(\'more than doubled\')} />\n<PassagePane html={passage} evidence={evidence} />'}>
+          <QuestionItem number={1} status="wrong" prompt="Since the 1980s, glacier retreat has">
+            <ChoiceList readOnly value="A" correct="B" options={[{ value: 'A', label: 'slowed down.' }, { value: 'B', label: 'more than doubled.' }, { value: 'C', label: 'stopped in the Alps.' }, { value: 'D', label: 'been impossible to measure.' }]} />
+            <AnswerReview status="wrong" given="A" correct="B" defaultOpen onLocate={() => setLocate('that pace has more than doubled')} explanation={'Paragraph A: "Since the 1980s, that pace has more than doubled." "Modest pace" before 1980 rules out A.'} />
+          </QuestionItem>
+          <QuestionItem number={2} status="correct" prompt="Satellites have replaced stakes as the main way to measure glaciers.">
+            <JudgementChoice readOnly kind="tfng" value="TRUE" correct="TRUE" />
+            <AnswerReview status="correct" correct="TRUE" onLocate={() => setLocate('today, satellites compare surface heights')} />
+          </QuestionItem>
+          <GapText readOnly text={'Early surveys used {{8}} driven into the ice, and {{9}} now compare heights.'} values={{ 8: 'poles', 9: 'satellites' }} review={{ 8: { status: 'wrong', correct: 'stakes' }, 9: { status: 'correct' } }} />
+          <MatchingSelect number={10} prompt="Paragraph B" readOnly status="wrong" correct="ii" value="i" options={[{ value: 'i', label: '', short: true }, { value: 'ii', label: '', short: true }]} />
+          <p className="docs-note">Locate scrolls the passage in the test frame above and marks the sentence.</p>
+        </Demo>
+      </Section>
+
+      <Section id="ielts-study" title="Results & study" lead="Type, not tiles: the band profile shows each skill against the target, accuracy by question type lists the weakest first, and the paper grid lays out the catalogue as rows with one cell per skill.">
+        <Demo row={false} code={'<ResultSummary band={7} raw={31} total={40} timeSpent={3320} parts={[…]} />\n<BandProfile overall={6.5} target={7} skills={[{ key: \'listening\', label: \'Listening\', band: 7.5 }, …]} />\n<TypeAccuracy rows={[{ key: \'tfng\', label: \'True / False / Not given\', correct: 9, total: 20 }, …]} onSelect={…} />\n<PaperGrid skills={…} rows={…} renderLink={(cell, props) => <Link to={cell.to} {...props} />} />'}>
+          <Card><ResultSummary band={7} raw={31} total={40} timeSpent={3320} parts={[{ label: 'Passage 1', correct: 11, total: 13 }, { label: 'Passage 2', correct: 10, total: 13 }, { label: 'Passage 3', correct: 10, total: 14 }]} /></Card>
+          <div className="docs-grid-2">
+            <Card><BandProfile overall={6.5} target={7} skills={[{ key: 'l', label: 'Listening', band: 7.5 }, { key: 'r', label: 'Reading', band: 7 }, { key: 'w', label: 'Writing', band: 5.5 }, { key: 's', label: 'Speaking', band: null }]} /></Card>
+            <Card><TypeAccuracy onSelect={() => toast('Practice set opened')} rows={[{ key: 'tfng', label: 'True / False / Not given', correct: 9, total: 20 }, { key: 'heading', label: 'Matching headings', correct: 6, total: 14 }, { key: 'mcq', label: 'Multiple choice', correct: 17, total: 21 }, { key: 'gap', label: 'Completion', correct: 25, total: 31 }]} /></Card>
+          </div>
+          <PaperGrid onOpen={(row, skill) => toast(`${row.title}: ${skill}`)} skills={[{ key: 'listening', label: 'Listening' }, { key: 'reading', label: 'Reading' }, { key: 'writing', label: 'Writing' }, { key: 'speaking', label: 'Speaking' }]} rows={[
+            { id: 1, title: 'Test 1', meta: 'Cambridge 18 · Academic', cells: { listening: { state: 'done', band: 7.5 }, reading: { state: 'continue' }, writing: { state: 'waiting' }, speaking: { state: 'start' } } },
+            { id: 2, title: 'Test 2', meta: 'Cambridge 18 · Academic', cells: { listening: { state: 'start' }, reading: { state: 'start' }, writing: { state: 'locked' }, speaking: { state: 'none' } } }]} />
+          <CriteriaScores criteria={[['task', 'Task response'], ['cc', 'Coherence and cohesion'], ['lr', 'Lexical resource'], ['gra', 'Grammar']]} value={criteria} onChange={setCriteria} />
+          <CriteriaScores readOnly criteria={[['task', 'Task response'], ['cc', 'Coherence and cohesion'], ['lr', 'Lexical resource'], ['gra', 'Grammar']]} value={{ task: 6, cc: 6, lr: 5, gra: 6 }} />
+        </Demo>
+      </Section>
+
+      <Section id="sat" title="Bluebook pieces" lead="The digital SAT question header (number, Mark for Review, answer eliminator), answers with strike-out, the student-produced response with its preview, the Question X of Y navigator and the score.">
+        <Demo row={false} code={'<SatQuestionHeader number={3} flagged={f} onFlag={setF} eliminating={e} onEliminating={setE} />\n<SatAnswerList options={…} value={v} onChange={setV} eliminating={e} eliminated={x} onEliminate={setX} />\n<SatGridIn value={g} onChange={setG} />\n<SatQuestionNavigator items={…} currentId={3} onSelect={…} onReview={…} />'}>
+          <SatQuestionHeader number={3} flagged={satFlag} onFlag={setSatFlag} eliminating={satElim} onEliminating={setSatElim} />
+          <SatAnswerList value={satAnswer} onChange={setSatAnswer} eliminating={satElim} eliminated={satStruck} onEliminate={setSatStruck} options={[{ value: 'A', label: 'to emphasize a contrast' }, { value: 'B', label: 'to introduce an example' }, { value: 'C', label: 'to restate a claim' }, { value: 'D', label: 'to question a finding' }]} />
+          <SatGridIn value={gridIn} onChange={setGridIn} />
+          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 300 }}><SatQuestionNavigator title="Section 1, Module 2: Math" currentId={3} onSelect={() => {}} onReview={() => {}} items={Array.from({ length: 22 }, (_, i) => ({ id: i + 1, label: String(i + 1), answered: i % 4 !== 1, flagged: i === 6 }))} /></div>
+          <SatScore total={1420} readingWriting={690} math={730} />
         </Demo>
       </Section>
 

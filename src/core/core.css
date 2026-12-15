@@ -378,3 +378,10 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-rating button:focus-visible { outline: none; border-radius: 6px; box-shadow: var(--ck-ring); }
 @media (prefers-reduced-motion: reduce) { .ck-dots i, .ck-indeterminate i, .ck-toast { animation: none; } .ck-reveal { opacity: 1; transform: none; transition: none; } }
 @media (max-width: 480px) { .ck-steps li:not(.is-current) .ck-steps__label { display: none; } }
+
+.ck-product-mark { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--ck-pill); background: var(--ck-brand-soft); color: var(--ck-brand); font: 700 11px/1 var(--ck-font); letter-spacing: .04em; }
+.ck-product-switch { display: block; }
+.ck-product-switch .ck-seg { display: flex; width: 100%; }
+.ck-product-switch .ck-seg button { flex: 1; font-weight: 650; letter-spacing: .02em; color: var(--ck-ink-3); }
+.ck-product-switch .ck-seg__thumb { background: var(--ck-brand); box-shadow: none; transition: left var(--ck-base) var(--ck-ease), width var(--ck-base) var(--ck-ease), background-color var(--ck-base) var(--ck-ease); }
+.ck-product-switch .ck-seg [aria-checked="true"] { color: var(--ck-on-brand); }

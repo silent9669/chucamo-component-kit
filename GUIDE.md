@@ -3,6 +3,21 @@
 Read this before writing UI for Chucamo SAT or Chucamo IELTS. Look up one component with
 `npx chucamo-kit component <Name>`; copy the pointer block into an app's AGENTS.md with `npx chucamo-kit init`.
 
+## Layers and imports
+
+The kit is split the way Astryx splits core from its domain packages. Import each layer from its own path;
+an IELTS screen never needs a SAT component and the other way round.
+
+| Layer | Import | Stylesheet | Reference |
+| --- | --- | --- | --- |
+| Core: actions, inputs, layout, display, feedback, overlays, theme, motion | `chucamo-component-kit` | `chucamo-component-kit/styles.css` | `guide/core.md` |
+| Exam frame: shell, header, timer, settings, split pane, passage (highlight, locate), audio, palette | `chucamo-component-kit` | (in `styles.css`) | `guide/exam.md` |
+| IELTS: answer types with review states, results, study pieces | `chucamo-component-kit/ielts` | `chucamo-component-kit/ielts.css` | `guide/ielts.md` |
+| SAT: Bluebook question header, answers with strike-out, grid-in, navigator, score | `chucamo-component-kit/sat` | `chucamo-component-kit/sat.css` | `guide/sat.md` |
+
+Source mirrors this: `src/core/<family>.js`, `src/exam`, `src/ielts`, `src/sat`. A component that both
+products need goes in core or the exam frame; a component only one exam needs goes in its layer.
+
 ## Rules
 
 1. Build screens from kit components first. Write app CSS only for layout between components.
@@ -13,6 +28,10 @@ Read this before writing UI for Chucamo SAT or Chucamo IELTS. Look up one compon
 4. Every control has a visible label or an accessible `label` prop. Colour is never the only signal.
 5. Components are controlled: the app owns `value`, the component calls `onChange(nextValue)`.
 6. Animations stop under `prefers-reduced-motion`. New motion must do the same.
+7. Dense data is rows, not cards: lists, catalogues and review tables use `Table`, `PaperGrid` or
+   `TypeAccuracy`. Cards hold one widget or one object.
+8. Numbers are type, not tiles: a key figure is large text with a small label, no icon in a tinted circle
+   and no decorative badge. Colour goes on data (a band bar, a wrong answer), not on chrome.
 
 ## Escalation path
 
@@ -20,7 +39,7 @@ Stop at the first step that works.
 
 1. **Props**: use the component as designed.
 2. **Tokens**: override a semantic token on a wrapper (`style={{ '--ck-accent': ... }}`) or in the product
-   theme in `src/tokens.css`.
+   theme in `src/core/tokens.css`.
 3. **Component tokens**: composite components expose their own (`.ck-exam { --ck-exam-head-bg }`).
 4. **className**: every component takes `className`; target the stable `ck-*` class names.
 5. **New component in the kit**: if two screens need the same thing, it belongs here, with a demo section
@@ -31,7 +50,8 @@ layered kit rule (every button would lose its background). Specificity stays low
 
 ## Tokens
 
-Three layers, in `src/tokens.css`:
+Three layers, in `src/core/tokens.css`. Light values follow Astryx's neutral theme (ground `#f1f4f7`,
+ink `#0a1317`, hairline `rgb(5 54 89 / .1)`, accent `#0064e0`, controls 28 / 32 / 36 px as `--ck-size-sm|md|lg`).
 
 | Layer | Examples | Who uses it |
 | --- | --- | --- |
@@ -66,113 +86,22 @@ product its brand colour and the exam layouts; it does not know about tests or u
 | --- | --- | --- |
 | Utility | `Divider`, `Kbd`, `Spinner`, `Skeleton*`, `Reveal`, `AnimatedNumber` | Few knobs |
 | Controls | `Button`, `IconButton`, `Input`, `Textarea`, `Select`, `FilterSelect`, `Checkbox`, `Switch`, `RadioGroup`, `Chip`, `Segmented`, `SearchField`, `DatePicker`, `DateTimePicker`, `DateRangePicker`, `Calendar`, `FileDrop`, `Rating` | Value + onChange + label, small variant sets |
-| Display | `Badge`, `Stat`, `Progress`, `Ring`, `Avatar`, `IconTile`, `Alert`, `EmptyState`, `Table`, `CopyBlock`, `PlanCard`, `BandScore` | Data in, no state |
-| Compositions | `Page`, `PageHeader`, `Toolbar`, `Section`, `SlideOver`, `Dialog`, `Menu`, `SelectionBar`, `Toaster`, exam layer | Slots (`header`, `footer`, `actions`, children), not more props |
+| Display | `Badge`, `Stat`, `Progress`, `Ring`, `Avatar`, `IconTile`, `Alert`, `EmptyState`, `Table`, `CopyBlock`, `PlanCard`, `ProductMark`; IELTS `BandScore`, `ResultSummary`, `BandProfile`, `TypeAccuracy`; SAT `SatScore` | Data in, no state |
+| Compositions | `Page`, `PageHeader`, `Toolbar`, `Section`, `SlideOver`, `Dialog`, `Menu`, `SelectionBar`, `Toaster`, exam frame, `PaperGrid` | Slots (`header`, `footer`, `actions`, children), not more props |
 
-## Components
+## Component reference
 
-### Button
-`variant`: `primary` (one per view) · `secondary` · `tinted` · `ghost` · `danger`. `size`: `sm` · default (40px) · `lg`.
-`icon`, `count`, `loading` (disables and shows a spinner), `as` (router `Link`). Icon-only → `IconButton` with `label`.
-
-### Card
-Surface with a hairline edge. `interactive` lifts on hover; use it only when the whole card is one link or button. `pad={false}` for tables.
-
-### Segmented
-2–5 views of the same data. `options: [{ value, label, icon? }]`, `value`, `onChange`, `label`. `renderLink` turns items into links. `size="md"` matches 40px fields (automatic in `Toolbar`). Not for actions.
-
-### Field, Input, Textarea, Select
-`<Field label htmlFor hint>` wraps one control. `size="sm"` gives 36px. Filters in a toolbar use `FilterSelect` (icon + label inside).
-
-### Badge
-`tone`: none (neutral) · `accent` (`blue` is an alias) · `green` · `red` · `amber`. One or two words.
-
-### Stat
-`label`, `value`, `hint`, `icon`. `accent` for the single hero number on a page.
-
-### Page, PageHeader, Toolbar, Section
-Every page: `Page` (`width`: default 1200 · `wide` · `narrow` · `full`) → `PageHeader` (`back`, `title`, one `meta` line, `actions`) → `Toolbar` (`search`, `filters`, `actions`) → content in `Section`s (`title`, `description`, `actions`).
-
-### Dialog
-`size="sm"` confirms (`tone="danger"` for destructive); `md` / `lg` hold create and edit forms. `title`, `description`, `footer`, focus trap, Escape closes, bottom sheet on phones.
-
-### SlideOver
-Side panel for detail or editing next to a list. Bottom sheet on phones.
-
-### SelectionBar
-Floats while rows are selected: `count`, `noun`, `onClear`, actions as children.
-
-### ProductSwitch
-`value` (`sat` | `ielts`), `onChange`. Pair with `applyProduct`.
-
-## Exam layer
-
-Full-screen test-taking pieces, `src/exam.js` + `src/exam.css`. They render state; the app owns the clock,
-answers, autosave and submission.
-
-### ExamShell
-`layout`: `sat` · `ielts`. Slots: `header`, `footer`, children (body). Fixed to the viewport. IELTS: dark
-header bar, palette in the footer.
-
-### ExamHeader
-`title`, `subtitle`, `timer` (centre), children (tools on the right: `ReviewToggle`, help, settings).
-
-### ExamTimer, useCountdown, formatClock
-`const left = useCountdown(endsAtMs, onExpire)` → `<ExamTimer seconds={left} warnAt={300} />`. Turns red
-under `warnAt`; the candidate can hide it. Store `endsAt` on the server so reloads keep the time.
-
-### PartBanner
-`title` ("Part 2") and children ("Read the text and answer questions 14–26.").
-
-### SplitPane
-`start`, `end`, `defaultRatio`, `min`. Drag or arrow keys; stacks under 900px. Reading: passage | questions.
-
-### PassagePane
-`title`, `subtitle`, `html` (already sanitised) or children. Serif reading type (`--ck-exam-reading-font`).
-
-### AudioPlayer
-`src`, `mode`: `exam` (plays once, no pause or seek, volume only) · `review` (seek). `startAt` resumes after
-a reload, `onProgress(seconds)` lets the app save the position, `onEnded`.
-
-### QuestionPalette
-IELTS bottom bar. `parts: [{ label, items: [{ id, label, answered, flagged }] }]`, `currentId`, `onSelect(id)`.
-The current part expands to numbers; the others show "answered of total".
-
-### QuestionGrid
-Same items as a grid: SAT review popover, IELTS "review your answers" screen.
-
-### ReviewToggle
-`flagged`, `onChange(next)`. Marks a question for review (dot on its palette button).
-
-### QuestionGroup, QuestionItem
-`QuestionGroup`: `range` ("Questions 1–5"), `instructions` (keep the official wording, bold the word limit).
-`QuestionItem`: `number`, `prompt`, `active`, `id` (scroll target for the palette), the input as children.
-
-### Answer inputs and value shapes
-
-| IELTS task family | Component | Value |
-| --- | --- | --- |
-| Multiple choice, one answer | `ChoiceList` | `'B'` |
-| Multiple choice, choose TWO/THREE | `ChoiceList multiple max={2}` | `['A', 'D']` (one mark per correct letter) |
-| True / False / Not given | `JudgementChoice kind="tfng"` | `'TRUE' \| 'FALSE' \| 'NOT GIVEN'` |
-| Yes / No / Not given | `JudgementChoice kind="ynng"` | `'YES' \| 'NO' \| 'NOT GIVEN'` |
-| Sentence, summary, note, table, form, flow-chart completion; short answer | `GapText` (text with `{{n}}`) or `GapInput` | `'glacier'` per number |
-| Matching headings / information / features / sentence endings | `OptionBank` + `MatchingSelect` | option key: `'iv'`, `'C'` |
-| Diagram / map labelling | `MatchingSelect` or `GapInput` over the image | key or text |
-| Writing Task 1 / 2 | `EssayBox minWords={150 \| 250}` | text; `countWords(text)` |
-| Speaking Parts 1–3 | `SpeakingRecorder prepSeconds maxSeconds` | `onComplete(blob, seconds)` |
-
-Completion answers are marked case-insensitively, trimming spaces; the word limit ("NO MORE THAN TWO
-WORDS AND/OR A NUMBER") is shown in `instructions` and enforced when marking, not while typing.
-
-### BandScore, formatBand
-`band` (0–9 in halves), `label`, `size`: `sm` · `md` · `lg` (overall band on a result page).
+One file per layer, one `###` section per component: import, what it is for, props, do / don't, example.
+`npx chucamo-kit component <Name>` prints a section.
 
 ## Checklist for a new or changed component
 
-- Uses semantic or component tokens only; looks right in SAT and IELTS, light and dark.
+- Lives in the right layer (core, exam frame, `ielts`, `sat`) and is exported from that entry only.
+- Uses semantic or component tokens only; looks right in SAT and IELTS, light and dark, and in the exam
+  contrast modes when it renders inside `ExamShell`.
 - Keyboard: reachable, visible `--ck-ring` focus, Escape closes overlays, arrows move inside groups.
 - Has a label; state is not colour-only.
+- Review-capable answer components take `readOnly`, `correct` and `status` with the same meaning as the others.
 - Reduced motion turns its animation off.
 - Takes `className`; root has one stable `ck-*` class; variants are `ck-name--variant`, states `is-*`.
-- Has a demo section and an entry in this file and in the README table.
+- Has a demo section and an entry in its `guide/<layer>.md` file and in the README table.

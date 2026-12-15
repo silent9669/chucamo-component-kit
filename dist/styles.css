@@ -1,16 +1,18 @@
 /* Chucamo design tokens, in three layers (see GUIDE.md → Tokens):
    1. Primitives: raw palette values (--ck-blue-600, --ck-crimson-600). Components never use them directly.
    2. Semantic: what a value is for (--ck-accent, --ck-brand, --ck-ink, --ck-surface). Components use these.
-   3. Products: <html data-product="sat|ielts"> swaps the brand colour (logo, product mark): SAT blue, IELTS red.
+   3. Products: <html data-product="sat|ielts"> swaps the brand colour (wordmark, product mark, product switch): SAT black, IELTS red.
       The interface accent (buttons, selection, links) stays blue in both products.
-   Light follows Apple's Human Interface Guidelines; dark is a deep navy. The font stack shows SF Pro on Apple
+   Light takes Astryx's neutral values (cool grey ground #f1f4f7, ink #0a1317, blue-grey hairlines, #0064e0
+   accent, 28/32/36 px control heights); dark is a deep navy. The font stack shows SF Pro on Apple
    devices through the system font (Apple's license does not allow shipping SF Pro on the web) and Inter /
    Be Vietnam Pro elsewhere; every font in the stack covers Vietnamese. */
 
 /* 1. Primitives (light) */
 :root {
-  --ck-blue-50: #eff6ff; --ck-blue-100: #dbeafe; --ck-blue-200: #bfdbfe; --ck-blue-500: #3b82f6; --ck-blue-600: #2563eb; --ck-blue-700: #1d4ed8; --ck-blue-hover: #3474f0;
+  --ck-blue-50: #eaf3ff; --ck-blue-100: #d6e8ff; --ck-blue-200: #a9cfff; --ck-blue-500: #2694fe; --ck-blue-600: #0064e0; --ck-blue-700: #0050b8; --ck-blue-hover: #0b6fe8;
   --ck-crimson-50: #fff1f2; --ck-crimson-100: #ffe4e6; --ck-crimson-500: #f43f5e; --ck-crimson-600: #e11d48; --ck-crimson-700: #be123c;
+  --ck-sat-ink: #0a1317; --ck-sat-soft: rgb(10 19 23 / .07); --ck-sat-on: #ffffff;
 }
 
 /* 2. Semantic (light). Also declared on [data-product] so a product subtree recomputes the derived tokens. */
@@ -29,15 +31,17 @@
   --ck-accent-tint-2: color-mix(in srgb, var(--ck-accent) 18%, transparent);
   --ck-accent-wash: color-mix(in srgb, var(--ck-accent) 6%, transparent);
   --ck-on-accent: #ffffff;
-  --ck-brand: var(--ck-blue-600);
-  --ck-brand-strong: var(--ck-blue-700);
-  --ck-brand-soft: var(--ck-blue-50);
+  --ck-brand: var(--ck-sat-ink);
+  --ck-brand-strong: var(--ck-sat-ink);
+  --ck-brand-soft: var(--ck-sat-soft);
+  --ck-on-brand: var(--ck-sat-on);
   --ck-ring: 0 0 0 4px color-mix(in srgb, var(--ck-accent) 30%, transparent);
 
-  --ck-ink: #1d1d1f; --ck-ink-2: #424245; --ck-ink-3: #6e6e73; --ck-ink-4: #86868b;
-  --ck-line: rgb(0 0 0 / .08); --ck-line-2: rgb(0 0 0 / .05); --ck-fill: #f5f5f7; --ck-gray-fill: rgb(120 120 128 / .12); --ck-gray-fill-2: rgb(120 120 128 / .2); --ck-surface: #ffffff; --ck-material: rgb(255 255 255 / .78);
-  --ck-green: #059669; --ck-green-50: #ecfdf5; --ck-red: #dc2626; --ck-red-50: #fef2f2; --ck-amber: #b45309; --ck-amber-50: #fffbeb;
-  --ck-thumb: #ffffff; --ck-thumb-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04), 0 0 0 .5px rgb(0 0 0 / .04); --ck-bg: #f5f5f7;
+  --ck-ink: #0a1317; --ck-ink-2: #445564; --ck-ink-3: #5f6e7b; --ck-ink-4: #8a97a3;
+  --ck-line: rgb(5 54 89 / .1); --ck-line-2: rgb(5 54 89 / .06); --ck-fill: #f1f4f7; --ck-gray-fill: rgb(5 54 89 / .06); --ck-gray-fill-2: rgb(5 54 89 / .11); --ck-surface: #ffffff; --ck-material: rgb(255 255 255 / .8);
+  --ck-green: #0d8626; --ck-green-50: #e7f6ea; --ck-red: #d31130; --ck-red-50: #fdecee; --ck-amber: #a15c00; --ck-amber-50: #fff6e0;
+  --ck-size-sm: 28px; --ck-size-md: 32px; --ck-size-lg: 36px;
+  --ck-thumb: #ffffff; --ck-thumb-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04), 0 0 0 .5px rgb(0 0 0 / .04); --ck-bg: #f1f4f7;
   --ck-radius-sm: 8px; --ck-radius: 12px; --ck-radius-lg: 20px; --ck-radius-xl: 28px; --ck-pill: 999px;
   --ck-shadow-1: 0 0 0 .5px rgb(0 0 0 / .06), 0 1px 2px rgb(0 0 0 / .04);
   --ck-shadow-2: 0 0 0 .5px rgb(0 0 0 / .06), 0 4px 12px rgb(0 0 0 / .06), 0 16px 32px -12px rgb(0 0 0 / .12);
@@ -53,6 +57,7 @@
   --ck-brand: var(--ck-crimson-600);
   --ck-brand-strong: var(--ck-crimson-700);
   --ck-brand-soft: var(--ck-crimson-50);
+  --ck-on-brand: #ffffff;
 }
 
 /* Dark appearance (deep navy): set <html data-theme="dark">, or leave data-theme off to follow the system.
@@ -60,6 +65,7 @@
 :root[data-theme="dark"], :root[data-theme="dark"] [data-product] {
     --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .26); --ck-blue-200: rgb(96 165 250 / .38); --ck-blue-500: #60a5fa; --ck-blue-600: #3b82f6; --ck-blue-700: #93c5fd; --ck-blue-hover: #5b9cf8;
     --ck-crimson-50: rgb(244 63 94 / .16); --ck-crimson-100: rgb(244 63 94 / .26); --ck-crimson-500: #fb7185; --ck-crimson-600: #f43f5e; --ck-crimson-700: #fda4af;
+    --ck-sat-ink: #f1f5f9; --ck-sat-soft: rgb(241 245 249 / .1); --ck-sat-on: #0b1120;
     --ck-bg: #0b1120; --ck-surface: #121a2c; --ck-fill: #172135; --ck-material: rgb(18 26 44 / .82);
     --ck-gray-fill: rgb(148 163 184 / .12); --ck-gray-fill-2: rgb(148 163 184 / .2);
     --ck-line: rgb(148 163 184 / .16); --ck-line-2: rgb(148 163 184 / .09);
@@ -75,6 +81,7 @@
   :root:not([data-theme]), :root:not([data-theme]) [data-product] {
     --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .26); --ck-blue-200: rgb(96 165 250 / .38); --ck-blue-500: #60a5fa; --ck-blue-600: #3b82f6; --ck-blue-700: #93c5fd; --ck-blue-hover: #5b9cf8;
     --ck-crimson-50: rgb(244 63 94 / .16); --ck-crimson-100: rgb(244 63 94 / .26); --ck-crimson-500: #fb7185; --ck-crimson-600: #f43f5e; --ck-crimson-700: #fda4af;
+    --ck-sat-ink: #f1f5f9; --ck-sat-soft: rgb(241 245 249 / .1); --ck-sat-on: #0b1120;
     --ck-bg: #0b1120; --ck-surface: #121a2c; --ck-fill: #172135; --ck-material: rgb(18 26 44 / .82);
     --ck-gray-fill: rgb(148 163 184 / .12); --ck-gray-fill-2: rgb(148 163 184 / .2);
     --ck-line: rgb(148 163 184 / .16); --ck-line-2: rgb(148 163 184 / .09);
@@ -469,6 +476,13 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 @media (prefers-reduced-motion: reduce) { .ck-dots i, .ck-indeterminate i, .ck-toast { animation: none; } .ck-reveal { opacity: 1; transform: none; transition: none; } }
 @media (max-width: 480px) { .ck-steps li:not(.is-current) .ck-steps__label { display: none; } }
 
+.ck-product-mark { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--ck-pill); background: var(--ck-brand-soft); color: var(--ck-brand); font: 700 11px/1 var(--ck-font); letter-spacing: .04em; }
+.ck-product-switch { display: block; }
+.ck-product-switch .ck-seg { display: flex; width: 100%; }
+.ck-product-switch .ck-seg button { flex: 1; font-weight: 650; letter-spacing: .02em; color: var(--ck-ink-3); }
+.ck-product-switch .ck-seg__thumb { background: var(--ck-brand); box-shadow: none; transition: left var(--ck-base) var(--ck-ease), width var(--ck-base) var(--ck-ease), background-color var(--ck-base) var(--ck-ease); }
+.ck-product-switch .ck-seg [aria-checked="true"] { color: var(--ck-on-brand); }
+
 /* Exam layer. Component tokens sit on .ck-exam so a layout (sat / ielts) can retune them in one place. */
 .ck-exam {
   --ck-exam-paper: var(--ck-surface);
@@ -485,8 +499,8 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
   position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--ck-exam-paper); color: var(--ck-exam-ink); font-family: var(--ck-font);
 }
-/* IELTS computer-delivered look: dark header bar, part banner, palette pinned to the bottom. */
-.ck-exam--ielts { --ck-exam-head-bg: #1d1d1f; --ck-exam-head-ink: #f5f5f7; --ck-exam-reading-size: 16px; }
+/* IELTS computer-delivered look: white header with the timer in the middle, part banner, palette pinned to the bottom. */
+.ck-exam--ielts { --ck-exam-reading-size: 16px; --ck-exam-reading-font: var(--ck-font); }
 .ck-exam__head { background: var(--ck-exam-head-bg); color: var(--ck-exam-head-ink); border-bottom: 1px solid var(--ck-exam-rule); }
 .ck-exam__body { min-height: 0; overflow: auto; }
 .ck-exam__foot { background: var(--ck-exam-foot-bg); border-top: 1px solid var(--ck-exam-rule); }
@@ -501,7 +515,6 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-exam-timer { display: inline-flex; align-items: center; gap: 8px; }
 .ck-exam-timer__value { min-width: 4.5ch; font: 700 18px/1 var(--ck-font); font-variant-numeric: tabular-nums; text-align: center; }
 .ck-exam-timer.is-warn .ck-exam-timer__value { color: var(--ck-red); }
-.ck-exam--ielts .ck-exam-timer.is-warn .ck-exam-timer__value { color: #ff6961; }
 .ck-exam-timer__toggle { height: 26px; padding: 0 10px; border: 1px solid currentColor; border-radius: var(--ck-pill); background: none; color: inherit; font: 500 12px var(--ck-font); opacity: .8; cursor: pointer; }
 .ck-exam-timer__toggle:focus-visible { outline: none; box-shadow: var(--ck-ring); }
 
@@ -516,7 +529,7 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-split__divider:focus-visible { outline: none; box-shadow: var(--ck-ring); }
 @media (max-width: 900px) { .ck-split { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; } .ck-split__divider { display: none; } .ck-split__pane { overflow: visible; } }
 
-.ck-passage { max-width: 72ch; padding: 20px 24px 48px; }
+.ck-passage { position: relative; max-width: 72ch; padding: 20px 24px 48px; }
 .ck-passage__title { margin: 0 0 4px; font: 700 20px/1.3 var(--ck-exam-reading-font, Georgia, serif); }
 .ck-passage__sub { margin: 0 0 14px; font-style: italic; color: var(--ck-exam-muted, var(--ck-ink-3)); }
 .ck-passage__body { font: 400 var(--ck-exam-reading-size, 17px)/1.65 var(--ck-exam-reading-font, Georgia, serif); }
@@ -567,51 +580,63 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-qitem__main { display: grid; gap: 8px; min-width: 0; }
 .ck-qitem__prompt { font-size: 15px; line-height: 1.5; }
 
-.ck-choices { display: grid; gap: 6px; }
-.ck-choices--inline { display: flex; flex-wrap: wrap; gap: 6px; }
-.ck-choice { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px 6px 6px; border: 1px solid var(--ck-line); border-radius: var(--ck-radius-sm); background: var(--ck-surface); font-size: 15px; cursor: pointer; transition: border-color var(--ck-fast), background-color var(--ck-fast); }
-.ck-choices--inline .ck-choice { padding: 6px 14px; }
-.ck-choice:hover { border-color: var(--ck-accent-line); }
-.ck-choice input { position: absolute; opacity: 0; pointer-events: none; }
-.ck-choice__letter { display: inline-grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ck-ink-4); font: 650 13px var(--ck-font); }
-.ck-choice.is-checked { border-color: var(--ck-accent); background: var(--ck-accent-wash); }
-.ck-choice.is-checked .ck-choice__letter { border-color: var(--ck-accent); background: var(--ck-accent); color: var(--ck-on-accent); }
-.ck-choice:has(input:focus-visible) { box-shadow: var(--ck-ring); }
-.ck-choice:has(input:disabled) { opacity: .5; cursor: not-allowed; }
 
-.ck-gap { display: inline-block; vertical-align: baseline; margin: 0 2px; }
-.ck-gap input { width: calc(var(--ck-gap-ch, 8) * 1ch); min-width: 7ch; max-width: 28ch; height: 30px; padding: 0 8px; border: 1px solid var(--ck-ink-4); border-radius: 6px; background: var(--ck-surface); color: var(--ck-ink); font: 600 15px var(--ck-font); text-align: center; }
-.ck-gap input::placeholder { color: var(--ck-ink-3); font-weight: 700; }
-.ck-gap input:focus { outline: none; border-color: var(--ck-accent); box-shadow: var(--ck-ring); }
-.ck-gap-text { font-size: 15.5px; line-height: 2.1; white-space: pre-wrap; }
+/* Text size and contrast (ExamShell textSize / contrast). Contrast modes repaint every exam token. */
+.ck-exam--text-sm { --ck-exam-reading-size: 14.5px; font-size: 14px; }
+.ck-exam--text-lg { --ck-exam-reading-size: 20px; font-size: 17.5px; }
+.ck-exam--text-lg :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 18px; }
+.ck-exam--text-sm :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 14px; }
+.ck-exam:is(.ck-exam--white-on-black, .ck-exam--yellow-on-black) {
+  --ck-surface: #000; --ck-fill: #111; --ck-line: rgb(255 255 255 / .28); --ck-line-2: rgb(255 255 255 / .16); --ck-gray-fill: rgb(255 255 255 / .12); --ck-gray-fill-2: rgb(255 255 255 / .2);
+  --ck-ink: #fff; --ck-ink-2: #fff; --ck-ink-3: #d6d6d6; --ck-ink-4: #a8a8a8; --ck-accent: #6cb6ff; --ck-accent-strong: #9ccfff; --ck-accent-soft: rgb(108 182 255 / .22); --ck-accent-soft-2: rgb(108 182 255 / .32); --ck-accent-line: #6cb6ff; --ck-on-accent: #000;
+  --ck-thumb: #3d3d3d; --ck-thumb-shadow: 0 0 0 1px rgb(255 255 255 / .5);
+  --ck-exam-paper: #000; --ck-exam-ink: #fff; --ck-exam-muted: #d6d6d6; --ck-exam-head-bg: #000; --ck-exam-head-ink: #fff; --ck-exam-foot-bg: #111; --ck-exam-rule: rgb(255 255 255 / .28);
+  color-scheme: dark;
+}
+.ck-exam--yellow-on-black { --ck-ink: #ffe600; --ck-ink-2: #ffe600; --ck-ink-3: #f2dc4b; --ck-exam-ink: #ffe600; --ck-exam-head-ink: #ffe600; --ck-exam-muted: #f2dc4b; }
 
-.ck-option-bank { padding: 12px 16px; border: 1px solid var(--ck-line); border-radius: var(--ck-radius-sm); background: var(--ck-fill); }
-.ck-option-bank h4 { margin: 0 0 8px; font: 700 14px var(--ck-font); }
-.ck-option-bank dl { display: grid; gap: 4px; margin: 0; }
-.ck-option-bank dl > div { display: grid; grid-template-columns: 3.5ch 1fr; gap: 8px; font-size: 14.5px; }
-.ck-option-bank dt { font-weight: 700; }
-.ck-option-bank dd { margin: 0; }
+.ck-exam-tool { display: inline-flex; align-items: center; gap: 6px; height: var(--ck-size-md); padding: 0 10px; border: 0; border-radius: var(--ck-radius-sm); background: none; color: inherit; font: 550 13px var(--ck-font); cursor: pointer; }
+.ck-exam-tool svg { width: 17px; height: 17px; }
+.ck-exam-tool:hover, .ck-exam-tool[aria-expanded="true"] { background: var(--ck-gray-fill); }
+.ck-exam-tool:focus-visible { outline: none; box-shadow: var(--ck-ring); }
+.ck-exam-settings { position: relative; }
+.ck-exam-settings__panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 12px; width: max-content; padding: 14px; border-radius: var(--ck-radius); background: var(--ck-surface); color: var(--ck-ink); box-shadow: var(--ck-shadow-3); }
+.ck-exam-settings__panel > div { display: grid; gap: 6px; }
+.ck-exam-settings__panel > div > span { font: 600 12px var(--ck-font); color: var(--ck-ink-3); }
 
-.ck-match { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 220px); align-items: center; gap: 10px; }
-.ck-match__prompt { font-size: 15px; line-height: 1.45; }
+/* Highlights the candidate makes, and the review "Locate" evidence. */
+.ck-passage__body mark, .ck-gap-text mark { color: inherit; border-radius: 2px; }
+mark.ck-hl { background: #fde68a; color: #0a1317; }
+mark.ck-evidence { background: color-mix(in srgb, var(--ck-green) 22%, transparent); box-shadow: 0 2px 0 var(--ck-green); }
+.ck-exam:is(.ck-exam--white-on-black, .ck-exam--yellow-on-black) mark.ck-hl { background: #ffe600; color: #000; }
+.ck-passage__missing { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--ck-radius-sm); background: var(--ck-amber-50); color: var(--ck-amber); font-size: 13.5px; }
+.ck-hl-bar { position: absolute; z-index: 20; display: flex; gap: 2px; padding: 4px; border-radius: var(--ck-radius-sm); background: #0a1317; transform: translate(-50%, calc(-100% - 8px)); box-shadow: var(--ck-shadow-2); }
+.ck-hl-bar button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: #fff; font: 550 13px var(--ck-font); cursor: pointer; }
+.ck-hl-bar button:hover { background: rgb(255 255 255 / .14); }
+.ck-hl-bar__swatch { width: 12px; height: 12px; border-radius: 3px; background: #fde68a; }
 
-.ck-essay { display: grid; gap: 6px; height: 100%; }
-.ck-essay__input { width: 100%; min-height: 320px; height: 100%; padding: 14px 16px; border: 1px solid var(--ck-line); border-radius: var(--ck-radius-sm); background: var(--ck-surface); color: var(--ck-ink); font: 400 16px/1.6 var(--ck-font); resize: vertical; }
-.ck-essay__input:focus { outline: none; border-color: var(--ck-accent); box-shadow: var(--ck-ring); }
-.ck-essay__count { justify-self: end; font: 600 13px var(--ck-font); font-variant-numeric: tabular-nums; color: var(--ck-ink-3); }
-.ck-essay__count.is-short { color: var(--ck-amber); }
+/* Review states shared by the palette and question numbers. */
+.ck-palette__item.is-correct { border-color: transparent; background: var(--ck-green-50); color: var(--ck-green); }
+.ck-palette__item.is-wrong { border-color: transparent; background: var(--ck-red-50); color: var(--ck-red); }
+.ck-palette__item.is-skipped { border-style: dashed; color: var(--ck-ink-3); }
+.ck-palette__item.is-flagged { border-radius: 50%; }
+.ck-qitem.is-correct .ck-qitem__num { background: var(--ck-green-50); color: var(--ck-green); }
+.ck-qitem.is-wrong .ck-qitem__num { background: var(--ck-red-50); color: var(--ck-red); }
+.ck-qitem.is-skipped .ck-qitem__num { box-shadow: inset 0 0 0 1px var(--ck-ink-4); background: none; }
 
-.ck-recorder { display: grid; gap: 10px; justify-items: start; }
-.ck-recorder__status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; }
-.ck-recorder__status strong { font: 700 18px var(--ck-font); font-variant-numeric: tabular-nums; }
-.ck-recorder__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ck-red); animation: ck-pulse 1s ease-in-out infinite; }
-.ck-recorder__error { margin: 0; color: var(--ck-red); font-size: 14px; }
-@keyframes ck-pulse { 50% { opacity: .3; } }
-
-.ck-band { display: inline-grid; justify-items: center; gap: 2px; }
-.ck-band strong { display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 8px; border-radius: 14px; background: var(--ck-accent-soft); color: var(--ck-accent-strong); font: 750 24px/1 var(--ck-font-display); font-variant-numeric: tabular-nums; }
-.ck-band span { font: 600 12px var(--ck-font); color: var(--ck-ink-3); }
-.ck-band--sm strong { min-width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
-.ck-band--lg strong { min-width: 88px; height: 88px; border-radius: 24px; background: var(--ck-accent); color: var(--ck-on-accent); font-size: 42px; }
-
-@media (prefers-reduced-motion: reduce) { .ck-recorder__dot { animation: none; } .ck-choice { transition: none; } }
+/* Computer-delivered IELTS look: hairline white header, minutes-left timer, square navigation arrows. */
+.ck-exam-timer--minutes { gap: 6px; }
+.ck-exam-timer--minutes .ck-exam-timer__value { min-width: 0; font: 650 15px/1 var(--ck-font); }
+.ck-exam-timer__icon { width: 18px; height: 18px; }
+.ck-exam-timer.is-warn .ck-exam-timer__icon { color: var(--ck-red); }
+.ck-exam-tool--icon { width: var(--ck-size-lg); padding: 0; justify-content: center; }
+.ck-exam-tool--icon svg { width: 20px; height: 20px; }
+.ck-exam-nav { display: flex; align-items: center; gap: 6px; }
+.ck-exam-nav__arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 4px; background: #3d4652; color: #fff; cursor: pointer; }
+.ck-exam-nav__arrow svg { width: 22px; height: 22px; }
+.ck-exam-nav__arrow:hover:not(:disabled) { background: #232a33; }
+.ck-exam-nav__arrow:disabled { opacity: .35; cursor: default; }
+.ck-exam-nav__submit { display: inline-flex; align-items: center; gap: 6px; height: 44px; margin-left: 6px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--ck-accent); color: var(--ck-on-accent); font: 650 14px var(--ck-font); cursor: pointer; }
+.ck-exam-nav__submit svg { width: 18px; height: 18px; }
+.ck-exam-nav :is(button):focus-visible { outline: none; box-shadow: var(--ck-ring); }
+.ck-exam:is(.ck-exam--white-on-black, .ck-exam--yellow-on-black) .ck-exam-nav__arrow { background: #fff; color: #000; }
