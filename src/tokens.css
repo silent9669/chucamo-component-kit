@@ -1,30 +1,67 @@
-/* Chucamo design tokens, in the spirit of Apple's Human Interface Guidelines: system font, hairline
-   separators, gray fills, translucent materials and spring-like easing. The font stack shows SF Pro on Apple devices through the system font
-   (Apple's license does not allow shipping SF Pro on the web) and Inter / Be Vietnam Pro elsewhere;
-   every font in the stack covers Vietnamese. */
+/* Chucamo design tokens, in three layers (see GUIDE.md → Tokens):
+   1. Primitives: raw palette values (--ck-blue-600, --ck-violet-600). Components never use them directly.
+   2. Semantic: what a value is for (--ck-accent, --ck-ink, --ck-surface). Components use these.
+   3. Products: <html data-product="sat|ielts"> swaps the accent family; light/dark swaps the primitives.
+   The look follows Apple's Human Interface Guidelines: system font, hairline separators, gray fills,
+   translucent materials and spring-like easing. The font stack shows SF Pro on Apple devices through the
+   system font (Apple's license does not allow shipping SF Pro on the web) and Inter / Be Vietnam Pro
+   elsewhere; every font in the stack covers Vietnamese. */
+
+/* 1. Primitives (light) */
 :root {
+  --ck-blue-50: #eff6ff; --ck-blue-100: #dbeafe; --ck-blue-200: #bfdbfe; --ck-blue-500: #3b82f6; --ck-blue-600: #2563eb; --ck-blue-700: #1d4ed8; --ck-blue-hover: #3474f0;
+  --ck-violet-50: #f5f3ff; --ck-violet-100: #ede9fe; --ck-violet-200: #ddd6fe; --ck-violet-500: #8b5cf6; --ck-violet-600: #7c3aed; --ck-violet-700: #6d28d9; --ck-violet-hover: #8445f0;
+}
+
+/* 2. Semantic (light). Also declared on [data-product] so a product subtree recomputes the derived tokens. */
+:root, [data-product] {
   --ck-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --ck-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif;
-  --ck-blue-50: #eff6ff; --ck-blue-100: #dbeafe; --ck-blue-200: #bfdbfe; --ck-blue-500: #3b82f6; --ck-blue-600: #2563eb; --ck-blue-700: #1d4ed8;
+
+  --ck-accent: var(--ck-blue-600);
+  --ck-accent-hover: var(--ck-blue-hover);
+  --ck-accent-strong: var(--ck-blue-700);
+  --ck-accent-bright: var(--ck-blue-500);
+  --ck-accent-soft: var(--ck-blue-50);
+  --ck-accent-soft-2: var(--ck-blue-100);
+  --ck-accent-line: var(--ck-blue-200);
+  --ck-accent-tint: color-mix(in srgb, var(--ck-accent) 12%, transparent);
+  --ck-accent-tint-2: color-mix(in srgb, var(--ck-accent) 18%, transparent);
+  --ck-accent-wash: color-mix(in srgb, var(--ck-accent) 6%, transparent);
+  --ck-on-accent: #ffffff;
+  --ck-ring: 0 0 0 4px color-mix(in srgb, var(--ck-accent) 30%, transparent);
+
   --ck-ink: #1d1d1f; --ck-ink-2: #424245; --ck-ink-3: #6e6e73; --ck-ink-4: #86868b;
   --ck-line: rgb(0 0 0 / .08); --ck-line-2: rgb(0 0 0 / .05); --ck-fill: #f5f5f7; --ck-gray-fill: rgb(120 120 128 / .12); --ck-gray-fill-2: rgb(120 120 128 / .2); --ck-surface: #ffffff; --ck-material: rgb(255 255 255 / .78);
   --ck-green: #059669; --ck-green-50: #ecfdf5; --ck-red: #dc2626; --ck-red-50: #fef2f2; --ck-amber: #b45309; --ck-amber-50: #fffbeb;
+  --ck-thumb: #ffffff; --ck-bg: #f5f5f7;
   --ck-radius-sm: 8px; --ck-radius: 12px; --ck-radius-lg: 20px; --ck-radius-xl: 28px; --ck-pill: 999px;
   --ck-shadow-1: 0 0 0 .5px rgb(0 0 0 / .06), 0 1px 2px rgb(0 0 0 / .04);
   --ck-shadow-2: 0 0 0 .5px rgb(0 0 0 / .06), 0 4px 12px rgb(0 0 0 / .06), 0 16px 32px -12px rgb(0 0 0 / .12);
   --ck-shadow-3: 0 0 0 .5px rgb(0 0 0 / .08), 0 24px 64px -12px rgb(0 0 0 / .25);
-  --ck-ring: 0 0 0 4px rgb(37 99 235 / .3);
   --ck-ease: cubic-bezier(.32, .72, 0, 1);
   --ck-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --ck-blue-hover: #3474f0; --ck-thumb: #ffffff; --ck-bg: #f5f5f7;
-  color-scheme: light;
   --ck-fast: 140ms; --ck-base: 220ms; --ck-slow: 420ms;
+  color-scheme: light;
 }
 
-/* Dark appearance: set <html data-theme="dark">, or leave data-theme off to follow the system. */
-:root[data-theme="dark"] {
-  --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .24); --ck-blue-200: rgb(59 130 246 / .34); --ck-blue-500: #4f8ff7; --ck-blue-600: #3b82f6; --ck-blue-700: #60a5fa;
-  --ck-blue-hover: #4f8ff7; --ck-thumb: #636366; --ck-bg: #000000;
+/* 3. Products. SAT keeps the semantic defaults (blue); IELTS swaps the accent family to violet. */
+[data-product="ielts"] {
+  --ck-accent: var(--ck-violet-600);
+  --ck-accent-hover: var(--ck-violet-hover);
+  --ck-accent-strong: var(--ck-violet-700);
+  --ck-accent-bright: var(--ck-violet-500);
+  --ck-accent-soft: var(--ck-violet-50);
+  --ck-accent-soft-2: var(--ck-violet-100);
+  --ck-accent-line: var(--ck-violet-200);
+}
+
+/* Dark appearance: set <html data-theme="dark">, or leave data-theme off to follow the system.
+   Only primitives and neutrals change here; the accent follows through the semantic layer. */
+:root[data-theme="dark"], :root[data-theme="dark"] [data-product] {
+  --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .24); --ck-blue-200: rgb(59 130 246 / .34); --ck-blue-500: #4f8ff7; --ck-blue-600: #3b82f6; --ck-blue-700: #60a5fa; --ck-blue-hover: #4f8ff7;
+  --ck-violet-50: rgb(139 92 246 / .16); --ck-violet-100: rgb(139 92 246 / .24); --ck-violet-200: rgb(139 92 246 / .34); --ck-violet-500: #a78bfa; --ck-violet-600: #8b5cf6; --ck-violet-700: #c4b5fd; --ck-violet-hover: #9d74f8;
+  --ck-thumb: #636366; --ck-bg: #000000;
   --ck-ink: #f5f5f7; --ck-ink-2: #d1d1d6; --ck-ink-3: #98989d; --ck-ink-4: #6e6e73;
   --ck-line: rgb(255 255 255 / .12); --ck-line-2: rgb(255 255 255 / .07); --ck-fill: #1c1c1e; --ck-gray-fill: rgb(118 118 128 / .24); --ck-gray-fill-2: rgb(118 118 128 / .34);
   --ck-surface: #1c1c1e; --ck-material: rgb(30 30 32 / .78);
@@ -33,9 +70,10 @@
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .24); --ck-blue-200: rgb(59 130 246 / .34); --ck-blue-500: #4f8ff7; --ck-blue-600: #3b82f6; --ck-blue-700: #60a5fa;
-    --ck-blue-hover: #4f8ff7; --ck-thumb: #636366; --ck-bg: #000000;
+  :root:not([data-theme]), :root:not([data-theme]) [data-product] {
+    --ck-blue-50: rgb(59 130 246 / .16); --ck-blue-100: rgb(59 130 246 / .24); --ck-blue-200: rgb(59 130 246 / .34); --ck-blue-500: #4f8ff7; --ck-blue-600: #3b82f6; --ck-blue-700: #60a5fa; --ck-blue-hover: #4f8ff7;
+    --ck-violet-50: rgb(139 92 246 / .16); --ck-violet-100: rgb(139 92 246 / .24); --ck-violet-200: rgb(139 92 246 / .34); --ck-violet-500: #a78bfa; --ck-violet-600: #8b5cf6; --ck-violet-700: #c4b5fd; --ck-violet-hover: #9d74f8;
+    --ck-thumb: #636366; --ck-bg: #000000;
     --ck-ink: #f5f5f7; --ck-ink-2: #d1d1d6; --ck-ink-3: #98989d; --ck-ink-4: #6e6e73;
     --ck-line: rgb(255 255 255 / .12); --ck-line-2: rgb(255 255 255 / .07); --ck-fill: #1c1c1e; --ck-gray-fill: rgb(118 118 128 / .24); --ck-gray-fill-2: rgb(118 118 128 / .34);
     --ck-surface: #1c1c1e; --ck-material: rgb(30 30 32 / .78);

@@ -206,6 +206,19 @@ export function ThemeSwitch({ value, onChange, compact = false, className }) {
   return <Segmented label="Appearance" className={cx('ck-theme', className)} value={value} onChange={onChange} options={options} />;
 }
 
+// Product: 'sat' or 'ielts'. Applied as <html data-product>, which swaps the accent family (see tokens.css).
+// The app decides and stores the choice (per user on the server); the kit only applies and renders it.
+export const PRODUCTS = [{ value: 'sat', label: 'SAT' }, { value: 'ielts', label: 'IELTS' }];
+export function applyProduct(product = 'sat', root = typeof document !== 'undefined' ? document.documentElement : null) {
+  const value = PRODUCTS.some(p => p.value === product) ? product : 'sat';
+  if (root) root.dataset.product = value;
+  return value;
+}
+// SAT / IELTS switch. <ProductSwitch value={product} onChange={setProduct} />
+export function ProductSwitch({ value = 'sat', onChange, label = 'Product', options = PRODUCTS, className }) {
+  return <Segmented label={label} className={cx('ck-product-switch', className)} value={value} onChange={onChange} options={options} />;
+}
+
 // ——— Form controls ———
 
 // Checkbox with a visible label. `indeterminate` shows the dash used by "select all".
@@ -496,7 +509,7 @@ export function SelectionBar({ count = 0, noun = 'selected', onClear, children, 
 // Pricing plan: name, price with period, a feature list with ticks and one action. `featured` adds the accent ring and badge.
 export function PlanCard({ name, price, period, description, features = [], action, featured = false, badge, className }) {
   return <section className={cx('ck-plan', featured && 'is-featured', className)} aria-label={name}>
-    <div className="ck-plan__head"><h3>{name}</h3>{badge && <span className="ck-badge ck-badge--blue">{badge}</span>}</div>
+    <div className="ck-plan__head"><h3>{name}</h3>{badge && <span className="ck-badge ck-badge--accent">{badge}</span>}</div>
     <p className="ck-plan__price"><strong>{price}</strong>{period && <span>{period}</span>}</p>
     {description && <p className="ck-plan__desc">{description}</p>}
     <ul className="ck-plan__features">{features.map(feature => <li key={String(feature)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{feature}</li>)}</ul>
@@ -722,3 +735,5 @@ export function Rating({ value = 0, onChange, label = 'Rating', max = 5 }) {
         : <span key={n} className={cx(n <= value && 'is-on')}>{star}</span>; })}
   </div>;
 }
+
+export * from './exam';

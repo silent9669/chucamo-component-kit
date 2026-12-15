@@ -110,3 +110,5 @@ body { margin: 0; background: var(--ck-bg); color: var(--ck-ink); font-family: v
 .docs-code--solo { margin-top: 12px; border: 0; border-radius: var(--ck-radius); }
 .docs-grid2 > *, .docs-grid3 > *, .docs-grid4 > * { min-width: 0; }
 .docs-stack > * { min-width: 0; } .docs-row { flex-wrap: wrap; }
+.docs-exam { position: relative; height: 560px; border-radius: 16px; overflow: hidden; box-shadow: var(--ck-shadow-2); transform: translateZ(0); }
+.docs-exam .ck-exam { position: absolute; }

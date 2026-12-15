@@ -6,7 +6,7 @@ const shared = { entryPoints: ['src/index.js'], bundle: true, jsx: 'automatic', 
 mkdirSync('dist', { recursive: true });
 await build({ ...shared, format: 'esm', outfile: 'dist/index.js' });
 await build({ ...shared, format: 'cjs', outfile: 'dist/index.cjs' });
-writeFileSync('dist/styles.css', ['src/tokens.css', 'src/components.css'].map(file => readFileSync(file, 'utf8')).join('\n'));
+writeFileSync('dist/styles.css', ['src/tokens.css', 'src/components.css', 'src/exam.css'].map(file => readFileSync(file, 'utf8')).join('\n'));
 
 // GitHub Pages site in docs/: the demo bundled with React, plus the stylesheet.
 if (process.argv.includes('--pages')) {

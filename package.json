@@ -1,7 +1,7 @@
 {
   "name": "chucamo-component-kit",
-  "version": "0.10.0",
-  "description": "Chucamo UI components: design tokens, buttons, cards, segmented controls, panels and motion for the Chucamo SAT web app.",
+  "version": "1.0.0",
+  "description": "Chucamo UI components: design tokens, buttons, cards, segmented controls, panels and motion for the Chucamo SAT and IELTS web app.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.cjs",
@@ -15,7 +15,9 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "bin",
+    "README.md",
+    "GUIDE.md"
   ],
   "sideEffects": [
     "*.css"
@@ -34,5 +36,8 @@
     "lucide-react": "^0.544.0",
     "react": "19.1.1",
     "react-dom": "19.1.1"
+  },
+  "bin": {
+    "chucamo-kit": "bin/chucamo-kit.mjs"
   }
 }

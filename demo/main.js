@@ -8,7 +8,9 @@ import {
   Alert, Avatar, BackLink, Badge, Breadcrumbs, Button, Card, Checkbox, Chip, Dialog, Divider, EmptyState, Field, IconButton, IconTile, Input, Kbd, Menu,
   PageHeader, Pagination, Progress, RadioGroup, Ring, Segmented, Select, Skeleton, SlideOver, Spinner, Stat, Switch, Table, Textarea, ThemeSwitch, Tooltip, burst, useTheme,
   Accordion, AnimatedNumber, IndeterminateBar, LoadingDots, PageLoader, Rating, Reveal, SkeletonCard, SkeletonText, Steps, Toaster, toast,
-  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField, Page, Toolbar, Section as KitSection, DateRangePicker, FilterSelect, SelectionBar, PlanCard
+  Calendar, CopyBlock, DatePicker, DateTimePicker, FileDrop, SearchField, Page, Toolbar, Section as KitSection, DateRangePicker, FilterSelect, SelectionBar, PlanCard,
+  ProductSwitch, applyProduct, ExamShell, ExamHeader, ExamTimer, PartBanner, SplitPane, PassagePane, AudioPlayer, QuestionPalette, QuestionGrid, ReviewToggle,
+  QuestionGroup, QuestionItem, ChoiceList, JudgementChoice, GapText, OptionBank, MatchingSelect, EssayBox, SpeakingRecorder, BandScore
 } from '../src/index.js';
 
 const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'ameliorate', 'anomaly', 'arbitrary', 'benevolent', 'candid', 'cogent', 'concede'];
@@ -16,6 +18,7 @@ const WORDS = ['abate', 'aberration', 'acquiesce', 'alleviate', 'ambivalent', 'a
 const NAV = [
   ['Foundations', [['colors', 'Color'], ['type', 'Typography'], ['shape', 'Radius & depth'], ['motion', 'Motion'], ['icons', 'Icons']]],
   ['Components', [['buttons', 'Buttons'], ['segmented', 'Segmented control'], ['forms', 'Form fields'], ['controls', 'Checkbox, switch, radio'], ['chips', 'Chips'], ['menus', 'Menus & tooltips'], ['dialogs', 'Dialogs & windows'], ['layout', 'Page layout'], ['search', 'Search'], ['dates', 'Calendar & date picker'], ['files', 'File drop & copy'], ['alerts', 'Alerts & spinner'], ['navigation', 'Back, breadcrumbs, pages'], ['display', 'Avatar, kbd, divider'], ['table', 'Table'], ['loading', 'Loading'], ['toasts', 'Toasts'], ['accordion', 'Accordion & steps'], ['rating', 'Rating'], ['counters', 'Counters & reveal'], ['badges', 'Badges'], ['cards', 'Cards'], ['stats', 'Stats & progress'], ['empty', 'Empty & loading'], ['header', 'Page header'], ['panels', 'Panels & windows'], ['theme', 'Appearance']]],
+  ['Exam layer', [['exam-shell', 'IELTS test frame'], ['exam-answers', 'IELTS answer types'], ['exam-writing', 'Writing & speaking'], ['exam-audio', 'Audio & bands']]],
   ['Patterns from chucamo.org', [['shell', 'App shell'], ['streak', 'Streak'], ['decks', 'Set table'], ['heatmap', 'Activity heatmap'], ['notebooks', 'Notebook cards'], ['study', 'Study card'], ['sheet', 'Sheet']]]
 ];
 
@@ -28,7 +31,7 @@ const Demo = ({ children, code, row = true }) => <div className="docs-demo">
 </div>;
 
 const TOKENS = [
-  ['Accent', [['--ck-blue-600', 'Blue 600'], ['--ck-blue-500', 'Blue 500'], ['--ck-blue-700', 'Blue 700'], ['--ck-blue-50', 'Blue 50']]],
+  ['Accent (follows the product)', [['--ck-accent', 'Accent'], ['--ck-accent-bright', 'Bright'], ['--ck-accent-strong', 'Strong'], ['--ck-accent-soft', 'Soft']]],
   ['Ink', [['--ck-ink', 'Ink'], ['--ck-ink-2', 'Ink 2'], ['--ck-ink-3', 'Ink 3'], ['--ck-ink-4', 'Ink 4']]],
   ['Surfaces', [['--ck-bg', 'Background'], ['--ck-surface', 'Surface'], ['--ck-fill', 'Fill'], ['--ck-gray-fill', 'Gray fill'], ['--ck-line', 'Line']]],
   ['Status', [['--ck-green', 'Green'], ['--ck-amber', 'Amber'], ['--ck-red', 'Red']]]
@@ -90,6 +93,12 @@ function App() {
   const [step, setStep] = useState(1);
   const [stars, setStars] = useState(4);
   const [count, setCount] = useState(1340);
+  const [product, setProduct] = useState('sat');
+  const [examQ, setExamQ] = useState(3);
+  const [answers, setAnswers] = useState({ 1: 'B', 2: 'TRUE', 7: 'glacier' });
+  const [essay, setEssay] = useState('The chart compares the number of visitors to three museums between 2010 and 2020.');
+  const setAnswer = (n, v) => setAnswers(a => ({ ...a, [n]: v }));
+  useEffect(() => { applyProduct(product); }, [product]);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && setActive(entry.target.id)), { rootMargin: '-20% 0px -70% 0px' });
     document.querySelectorAll('.docs-section').forEach(node => observer.observe(node));
@@ -98,8 +107,9 @@ function App() {
 
   return <div className="docs">
     <aside className="docs-nav" aria-label="Contents">
-      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v0.10.0</small></div>
+      <div className="docs-brand"><img src="assets/chucamo.png" width="30" height="30" alt="" /><b>Chucamo kit</b><small>v1.0.0</small></div>
       <ThemeSwitch compact value={theme.preference} onChange={theme.setPreference} />
+      <ProductSwitch value={product} onChange={setProduct} />
       {NAV.map(([group, items]) => <nav key={group} aria-label={group}><p>{group}</p>
         {items.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>)}</nav>)}
       <a className="docs-gh" href="https://github.com/silent9669/chucamo-component-kit">GitHub</a>
@@ -109,7 +119,7 @@ function App() {
       <header className="docs-hero">
         <h1>Chucamo component kit</h1>
         <p>The tokens, components and patterns behind chucamo.org, in the spirit of Apple’s Human Interface Guidelines. Light, dark and system appearance.</p>
-        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.10.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
+        <pre className="docs-code"><code>{'npm i https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v1.0.0.tar.gz\n\nimport \'chucamo-component-kit/styles.css\';\nimport { Button, Card, Segmented } from \'chucamo-component-kit\';'}</code></pre>
       </header>
 
       <Section id="colors" title="Color" lead="Every color is a CSS variable, so dark mode only swaps the values.">
@@ -442,6 +452,59 @@ function App() {
           <h3 className="docs-card-title" style={{ marginTop: 16 }}><IconTile tone="blue" size="sm" icon={<ChartColumn />} />Added per week</h3>
           <div className="docs-weeks">{[0, 1, 0, 0, 2, 0, 1, 4].map((count, i) => <i key={i} style={{ height: `${Math.max(6, count * 25)}%` }} />)}</div>
         </Card>
+      </Section>
+
+
+      <Section id="exam-shell" title="IELTS test frame" lead="ExamShell layout=&quot;ielts&quot;: dark header with the timer in the middle, a part banner, passage and questions side by side, and the question palette pinned to the bottom. The app owns time and answers; the frame only renders them.">
+        <div className="docs-exam">
+          <ExamShell layout="ielts"
+            header={<ExamHeader title="Academic Reading · Test 3" subtitle="Candidate 102938" timer={<ExamTimer seconds={1715} />}><ReviewToggle flagged={examQ === 3} onChange={() => {}} /></ExamHeader>}
+            footer={<QuestionPalette currentId={examQ} onSelect={setExamQ} parts={[
+              { label: 'Part 1', items: Array.from({ length: 13 }, (_, i) => ({ id: i + 1, label: String(i + 1), answered: !!answers[i + 1], flagged: i === 2 })) },
+              { label: 'Part 2', items: Array.from({ length: 13 }, (_, i) => ({ id: i + 14, label: String(i + 14), answered: i < 4 })) },
+              { label: 'Part 3', items: Array.from({ length: 14 }, (_, i) => ({ id: i + 27, label: String(i + 27) })) }]} />}>
+            <PartBanner title="Part 1">Read the text and answer questions 1–13.</PartBanner>
+            <SplitPane
+              start={<PassagePane title="The retreat of the glaciers" subtitle="You should spend about 20 minutes on Questions 1–13.">
+                <p><b>A</b> For most of the last century, alpine glaciers retreated at a modest pace. Since the 1980s, that pace has more than doubled, and the meltwater now feeds rivers that millions of people depend on.</p>
+                <p><b>B</b> Measuring a glacier is harder than it sounds. Surveyors once relied on stakes driven into the ice; today, satellites compare surface heights year by year.</p></PassagePane>}
+              end={<QuestionGroup range="Questions 1–3" instructions={<>Choose the correct letter, <b>A</b>, <b>B</b>, <b>C</b> or <b>D</b>.</>}>
+                <QuestionItem number={1} prompt="Since the 1980s, glacier retreat has" active={examQ === 1}>
+                  <ChoiceList value={answers[1]} onChange={v => setAnswer(1, v)} options={[{ value: 'A', label: 'slowed down.' }, { value: 'B', label: 'more than doubled.' }, { value: 'C', label: 'stopped in the Alps.' }, { value: 'D', label: 'been impossible to measure.' }]} />
+                </QuestionItem>
+              </QuestionGroup>} />
+          </ExamShell>
+        </div>
+      </Section>
+
+      <Section id="exam-answers" title="IELTS answer types" lead="One input per official task family. Values are plain strings (or arrays for “choose TWO”), so the app can store and mark them directly.">
+        <Demo row={false} code={'<JudgementChoice kind="tfng" value={a[2]} onChange={v => set(2, v)} />\n<GapText text="Ice cores reveal {{7}} history." values={a} onChange={set} />\n<MatchingSelect number={9} prompt="Paragraph B" options={headings} />'}>
+          <QuestionItem number={2} prompt="Satellites have replaced stakes as the main way to measure glaciers."><JudgementChoice kind="tfng" value={answers[2]} onChange={v => setAnswer(2, v)} /></QuestionItem>
+          <QuestionItem number={3} prompt="The writer believes the retreat can be reversed."><JudgementChoice kind="ynng" value={answers[3]} onChange={v => setAnswer(3, v)} /></QuestionItem>
+          <QuestionItem number="4–5" prompt="Which TWO causes does the writer mention?"><ChoiceList multiple max={2} value={answers[4] || []} onChange={v => setAnswer(4, v)} options={[{ value: 'A', label: 'Rising air temperature' }, { value: 'B', label: 'Tourism' }, { value: 'C', label: 'Less snowfall' }, { value: 'D', label: 'Volcanic dust' }, { value: 'E', label: 'Ocean currents' }]} /></QuestionItem>
+          <GapText text={'Summary\nGlaciers are monitored from space by comparing surface heights. Meltwater from a {{7}} feeds rivers, and early surveys used {{8}} driven into the ice.'} values={answers} onChange={setAnswer} />
+          <OptionBank title="List of Headings" options={[{ value: 'i', label: 'A faster decline' }, { value: 'ii', label: 'From stakes to satellites' }, { value: 'iii', label: 'Who pays for the damage' }]} />
+          <MatchingSelect number={9} prompt="Paragraph A" options={[{ value: 'i', label: 'A faster decline', short: true }, { value: 'ii', label: '', short: true }, { value: 'iii', label: '', short: true }]} value={answers[9] || ''} onChange={v => setAnswer(9, v)} />
+          <MatchingSelect number={10} prompt="Paragraph B" options={[{ value: 'i', label: '', short: true }, { value: 'ii', label: '', short: true }, { value: 'iii', label: '', short: true }]} value={answers[10] || ''} onChange={v => setAnswer(10, v)} />
+        </Demo>
+      </Section>
+
+      <Section id="exam-writing" title="Writing & speaking" lead="EssayBox counts words against the task minimum (150 for Task 1, 250 for Task 2). SpeakingRecorder runs the preparation countdown, then records up to the limit and hands back the audio.">
+        <Demo row={false}>
+          <EssayBox value={essay} onChange={setEssay} minWords={150} rows={6} />
+          <SpeakingRecorder prepSeconds={3} maxSeconds={10} allowRetry />
+        </Demo>
+      </Section>
+
+      <Section id="exam-audio" title="Audio & bands" lead="In exam mode the recording plays once, with no pause or seeking, like the real Listening test. Review mode has full controls. Bands show in halves from 0 to 9.">
+        <Demo row={false}>
+          <AudioPlayer mode="exam" label="Part 1 recording" />
+          <AudioPlayer mode="review" label="Review recording" />
+          <div style={{ display: 'flex', gap: 16, alignItems: 'end', flexWrap: 'wrap' }}>
+            <BandScore band={7} label="Overall" size="lg" /><BandScore band={7.5} label="Listening" /><BandScore band={6.5} label="Reading" /><BandScore band={6} label="Writing" /><BandScore band={7} label="Speaking" />
+          </div>
+          <QuestionGrid items={Array.from({ length: 20 }, (_, i) => ({ id: i + 1, label: String(i + 1), answered: i % 3 !== 0, flagged: i === 5 }))} currentId={examQ} onSelect={setExamQ} />
+        </Demo>
       </Section>
 
       <Section id="study" title="Study card" lead="Show the answer, then rate it. Good is the default; Again brings the card back in minutes.">

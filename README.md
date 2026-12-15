@@ -2,12 +2,12 @@
 
 Live demo: https://silent9669.github.io/chucamo-component-kit/
 
-UI building blocks for the [Chucamo](https://chucamo.org) SAT web app: design tokens, buttons, cards, segmented controls, stats, progress, empty states, a slide-over panel, and CSS motion (enter, stagger, press, shimmer, confetti). Every animation turns off when the user prefers reduced motion.
+UI building blocks for [Chucamo](https://chucamo.org) SAT and Chucamo IELTS: design tokens, buttons, cards, segmented controls, stats, progress, empty states, a slide-over panel, and CSS motion (enter, stagger, press, shimmer, confetti). Every animation turns off when the user prefers reduced motion.
 
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v0.10.0.tar.gz
+npm install https://github.com/silent9669/chucamo-component-kit/archive/refs/tags/v1.0.0.tar.gz
 ```
 
 The tarball URL needs no git in the build image (Alpine Docker images have none).
@@ -22,6 +22,24 @@ import { Button, Card, Segmented, Stat, PageHeader, SlideOver, burst } from 'chu
 ## Look
 
 The kit follows Apple's Human Interface Guidelines: flat filled buttons, gray-fill secondary buttons and inputs, an iOS-style segmented control, hairline card edges instead of borders, a translucent slide-over panel, and spring-like easing.
+
+## Guide for people and agents
+
+[GUIDE.md](GUIDE.md) holds the rules, the token layers, the escalation path and a spec for each component. In an app:
+
+```bash
+npx chucamo-kit init                  # adds a pointer to the guide in ./AGENTS.md
+npx chucamo-kit component ChoiceList  # prints one component's spec
+```
+
+## Products
+
+`<html data-product="sat">` (default) uses the blue accent; `data-product="ielts"` uses violet. Components read semantic tokens (`--ck-accent`, `--ck-accent-soft`…), so the whole kit follows the product. Use the same tokens in app CSS, never `--ck-blue-*`.
+
+```js
+applyProduct('ielts');
+<ProductSwitch value={product} onChange={setProduct} />
+```
 
 ## Appearance
 
@@ -45,13 +63,14 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `Card` | `interactive` lifts on hover |
 | `Segmented` | Sliding-thumb control; radios by default, links via `renderLink`; `size="md"` (and inside `Toolbar`) matches 40px fields |
 | `Field`, `Input`, `Textarea`, `Select` | Form controls |
-| `Badge` | `tone`: blue, green, red, amber |
-| `Stat` | Number tile; `accent` for the blue hero tile |
+| `Badge` | `tone`: accent (alias blue), green, red, amber |
+| `Stat` | Number tile; `accent` for the hero tile in the product colour |
 | `Progress`, `Ring` | Bar and ring progress |
 | `EmptyState`, `Skeleton` | Empty and loading states |
 | `Page`, `PageHeader`, `Toolbar`, `Section` | The one page layout: width-capped page, header (back, title, meta, actions), toolbar (search, filters, actions), titled sections |
 | `SlideOver` | Side panel on desktop, bottom sheet on phones |
 | `ThemeSwitch`, `useTheme`, `applyTheme` | Light / Dark / System appearance |
+| `ProductSwitch`, `applyProduct`, `PRODUCTS` | SAT / IELTS product theme |
 | `IconTile` | Square behind a card icon, tinted by meaning |
 | `Checkbox`, `Switch`, `RadioGroup`, `Chip` | Form controls on native inputs |
 | `Menu`, `Tooltip` | Dropdown actions, hover labels |
@@ -73,6 +92,23 @@ const { preference, setPreference } = useTheme(); // 'light' | 'dark' | 'system'
 | `burst()` | Confetti from a point |
 
 Utility classes: `ck-enter` (fade up), `ck-stagger` (children fade up in turn).
+
+## Exam layer
+
+| Component | Notes |
+| --- | --- |
+| `ExamShell`, `ExamHeader`, `PartBanner` | Full-screen test frame; `layout`: sat, ielts (dark header, palette in the footer) |
+| `ExamTimer`, `useCountdown`, `formatClock` | Countdown from a server `endsAt`; warns, can be hidden |
+| `SplitPane`, `PassagePane` | Resizable passage / questions panes; serif reading text |
+| `AudioPlayer` | `mode`: exam (plays once, no pause or seek), review |
+| `QuestionPalette`, `QuestionGrid`, `ReviewToggle` | Question navigation by part, answered and flagged states |
+| `QuestionGroup`, `QuestionItem` | "Questions 1–5" with instructions, numbered items |
+| `ChoiceList`, `JudgementChoice` | Lettered single / multiple choice; TRUE-FALSE-NOT GIVEN and YES-NO-NOT GIVEN |
+| `GapText`, `GapInput` | Completion tasks: text with `{{n}}` blanks |
+| `OptionBank`, `MatchingSelect` | Matching headings, information, features, endings |
+| `EssayBox`, `countWords` | Writing with a live word count against the minimum |
+| `SpeakingRecorder` | Preparation countdown, then microphone recording |
+| `BandScore`, `formatBand` | IELTS bands 0–9 in halves |
 
 ## Develop
 

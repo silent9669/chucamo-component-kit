@@ -1,45 +1,472 @@
 // src/index.js
-import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React2, { forwardRef, useEffect as useEffect2, useLayoutEffect, useRef as useRef2, useState as useState2 } from "react";
 import { createPortal } from "react-dom";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+
+// src/exam.js
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import { jsx, jsxs } from "react/jsx-runtime";
 var cx = (...parts) => parts.filter(Boolean).join(" ");
+var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function formatClock(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s % 3600 / 60);
+  const ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+function useCountdown(endsAt, onExpire) {
+  const [now, setNow] = useState(() => Date.now());
+  const expireRef = useRef(onExpire);
+  const firedRef = useRef(false);
+  expireRef.current = onExpire;
+  useEffect(() => {
+    firedRef.current = false;
+    if (!endsAt) return void 0;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [endsAt]);
+  const left = endsAt ? Math.max(0, Math.ceil((endsAt - now) / 1e3)) : null;
+  useEffect(() => {
+    var _a;
+    if (left === 0 && !firedRef.current) {
+      firedRef.current = true;
+      (_a = expireRef.current) == null ? void 0 : _a.call(expireRef);
+    }
+  }, [left]);
+  return left;
+}
+function ExamTimer({ seconds, warnAt = 300, hideable = true, label = "Time remaining", hideLabel = "Hide", showLabel = "Show", className }) {
+  const [hidden, setHidden] = useState(false);
+  const warn = seconds != null && seconds <= warnAt;
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-exam-timer", warn && "is-warn", hidden && "is-hidden", className), children: [
+    /* @__PURE__ */ jsx("span", { role: "timer", "aria-label": label, className: "ck-exam-timer__value", children: hidden ? "" : formatClock(seconds) }),
+    hideable && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-exam-timer__toggle", onClick: () => setHidden((value) => !value), children: hidden ? showLabel : hideLabel })
+  ] });
+}
+function ExamShell({ layout = "sat", header, footer, className, children }) {
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-exam", `ck-exam--${layout}`, className), "data-exam-layout": layout, children: [
+    header && /* @__PURE__ */ jsx("header", { className: "ck-exam__head", children: header }),
+    /* @__PURE__ */ jsx("main", { className: "ck-exam__body", children }),
+    footer && /* @__PURE__ */ jsx("footer", { className: "ck-exam__foot", children: footer })
+  ] });
+}
+function ExamHeader({ title, subtitle, timer, children }) {
+  return /* @__PURE__ */ jsxs("div", { className: "ck-exam-header", children: [
+    /* @__PURE__ */ jsxs("div", { className: "ck-exam-header__titles", children: [
+      /* @__PURE__ */ jsx("strong", { children: title }),
+      subtitle && /* @__PURE__ */ jsx("span", { children: subtitle })
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "ck-exam-header__timer", children: timer }),
+    /* @__PURE__ */ jsx("div", { className: "ck-exam-header__tools", children })
+  ] });
+}
+function PartBanner({ title, children }) {
+  return /* @__PURE__ */ jsxs("div", { className: "ck-part-banner", children: [
+    /* @__PURE__ */ jsx("strong", { children: title }),
+    children && /* @__PURE__ */ jsx("span", { children })
+  ] });
+}
+function SplitPane({ start, end, defaultRatio = 0.5, min = 0.25, label = "Resize panes", className }) {
+  const [ratio, setRatio] = useState(defaultRatio);
+  const ref = useRef(null);
+  const clamp = useCallback((value) => Math.min(1 - min, Math.max(min, value)), [min]);
+  const onPointerDown = (event) => {
+    event.preventDefault();
+    const box = ref.current.getBoundingClientRect();
+    const move = (e) => setRatio(clamp((e.clientX - box.left) / box.width));
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const onKeyDown = (event) => {
+    const step = { ArrowLeft: -0.05, ArrowRight: 0.05 }[event.key];
+    if (step) {
+      event.preventDefault();
+      setRatio((value) => clamp(value + step));
+    }
+    if (event.key === "Home") {
+      event.preventDefault();
+      setRatio(min);
+    }
+    if (event.key === "End") {
+      event.preventDefault();
+      setRatio(1 - min);
+    }
+  };
+  return /* @__PURE__ */ jsxs("div", { ref, className: cx("ck-split", className), style: { "--ck-split": `${ratio * 100}%` }, children: [
+    /* @__PURE__ */ jsx("div", { className: "ck-split__pane", children: start }),
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        role: "separator",
+        tabIndex: 0,
+        "aria-orientation": "vertical",
+        "aria-label": label,
+        "aria-valuemin": Math.round(min * 100),
+        "aria-valuemax": Math.round((1 - min) * 100),
+        "aria-valuenow": Math.round(ratio * 100),
+        className: "ck-split__divider",
+        onPointerDown,
+        onKeyDown,
+        children: /* @__PURE__ */ jsx("i", {})
+      }
+    ),
+    /* @__PURE__ */ jsx("div", { className: "ck-split__pane", children: end })
+  ] });
+}
+function PassagePane({ title, subtitle, html, className, children }) {
+  return /* @__PURE__ */ jsxs("article", { className: cx("ck-passage", className), children: [
+    title && /* @__PURE__ */ jsx("h2", { className: "ck-passage__title", children: title }),
+    subtitle && /* @__PURE__ */ jsx("p", { className: "ck-passage__sub", children: subtitle }),
+    html != null ? /* @__PURE__ */ jsx("div", { className: "ck-passage__body", dangerouslySetInnerHTML: { __html: html } }) : /* @__PURE__ */ jsx("div", { className: "ck-passage__body", children })
+  ] });
+}
+function AudioPlayer({ src, mode = "review", startAt = 0, autoPlay = false, onEnded, onProgress, label = "Audio", playLabel = "Play", pauseLabel = "Pause", className }) {
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const exam = mode === "exam";
+  useEffect(() => {
+    const audio = ref.current;
+    if (!audio) return void 0;
+    const onMeta = () => {
+      setDuration(audio.duration || 0);
+      if (startAt) audio.currentTime = startAt;
+    };
+    audio.addEventListener("loadedmetadata", onMeta);
+    return () => audio.removeEventListener("loadedmetadata", onMeta);
+  }, [src, startAt]);
+  useEffect(() => {
+    if (ref.current) ref.current.volume = volume;
+  }, [volume]);
+  useEffect(() => {
+    if (autoPlay && ref.current) ref.current.play().then(() => setStarted(true)).catch(() => {
+    });
+  }, [autoPlay, src]);
+  const toggle = () => {
+    const audio = ref.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().catch(() => {
+      });
+      setStarted(true);
+    } else if (!exam) audio.pause();
+  };
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-audio", exam && "ck-audio--exam", className), role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx(
+      "audio",
+      {
+        ref,
+        src,
+        preload: "auto",
+        onPlay: () => setPlaying(true),
+        onPause: () => setPlaying(false),
+        onEnded: () => {
+          setPlaying(false);
+          onEnded == null ? void 0 : onEnded();
+        },
+        onTimeUpdate: (event) => {
+          setTime(event.currentTarget.currentTime);
+          onProgress == null ? void 0 : onProgress(event.currentTarget.currentTime);
+        }
+      }
+    ),
+    /* @__PURE__ */ jsx("button", { type: "button", className: "ck-audio__play", onClick: toggle, disabled: exam && started, "aria-label": playing ? pauseLabel : playLabel, children: playing ? /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "currentColor", children: [
+      /* @__PURE__ */ jsx("rect", { x: "6", y: "5", width: "4", height: "14", rx: "1" }),
+      /* @__PURE__ */ jsx("rect", { x: "14", y: "5", width: "4", height: "14", rx: "1" })
+    ] }) : /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "currentColor", children: /* @__PURE__ */ jsx("path", { d: "M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" }) }) }),
+    exam ? /* @__PURE__ */ jsx("div", { className: "ck-audio__track", "aria-hidden": "true", children: /* @__PURE__ */ jsx("i", { style: { width: `${duration ? time / duration * 100 : 0}%` } }) }) : /* @__PURE__ */ jsx("input", { type: "range", className: "ck-audio__seek", "aria-label": "Seek", min: 0, max: duration || 0, step: 0.1, value: time, onChange: (event) => {
+      ref.current.currentTime = Number(event.target.value);
+    } }),
+    /* @__PURE__ */ jsxs("span", { className: "ck-audio__time", children: [
+      formatClock(time),
+      " / ",
+      formatClock(duration)
+    ] }),
+    /* @__PURE__ */ jsx("input", { type: "range", className: "ck-audio__volume", "aria-label": "Volume", min: 0, max: 1, step: 0.05, value: volume, onChange: (event) => setVolume(Number(event.target.value)) })
+  ] });
+}
+function QuestionPalette({ parts = [], currentId, onSelect, label = "Questions", ofLabel = "of", className }) {
+  return /* @__PURE__ */ jsx("nav", { className: cx("ck-palette", className), "aria-label": label, children: parts.map((part) => {
+    const isCurrent = part.items.some((item) => item.id === currentId);
+    const answered = part.items.filter((item) => item.answered).length;
+    return /* @__PURE__ */ jsxs("div", { className: cx("ck-palette__part", isCurrent && "is-current"), children: [
+      /* @__PURE__ */ jsxs("button", { type: "button", className: "ck-palette__label", onClick: () => part.items[0] && (onSelect == null ? void 0 : onSelect(part.items[0].id)), children: [
+        /* @__PURE__ */ jsx("strong", { children: part.label }),
+        !isCurrent && /* @__PURE__ */ jsxs("span", { children: [
+          answered,
+          " ",
+          ofLabel,
+          " ",
+          part.items.length
+        ] })
+      ] }),
+      isCurrent && /* @__PURE__ */ jsx("ol", { className: "ck-palette__items", children: part.items.map((item) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          onClick: () => onSelect == null ? void 0 : onSelect(item.id),
+          "aria-current": item.id === currentId ? "step" : void 0,
+          "aria-label": `Question ${item.label}${item.answered ? ", answered" : ""}${item.flagged ? ", marked for review" : ""}`,
+          className: cx("ck-palette__item", item.answered && "is-answered", item.flagged && "is-flagged"),
+          children: item.label
+        }
+      ) }, item.id)) })
+    ] }, part.label);
+  }) });
+}
+function QuestionGrid({ items = [], currentId, onSelect, label = "Questions", className }) {
+  return /* @__PURE__ */ jsx("ol", { className: cx("ck-qgrid", className), "aria-label": label, children: items.map((item) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(
+    "button",
+    {
+      type: "button",
+      onClick: () => onSelect == null ? void 0 : onSelect(item.id),
+      "aria-current": item.id === currentId ? "step" : void 0,
+      className: cx("ck-palette__item", item.answered && "is-answered", item.flagged && "is-flagged"),
+      children: item.label
+    }
+  ) }, item.id)) });
+}
+function ReviewToggle({ flagged = false, onChange, label = "Mark for review", className }) {
+  return /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": flagged, className: cx("ck-review-toggle", className), onClick: () => onChange == null ? void 0 : onChange(!flagged), children: [
+    /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: flagged ? "currentColor" : "none", stroke: "currentColor", strokeWidth: "2", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M6 21V4h11l-2 4 2 4H6" }) }),
+    label
+  ] });
+}
+function QuestionGroup({ range, instructions, className, children }) {
+  return /* @__PURE__ */ jsxs("section", { className: cx("ck-qgroup", className), children: [
+    range && /* @__PURE__ */ jsx("h3", { className: "ck-qgroup__range", children: range }),
+    instructions && /* @__PURE__ */ jsx("div", { className: "ck-qgroup__instructions", children: instructions }),
+    /* @__PURE__ */ jsx("div", { className: "ck-qgroup__items", children })
+  ] });
+}
+function QuestionItem({ id, number, prompt, active = false, className, children }) {
+  return /* @__PURE__ */ jsxs("div", { id, className: cx("ck-qitem", active && "is-active", className), children: [
+    number != null && /* @__PURE__ */ jsx("span", { className: "ck-qitem__num", children: number }),
+    /* @__PURE__ */ jsxs("div", { className: "ck-qitem__main", children: [
+      prompt && /* @__PURE__ */ jsx("div", { className: "ck-qitem__prompt", children: prompt }),
+      children
+    ] })
+  ] });
+}
+function ChoiceList({ options = [], value, onChange, multiple = false, max, lettered = true, label, name, className }) {
+  const autoName = useId();
+  const selected = multiple ? Array.isArray(value) ? value : [] : value;
+  const full = multiple && max != null && selected.length >= max;
+  const toggle = (optionValue) => {
+    if (!multiple) return onChange == null ? void 0 : onChange(optionValue);
+    return onChange == null ? void 0 : onChange(selected.includes(optionValue) ? selected.filter((v) => v !== optionValue) : [...selected, optionValue]);
+  };
+  return /* @__PURE__ */ jsx("div", { role: multiple ? "group" : "radiogroup", "aria-label": label, className: cx("ck-choices", className), children: options.map((option, index) => {
+    const checked = multiple ? selected.includes(option.value) : selected === option.value;
+    return /* @__PURE__ */ jsxs("label", { className: cx("ck-choice", checked && "is-checked"), children: [
+      /* @__PURE__ */ jsx("input", { type: multiple ? "checkbox" : "radio", name: name || autoName, checked, disabled: !checked && full, onChange: () => toggle(option.value) }),
+      lettered && /* @__PURE__ */ jsx("span", { className: "ck-choice__letter", children: option.letter || LETTERS[index] }),
+      /* @__PURE__ */ jsx("span", { className: "ck-choice__label", children: option.label })
+    ] }, option.value);
+  }) });
+}
+var JUDGEMENTS = {
+  tfng: [["TRUE", "True"], ["FALSE", "False"], ["NOT GIVEN", "Not given"]],
+  ynng: [["YES", "Yes"], ["NO", "No"], ["NOT GIVEN", "Not given"]]
+};
+function JudgementChoice({ kind = "tfng", value, onChange, label, labels = {}, className }) {
+  const options = JUDGEMENTS[kind].map(([v, l]) => ({ value: v, label: labels[v] || l }));
+  return /* @__PURE__ */ jsx(ChoiceList, { className: cx("ck-choices--inline", className), options, value, onChange, lettered: false, label });
+}
+function GapInput({ number, value = "", onChange, label, className, ...props }) {
+  return /* @__PURE__ */ jsx("span", { className: cx("ck-gap", className), children: /* @__PURE__ */ jsx(
+    "input",
+    {
+      type: "text",
+      autoComplete: "off",
+      spellCheck: false,
+      "aria-label": label || `Question ${number}`,
+      placeholder: number != null ? String(number) : void 0,
+      value,
+      onChange: (event) => onChange == null ? void 0 : onChange(event.target.value),
+      style: { "--ck-gap-ch": Math.max(6, value.length + 2) },
+      ...props
+    }
+  ) });
+}
+function GapText({ text = "", values = {}, onChange, className }) {
+  const parts = text.split(/(\{\{\d+\}\})/g);
+  return /* @__PURE__ */ jsx("div", { className: cx("ck-gap-text", className), children: parts.map((part, index) => {
+    const match = part.match(/^\{\{(\d+)\}\}$/);
+    if (match) {
+      const n = Number(match[1]);
+      return /* @__PURE__ */ jsx(GapInput, { number: n, value: values[n] || "", onChange: (v) => onChange == null ? void 0 : onChange(n, v) }, index);
+    }
+    return /* @__PURE__ */ jsx(React.Fragment, { children: part }, index);
+  }) });
+}
+function OptionBank({ title, options = [], className }) {
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-option-bank", className), children: [
+    title && /* @__PURE__ */ jsx("h4", { children: title }),
+    /* @__PURE__ */ jsx("dl", { children: options.map((option) => /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("dt", { children: option.value }),
+      /* @__PURE__ */ jsx("dd", { children: option.label })
+    ] }, option.value)) })
+  ] });
+}
+function MatchingSelect({ number, prompt, options = [], value = "", onChange, placeholder = "Choose", className }) {
+  const id = useId();
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-match", className), children: [
+    number != null && /* @__PURE__ */ jsx("span", { className: "ck-qitem__num", children: number }),
+    /* @__PURE__ */ jsx("label", { htmlFor: id, className: "ck-match__prompt", children: prompt }),
+    /* @__PURE__ */ jsxs("select", { id, className: "ck-input ck-input--sm ck-match__select", value, onChange: (event) => onChange == null ? void 0 : onChange(event.target.value), children: [
+      /* @__PURE__ */ jsx("option", { value: "", children: placeholder }),
+      options.map((option) => /* @__PURE__ */ jsx("option", { value: option.value, children: option.short ? option.value : `${option.value}  ${option.label}` }, option.value))
+    ] })
+  ] });
+}
+var countWords = (text) => (String(text || "").trim().match(/\S+/g) || []).length;
+function EssayBox({ value = "", onChange, minWords, label = "Your answer", wordsLabel = "Words", className, ...props }) {
+  const words = countWords(value);
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-essay", className), children: [
+    /* @__PURE__ */ jsx("textarea", { className: "ck-essay__input", "aria-label": label, value, spellCheck: false, onChange: (event) => onChange == null ? void 0 : onChange(event.target.value), ...props }),
+    /* @__PURE__ */ jsxs("div", { className: cx("ck-essay__count", minWords && words < minWords && "is-short"), "aria-live": "polite", children: [
+      wordsLabel,
+      ": ",
+      words,
+      minWords ? ` / ${minWords}` : ""
+    ] })
+  ] });
+}
+function SpeakingRecorder({ prepSeconds = 0, maxSeconds = 120, allowRetry = false, onComplete, labels = {}, className }) {
+  const t = { start: "Start", prep: "Preparation", recording: "Recording", stop: "Stop", retry: "Record again", denied: "Microphone access is blocked.", ...labels };
+  const [phase, setPhase] = useState("idle");
+  const [left, setLeft] = useState(0);
+  const [url, setUrl] = useState("");
+  const recorderRef = useRef(null);
+  const startedRef = useRef(0);
+  const streamRef = useRef(null);
+  useEffect(() => () => {
+    var _a;
+    return (_a = streamRef.current) == null ? void 0 : _a.getTracks().forEach((track) => track.stop());
+  }, []);
+  useEffect(() => () => {
+    if (url) URL.revokeObjectURL(url);
+  }, [url]);
+  const record = useCallback(async () => {
+    try {
+      const stream = streamRef.current || await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const chunks = [];
+      const recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        const seconds = Math.round((Date.now() - startedRef.current) / 1e3);
+        setUrl(URL.createObjectURL(blob));
+        setPhase("done");
+        onComplete == null ? void 0 : onComplete(blob, seconds);
+      };
+      recorderRef.current = recorder;
+      startedRef.current = Date.now();
+      recorder.start();
+      setLeft(maxSeconds);
+      setPhase("recording");
+    } catch {
+      setPhase("denied");
+    }
+  }, [maxSeconds, onComplete]);
+  const stop = useCallback(() => {
+    var _a;
+    if (((_a = recorderRef.current) == null ? void 0 : _a.state) === "recording") recorderRef.current.stop();
+  }, []);
+  useEffect(() => {
+    if (phase !== "prep" && phase !== "recording") return void 0;
+    if (left <= 0) {
+      if (phase === "prep") record();
+      else stop();
+      return void 0;
+    }
+    const timer = setTimeout(() => setLeft((value) => value - 1), 1e3);
+    return () => clearTimeout(timer);
+  }, [phase, left, record, stop]);
+  const begin = () => {
+    setUrl("");
+    if (prepSeconds > 0) {
+      setLeft(prepSeconds);
+      setPhase("prep");
+    } else record();
+  };
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-recorder", `is-${phase}`, className), children: [
+    phase === "idle" && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-btn ck-btn--primary", onClick: begin, children: t.start }),
+    phase === "prep" && /* @__PURE__ */ jsxs("div", { className: "ck-recorder__status", children: [
+      /* @__PURE__ */ jsx("span", { children: t.prep }),
+      /* @__PURE__ */ jsx("strong", { role: "timer", children: formatClock(left) })
+    ] }),
+    phase === "recording" && /* @__PURE__ */ jsxs("div", { className: "ck-recorder__status", children: [
+      /* @__PURE__ */ jsx("span", { className: "ck-recorder__dot", "aria-hidden": "true" }),
+      /* @__PURE__ */ jsx("span", { children: t.recording }),
+      /* @__PURE__ */ jsx("strong", { role: "timer", children: formatClock(left) }),
+      /* @__PURE__ */ jsx("button", { type: "button", className: "ck-btn ck-btn--secondary ck-btn--sm", onClick: stop, children: t.stop })
+    ] }),
+    phase === "done" && /* @__PURE__ */ jsxs("div", { className: "ck-recorder__status", children: [
+      url && /* @__PURE__ */ jsx("audio", { controls: true, src: url }),
+      allowRetry && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-btn ck-btn--ghost ck-btn--sm", onClick: begin, children: t.retry })
+    ] }),
+    phase === "denied" && /* @__PURE__ */ jsx("p", { className: "ck-recorder__error", role: "alert", children: t.denied })
+  ] });
+}
+var formatBand = (band) => band == null || Number.isNaN(Number(band)) ? "\u2013" : Number(band).toFixed(Number(band) % 1 ? 1 : 0);
+function BandScore({ band, label, size = "md", className }) {
+  return /* @__PURE__ */ jsxs("div", { className: cx("ck-band", `ck-band--${size}`, className), children: [
+    /* @__PURE__ */ jsx("strong", { children: formatBand(band) }),
+    label && /* @__PURE__ */ jsx("span", { children: label })
+  ] });
+}
+
+// src/index.js
+import { Fragment, jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+var cx2 = (...parts) => parts.filter(Boolean).join(" ");
 var Button = forwardRef(function Button2({ as: Tag = "button", variant = "primary", size, icon, count, loading = false, className, children, type, disabled, ...props }, ref) {
   const iconOnly = !children && icon;
-  return /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsxs2(
     Tag,
     {
       ref,
       type: Tag === "button" ? type || "button" : void 0,
       disabled: Tag === "button" ? disabled || loading : void 0,
       "aria-busy": loading || void 0,
-      className: cx("ck-btn", `ck-btn--${variant}`, size && `ck-btn--${size}`, iconOnly && "ck-btn--icon", className),
+      className: cx2("ck-btn", `ck-btn--${variant}`, size && `ck-btn--${size}`, iconOnly && "ck-btn--icon", className),
       ...props,
       children: [
-        loading ? /* @__PURE__ */ jsx("span", { className: "ck-spinner", "aria-hidden": "true" }) : icon,
+        loading ? /* @__PURE__ */ jsx2("span", { className: "ck-spinner", "aria-hidden": "true" }) : icon,
         children,
-        count != null && count !== 0 && /* @__PURE__ */ jsx("span", { className: "ck-btn__count", children: count })
+        count != null && count !== 0 && /* @__PURE__ */ jsx2("span", { className: "ck-btn__count", children: count })
       ]
     }
   );
 });
 function IconButton({ label, icon, variant = "ghost", size = "sm", ...props }) {
-  return /* @__PURE__ */ jsx(Button, { variant, size, icon, "aria-label": label, title: label, ...props });
+  return /* @__PURE__ */ jsx2(Button, { variant, size, icon, "aria-label": label, title: label, ...props });
 }
 function Card({ as: Tag = "div", interactive = false, pad = true, className, children, ...props }) {
-  return /* @__PURE__ */ jsx(Tag, { className: cx("ck-card", pad && "ck-card--pad", interactive && "ck-card--interactive", className), ...props, children });
+  return /* @__PURE__ */ jsx2(Tag, { className: cx2("ck-card", pad && "ck-card--pad", interactive && "ck-card--interactive", className), ...props, children });
 }
 function IconTile({ icon, tone = "neutral", size = "md", className }) {
-  return /* @__PURE__ */ jsx("span", { className: cx("ck-icon-tile", `ck-icon-tile--${tone}`, size !== "md" && `ck-icon-tile--${size}`, className), "aria-hidden": "true", children: icon });
+  return /* @__PURE__ */ jsx2("span", { className: cx2("ck-icon-tile", `ck-icon-tile--${tone}`, size !== "md" && `ck-icon-tile--${size}`, className), "aria-hidden": "true", children: icon });
 }
 function Segmented({ options, value, onChange, label, className, renderLink, size }) {
-  const ref = useRef(null);
-  const [thumb, setThumb] = useState(null);
+  const ref = useRef2(null);
+  const [thumb, setThumb] = useState2(null);
   useLayoutEffect(() => {
     var _a;
     const active = (_a = ref.current) == null ? void 0 : _a.querySelector('[data-active="true"]');
     if (active) setThumb({ left: active.offsetLeft, width: active.offsetWidth });
   }, [value, options]);
-  useEffect(() => {
+  useEffect2(() => {
     const onResize = () => {
       var _a;
       const active = (_a = ref.current) == null ? void 0 : _a.querySelector('[data-active="true"]');
@@ -65,105 +492,105 @@ function Segmented({ options, value, onChange, label, className, renderLink, siz
       return (_b = (_a = ref.current) == null ? void 0 : _a.querySelector('[data-active="true"]')) == null ? void 0 : _b.focus();
     });
   };
-  return /* @__PURE__ */ jsxs("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx("ck-seg", size && `ck-seg--${size}`, className), onKeyDown, children: [
-    thumb && /* @__PURE__ */ jsx("span", { className: "ck-seg__thumb", style: { left: thumb.left, width: thumb.width }, "aria-hidden": "true" }),
+  return /* @__PURE__ */ jsxs2("div", { ref, role: renderLink ? "navigation" : "radiogroup", "aria-label": label, className: cx2("ck-seg", size && `ck-seg--${size}`, className), onKeyDown, children: [
+    thumb && /* @__PURE__ */ jsx2("span", { className: "ck-seg__thumb", style: { left: thumb.left, width: thumb.width }, "aria-hidden": "true" }),
     options.map((option) => {
       const active = option.value === value;
-      const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+      const content = /* @__PURE__ */ jsxs2(Fragment, { children: [
         option.icon,
         option.label,
         option.suffix
       ] });
-      if (renderLink) return React.cloneElement(renderLink(option, content), { key: option.value, "data-active": active, "aria-current": active ? "page" : void 0 });
-      return /* @__PURE__ */ jsx("button", { type: "button", role: "radio", "aria-checked": active, tabIndex: active ? 0 : -1, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), ...option.attrs, children: content }, option.value);
+      if (renderLink) return React2.cloneElement(renderLink(option, content), { key: option.value, "data-active": active, "aria-current": active ? "page" : void 0 });
+      return /* @__PURE__ */ jsx2("button", { type: "button", role: "radio", "aria-checked": active, tabIndex: active ? 0 : -1, "data-active": active, onClick: () => onChange == null ? void 0 : onChange(option.value), ...option.attrs, children: content }, option.value);
     })
   ] });
 }
 function Field({ label, htmlFor, hint, children }) {
-  return /* @__PURE__ */ jsxs("div", { className: "ck-field", children: [
-    label && /* @__PURE__ */ jsx("label", { className: "ck-label", htmlFor, children: label }),
+  return /* @__PURE__ */ jsxs2("div", { className: "ck-field", children: [
+    label && /* @__PURE__ */ jsx2("label", { className: "ck-label", htmlFor, children: label }),
     children,
-    hint && /* @__PURE__ */ jsx("span", { className: "ck-card__sub", children: hint })
+    hint && /* @__PURE__ */ jsx2("span", { className: "ck-card__sub", children: hint })
   ] });
 }
 var Input = forwardRef(function Input2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx("input", { ref, className: cx("ck-input", className), ...props });
+  return /* @__PURE__ */ jsx2("input", { ref, className: cx2("ck-input", className), ...props });
 });
 var Textarea = forwardRef(function Textarea2({ className, ...props }, ref) {
-  return /* @__PURE__ */ jsx("textarea", { ref, className: cx("ck-input", className), ...props });
+  return /* @__PURE__ */ jsx2("textarea", { ref, className: cx2("ck-input", className), ...props });
 });
 var Select = forwardRef(function Select2({ className, size, children, ...props }, ref) {
-  return /* @__PURE__ */ jsx("select", { ref, className: cx("ck-input", size && `ck-input--${size}`, className), ...props, children });
+  return /* @__PURE__ */ jsx2("select", { ref, className: cx2("ck-input", size && `ck-input--${size}`, className), ...props, children });
 });
 function Badge({ tone, className, children, ...props }) {
-  return /* @__PURE__ */ jsx("span", { className: cx("ck-badge", tone && `ck-badge--${tone}`, className), ...props, children });
+  return /* @__PURE__ */ jsx2("span", { className: cx2("ck-badge", tone && `ck-badge--${tone}`, className), ...props, children });
 }
 function Stat({ label, value, hint, icon, accent = false, className }) {
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-stat", accent && "ck-stat--accent", className), children: [
-    /* @__PURE__ */ jsxs("span", { className: "ck-stat__label", children: [
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-stat", accent && "ck-stat--accent", className), children: [
+    /* @__PURE__ */ jsxs2("span", { className: "ck-stat__label", children: [
       icon,
       label
     ] }),
-    /* @__PURE__ */ jsx("strong", { className: "ck-stat__value", children: value }),
-    hint && /* @__PURE__ */ jsx("span", { className: "ck-stat__hint", children: hint })
+    /* @__PURE__ */ jsx2("strong", { className: "ck-stat__value", children: value }),
+    hint && /* @__PURE__ */ jsx2("span", { className: "ck-stat__hint", children: hint })
   ] });
 }
 function Progress({ value = 0, max = 100, label }) {
   const percent = max ? Math.max(0, Math.min(100, value / max * 100)) : 0;
-  return /* @__PURE__ */ jsx("div", { className: "ck-progress", role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": value, children: /* @__PURE__ */ jsx("i", { style: { width: `${percent}%` } }) });
+  return /* @__PURE__ */ jsx2("div", { className: "ck-progress", role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": value, children: /* @__PURE__ */ jsx2("i", { style: { width: `${percent}%` } }) });
 }
 function Ring({ value = 0, size = 56, children, label }) {
-  return /* @__PURE__ */ jsx("div", { className: "ck-ring", role: "img", "aria-label": label || `${Math.round(value)}%`, style: { "--value": Math.max(0, Math.min(100, value)), "--size": `${size}px` }, children: /* @__PURE__ */ jsx("span", { children: children != null ? children : `${Math.round(value)}%` }) });
+  return /* @__PURE__ */ jsx2("div", { className: "ck-ring", role: "img", "aria-label": label || `${Math.round(value)}%`, style: { "--value": Math.max(0, Math.min(100, value)), "--size": `${size}px` }, children: /* @__PURE__ */ jsx2("span", { children: children != null ? children : `${Math.round(value)}%` }) });
 }
 function EmptyState({ icon, title, children, action }) {
-  return /* @__PURE__ */ jsxs("div", { className: "ck-empty", children: [
-    icon && /* @__PURE__ */ jsx("span", { className: "ck-empty__icon", "aria-hidden": "true", children: icon }),
-    /* @__PURE__ */ jsx("h3", { children: title }),
-    children && /* @__PURE__ */ jsx("p", { children }),
+  return /* @__PURE__ */ jsxs2("div", { className: "ck-empty", children: [
+    icon && /* @__PURE__ */ jsx2("span", { className: "ck-empty__icon", "aria-hidden": "true", children: icon }),
+    /* @__PURE__ */ jsx2("h3", { children: title }),
+    children && /* @__PURE__ */ jsx2("p", { children }),
     action
   ] });
 }
 function Skeleton({ height = 16, width = "100%", className }) {
-  return /* @__PURE__ */ jsx("div", { className: cx("ck-skeleton", className), style: { height, width }, "aria-hidden": "true" });
+  return /* @__PURE__ */ jsx2("div", { className: cx2("ck-skeleton", className), style: { height, width }, "aria-hidden": "true" });
 }
 function Page({ width = "default", className, children, ...props }) {
-  return /* @__PURE__ */ jsx("div", { className: cx("ck-page", `ck-page--${width}`, className), ...props, children });
+  return /* @__PURE__ */ jsx2("div", { className: cx2("ck-page", `ck-page--${width}`, className), ...props, children });
 }
 function PageHeader({ title, subtitle, meta, back, actions, children }) {
-  return /* @__PURE__ */ jsxs("header", { className: "ck-header", children: [
-    back && /* @__PURE__ */ jsx("div", { className: "ck-header__back", children: back }),
-    (title || subtitle || meta) && /* @__PURE__ */ jsxs("div", { className: "ck-header__titles", children: [
-      title && /* @__PURE__ */ jsx("h1", { children: title }),
-      subtitle && /* @__PURE__ */ jsx("p", { className: "ck-header__sub", children: subtitle }),
-      meta && /* @__PURE__ */ jsx("p", { className: "ck-header__meta", children: meta })
+  return /* @__PURE__ */ jsxs2("header", { className: "ck-header", children: [
+    back && /* @__PURE__ */ jsx2("div", { className: "ck-header__back", children: back }),
+    (title || subtitle || meta) && /* @__PURE__ */ jsxs2("div", { className: "ck-header__titles", children: [
+      title && /* @__PURE__ */ jsx2("h1", { children: title }),
+      subtitle && /* @__PURE__ */ jsx2("p", { className: "ck-header__sub", children: subtitle }),
+      meta && /* @__PURE__ */ jsx2("p", { className: "ck-header__meta", children: meta })
     ] }),
-    actions && /* @__PURE__ */ jsx("div", { className: "ck-header__actions", children: actions }),
+    actions && /* @__PURE__ */ jsx2("div", { className: "ck-header__actions", children: actions }),
     children
   ] });
 }
 function Toolbar({ search, filters, actions, className, children }) {
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-toolbar", className), role: "toolbar", "aria-orientation": "horizontal", children: [
-    search && /* @__PURE__ */ jsx("div", { className: "ck-toolbar__search", children: search }),
-    filters && /* @__PURE__ */ jsx("div", { className: "ck-toolbar__filters", children: filters }),
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-toolbar", className), role: "toolbar", "aria-orientation": "horizontal", children: [
+    search && /* @__PURE__ */ jsx2("div", { className: "ck-toolbar__search", children: search }),
+    filters && /* @__PURE__ */ jsx2("div", { className: "ck-toolbar__filters", children: filters }),
     children,
-    actions && /* @__PURE__ */ jsx("div", { className: "ck-toolbar__actions", children: actions })
+    actions && /* @__PURE__ */ jsx2("div", { className: "ck-toolbar__actions", children: actions })
   ] });
 }
 function Section({ title, description, actions, className, children }) {
-  return /* @__PURE__ */ jsxs("section", { className: cx("ck-section", className), children: [
-    (title || actions) && /* @__PURE__ */ jsxs("div", { className: "ck-section__head", children: [
-      /* @__PURE__ */ jsxs("div", { children: [
-        title && /* @__PURE__ */ jsx("h2", { children: title }),
-        description && /* @__PURE__ */ jsx("p", { children: description })
+  return /* @__PURE__ */ jsxs2("section", { className: cx2("ck-section", className), children: [
+    (title || actions) && /* @__PURE__ */ jsxs2("div", { className: "ck-section__head", children: [
+      /* @__PURE__ */ jsxs2("div", { children: [
+        title && /* @__PURE__ */ jsx2("h2", { children: title }),
+        description && /* @__PURE__ */ jsx2("p", { children: description })
       ] }),
-      actions && /* @__PURE__ */ jsx("div", { className: "ck-section__actions", children: actions })
+      actions && /* @__PURE__ */ jsx2("div", { className: "ck-section__actions", children: actions })
     ] }),
     children
   ] });
 }
 function SlideOver({ open, title, onClose, footer, children, label }) {
-  const ref = useRef(null);
-  useEffect(() => {
+  const ref = useRef2(null);
+  useEffect2(() => {
     var _a;
     if (!open) return void 0;
     const previous = document.activeElement;
@@ -179,15 +606,15 @@ function SlideOver({ open, title, onClose, footer, children, label }) {
     };
   }, [open, onClose]);
   if (!open) return null;
-  return createPortal(/* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx("div", { className: "ck-panel-backdrop", onClick: onClose, "aria-hidden": "true" }),
-    /* @__PURE__ */ jsxs("aside", { ref, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": label || (typeof title === "string" ? title : void 0), className: "ck ck-panel", children: [
-      /* @__PURE__ */ jsxs("div", { className: "ck-panel__head", children: [
-        /* @__PURE__ */ jsx("h2", { children: title }),
-        /* @__PURE__ */ jsx(IconButton, { label: "Close", onClick: onClose, icon: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: /* @__PURE__ */ jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) })
+  return createPortal(/* @__PURE__ */ jsxs2(Fragment, { children: [
+    /* @__PURE__ */ jsx2("div", { className: "ck-panel-backdrop", onClick: onClose, "aria-hidden": "true" }),
+    /* @__PURE__ */ jsxs2("aside", { ref, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": label || (typeof title === "string" ? title : void 0), className: "ck ck-panel", children: [
+      /* @__PURE__ */ jsxs2("div", { className: "ck-panel__head", children: [
+        /* @__PURE__ */ jsx2("h2", { children: title }),
+        /* @__PURE__ */ jsx2(IconButton, { label: "Close", onClick: onClose, icon: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: /* @__PURE__ */ jsx2("path", { d: "M18 6 6 18M6 6l12 12" }) }) })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "ck-panel__body", children }),
-      footer && /* @__PURE__ */ jsx("div", { className: "ck-panel__foot", children: footer })
+      /* @__PURE__ */ jsx2("div", { className: "ck-panel__body", children }),
+      footer && /* @__PURE__ */ jsx2("div", { className: "ck-panel__foot", children: footer })
     ] })
   ] }), document.body);
 }
@@ -231,9 +658,9 @@ function applyTheme(preference = getThemePreference()) {
   return resolved;
 }
 function useTheme() {
-  const [preference, setPreference] = useState(getThemePreference);
-  const [resolved, setResolved] = useState(() => resolveTheme(preference));
-  useEffect(() => {
+  const [preference, setPreference] = useState2(getThemePreference);
+  const [resolved, setResolved] = useState2(() => resolveTheme(preference));
+  useEffect2(() => {
     var _a;
     setResolved(applyTheme(preference));
     if (preference !== "system") return void 0;
@@ -247,61 +674,70 @@ function useTheme() {
   }, [preference]);
   return { preference, resolved, setPreference };
 }
-var sun = /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: [
-  /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "4" }),
-  /* @__PURE__ */ jsx("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" })
+var sun = /* @__PURE__ */ jsxs2("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", children: [
+  /* @__PURE__ */ jsx2("circle", { cx: "12", cy: "12", r: "4" }),
+  /* @__PURE__ */ jsx2("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" })
 ] });
-var moon = /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx("path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" }) });
-var auto = /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
-  /* @__PURE__ */ jsx("rect", { x: "3", y: "4", width: "18", height: "12", rx: "2" }),
-  /* @__PURE__ */ jsx("path", { d: "M8 20h8M12 16v4" })
+var moon = /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: /* @__PURE__ */ jsx2("path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" }) });
+var auto = /* @__PURE__ */ jsxs2("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
+  /* @__PURE__ */ jsx2("rect", { x: "3", y: "4", width: "18", height: "12", rx: "2" }),
+  /* @__PURE__ */ jsx2("path", { d: "M8 20h8M12 16v4" })
 ] });
 function ThemeSwitch({ value, onChange, compact = false, className }) {
-  const options = [["light", "Light", sun], ["dark", "Dark", moon], ["system", "System", auto]].map(([key, label, icon]) => ({ value: key, label: compact ? /* @__PURE__ */ jsx("span", { className: "ck-sr", children: label }) : label, icon }));
-  return /* @__PURE__ */ jsx(Segmented, { label: "Appearance", className: cx("ck-theme", className), value, onChange, options });
+  const options = [["light", "Light", sun], ["dark", "Dark", moon], ["system", "System", auto]].map(([key, label, icon]) => ({ value: key, label: compact ? /* @__PURE__ */ jsx2("span", { className: "ck-sr", children: label }) : label, icon }));
+  return /* @__PURE__ */ jsx2(Segmented, { label: "Appearance", className: cx2("ck-theme", className), value, onChange, options });
+}
+var PRODUCTS = [{ value: "sat", label: "SAT" }, { value: "ielts", label: "IELTS" }];
+function applyProduct(product = "sat", root = typeof document !== "undefined" ? document.documentElement : null) {
+  const value = PRODUCTS.some((p) => p.value === product) ? product : "sat";
+  if (root) root.dataset.product = value;
+  return value;
+}
+function ProductSwitch({ value = "sat", onChange, label = "Product", options = PRODUCTS, className }) {
+  return /* @__PURE__ */ jsx2(Segmented, { label, className: cx2("ck-product-switch", className), value, onChange, options });
 }
 function Checkbox({ checked = false, indeterminate = false, onChange, label, hint, disabled, className, id, ...props }) {
-  const ref = useRef(null);
-  useEffect(() => {
+  const ref = useRef2(null);
+  useEffect2(() => {
     if (ref.current) ref.current.indeterminate = indeterminate;
   }, [indeterminate]);
-  return /* @__PURE__ */ jsxs("label", { className: cx("ck-check", disabled && "is-disabled", className), children: [
-    /* @__PURE__ */ jsx("input", { ref, id, type: "checkbox", checked, disabled, onChange: (event) => onChange == null ? void 0 : onChange(event.target.checked, event), ...props }),
-    /* @__PURE__ */ jsx("span", { className: "ck-check__box", "aria-hidden": "true" }),
-    (label || hint) && /* @__PURE__ */ jsxs("span", { className: "ck-check__text", children: [
+  return /* @__PURE__ */ jsxs2("label", { className: cx2("ck-check", disabled && "is-disabled", className), children: [
+    /* @__PURE__ */ jsx2("input", { ref, id, type: "checkbox", checked, disabled, onChange: (event) => onChange == null ? void 0 : onChange(event.target.checked, event), ...props }),
+    /* @__PURE__ */ jsx2("span", { className: "ck-check__box", "aria-hidden": "true" }),
+    (label || hint) && /* @__PURE__ */ jsxs2("span", { className: "ck-check__text", children: [
       label,
-      hint && /* @__PURE__ */ jsx("small", { children: hint })
+      hint && /* @__PURE__ */ jsx2("small", { children: hint })
     ] })
   ] });
 }
 function Switch({ checked = false, onChange, label, disabled, className, ...props }) {
-  return /* @__PURE__ */ jsxs("label", { className: cx("ck-switch", disabled && "is-disabled", className), children: [
-    /* @__PURE__ */ jsx("input", { type: "checkbox", role: "switch", checked, "aria-checked": checked, disabled, onChange: (event) => onChange == null ? void 0 : onChange(event.target.checked, event), ...props }),
-    /* @__PURE__ */ jsx("span", { className: "ck-switch__track", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", {}) }),
-    label && /* @__PURE__ */ jsx("span", { className: "ck-switch__label", children: label })
+  return /* @__PURE__ */ jsxs2("label", { className: cx2("ck-switch", disabled && "is-disabled", className), children: [
+    /* @__PURE__ */ jsx2("input", { type: "checkbox", role: "switch", checked, "aria-checked": checked, disabled, onChange: (event) => onChange == null ? void 0 : onChange(event.target.checked, event), ...props }),
+    /* @__PURE__ */ jsx2("span", { className: "ck-switch__track", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("span", {}) }),
+    label && /* @__PURE__ */ jsx2("span", { className: "ck-switch__label", children: label })
   ] });
 }
 function RadioGroup({ name, value, onChange, options, label, variant = "list", className }) {
-  return /* @__PURE__ */ jsx("div", { role: "radiogroup", "aria-label": label, className: cx("ck-radios", `ck-radios--${variant}`, className), children: options.map((option) => /* @__PURE__ */ jsxs("label", { className: cx("ck-radio", option.value === value && "is-checked", option.disabled && "is-disabled"), children: [
-    /* @__PURE__ */ jsx("input", { type: "radio", name, value: option.value, checked: option.value === value, disabled: option.disabled, onChange: () => onChange == null ? void 0 : onChange(option.value) }),
-    /* @__PURE__ */ jsx("span", { className: "ck-radio__dot", "aria-hidden": "true" }),
-    /* @__PURE__ */ jsxs("span", { className: "ck-radio__text", children: [
+  return /* @__PURE__ */ jsx2("div", { role: "radiogroup", "aria-label": label, className: cx2("ck-radios", `ck-radios--${variant}`, className), children: options.map((option) => /* @__PURE__ */ jsxs2("label", { className: cx2("ck-radio", option.value === value && "is-checked", option.disabled && "is-disabled"), children: [
+    /* @__PURE__ */ jsx2("input", { type: "radio", name, value: option.value, checked: option.value === value, disabled: option.disabled, onChange: () => onChange == null ? void 0 : onChange(option.value) }),
+    /* @__PURE__ */ jsx2("span", { className: "ck-radio__dot", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsxs2("span", { className: "ck-radio__text", children: [
       option.label,
-      option.hint && /* @__PURE__ */ jsx("small", { children: option.hint })
+      option.hint && /* @__PURE__ */ jsx2("small", { children: option.hint })
     ] })
   ] }, option.value)) });
 }
 function Chip({ selected = false, onClick, icon, count, children, className, ...props }) {
-  return /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": selected, onClick, className: cx("ck-chip", className), ...props, children: [
+  return /* @__PURE__ */ jsxs2("button", { type: "button", "aria-pressed": selected, onClick, className: cx2("ck-chip", className), ...props, children: [
     icon,
     children,
-    count != null && /* @__PURE__ */ jsx("span", { className: "ck-chip__count", children: count })
+    count != null && /* @__PURE__ */ jsx2("span", { className: "ck-chip__count", children: count })
   ] });
 }
 function Menu({ trigger, items, label = "More actions", align = "end", className }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef(null);
-  useEffect(() => {
+  const [open, setOpen] = useState2(false);
+  const root = useRef2(null);
+  useEffect2(() => {
     if (!open) return void 0;
     const close = (event) => {
       var _a;
@@ -331,15 +767,15 @@ function Menu({ trigger, items, label = "More actions", align = "end", className
       document.removeEventListener("keydown", key);
     };
   }, [open]);
-  return /* @__PURE__ */ jsxs("div", { ref: root, className: cx("ck-menu", className), children: [
-    React.cloneElement(trigger, { "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen(!open) }),
-    open && /* @__PURE__ */ jsx("div", { role: "menu", "aria-label": label, className: cx("ck-menu__list", `ck-menu__list--${align}`), children: items.map((item, index) => item === "divider" ? /* @__PURE__ */ jsx("hr", { className: "ck-menu__divider" }, index) : /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsxs2("div", { ref: root, className: cx2("ck-menu", className), children: [
+    React2.cloneElement(trigger, { "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen(!open) }),
+    open && /* @__PURE__ */ jsx2("div", { role: "menu", "aria-label": label, className: cx2("ck-menu__list", `ck-menu__list--${align}`), children: items.map((item, index) => item === "divider" ? /* @__PURE__ */ jsx2("hr", { className: "ck-menu__divider" }, index) : /* @__PURE__ */ jsxs2(
       "button",
       {
         type: "button",
         role: "menuitem",
         disabled: item.disabled,
-        className: cx("ck-menu__item", item.danger && "is-danger"),
+        className: cx2("ck-menu__item", item.danger && "is-danger"),
         onClick: () => {
           var _a;
           setOpen(false);
@@ -355,13 +791,13 @@ function Menu({ trigger, items, label = "More actions", align = "end", className
   ] });
 }
 function Tooltip({ label, children, side = "top" }) {
-  return /* @__PURE__ */ jsx("span", { className: cx("ck-tooltip", `ck-tooltip--${side}`), "data-tip": label, children });
+  return /* @__PURE__ */ jsx2("span", { className: cx2("ck-tooltip", `ck-tooltip--${side}`), "data-tip": label, children });
 }
 var dialogCount = 0;
 function Dialog({ open, title, description, onClose, footer, children, tone, size = "sm", closeLabel = "Close" }) {
-  const ref = useRef(null);
-  const [id] = useState(() => `ck-dialog-${++dialogCount}`);
-  useEffect(() => {
+  const ref = useRef2(null);
+  const [id] = useState2(() => `ck-dialog-${++dialogCount}`);
+  useEffect2(() => {
     if (!open) return void 0;
     const previous = document.activeElement;
     const onKey = (event) => {
@@ -396,30 +832,30 @@ function Dialog({ open, title, description, onClose, footer, children, tone, siz
     };
   }, [open, onClose]);
   if (!open) return null;
-  return createPortal(/* @__PURE__ */ jsxs("div", { className: "ck ck-dialog-root", children: [
-    /* @__PURE__ */ jsx("div", { className: "ck-dialog__backdrop", onClick: onClose }),
-    /* @__PURE__ */ jsxs("section", { ref, role: tone === "danger" ? "alertdialog" : "dialog", "aria-modal": "true", "aria-labelledby": `${id}-title`, "aria-describedby": description ? `${id}-desc` : void 0, className: cx("ck-dialog", `ck-dialog--${size}`), children: [
-      /* @__PURE__ */ jsxs("header", { className: "ck-dialog__head", children: [
-        /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("h2", { id: `${id}-title`, children: title }),
-          description && /* @__PURE__ */ jsx("p", { id: `${id}-desc`, className: "ck-dialog__desc", children: description })
+  return createPortal(/* @__PURE__ */ jsxs2("div", { className: "ck ck-dialog-root", children: [
+    /* @__PURE__ */ jsx2("div", { className: "ck-dialog__backdrop", onClick: onClose }),
+    /* @__PURE__ */ jsxs2("section", { ref, role: tone === "danger" ? "alertdialog" : "dialog", "aria-modal": "true", "aria-labelledby": `${id}-title`, "aria-describedby": description ? `${id}-desc` : void 0, className: cx2("ck-dialog", `ck-dialog--${size}`), children: [
+      /* @__PURE__ */ jsxs2("header", { className: "ck-dialog__head", children: [
+        /* @__PURE__ */ jsxs2("div", { children: [
+          /* @__PURE__ */ jsx2("h2", { id: `${id}-title`, children: title }),
+          description && /* @__PURE__ */ jsx2("p", { id: `${id}-desc`, className: "ck-dialog__desc", children: description })
         ] }),
-        size !== "sm" && onClose && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-dialog__close", "aria-label": closeLabel, onClick: onClose, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M6 6l12 12M18 6 6 18" }) }) })
+        size !== "sm" && onClose && /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-dialog__close", "aria-label": closeLabel, onClick: onClose, children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M6 6l12 12M18 6 6 18" }) }) })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "ck-dialog__body", children }),
-      footer && /* @__PURE__ */ jsx("footer", { className: "ck-dialog__footer", children: footer })
+      /* @__PURE__ */ jsx2("div", { className: "ck-dialog__body", children }),
+      footer && /* @__PURE__ */ jsx2("footer", { className: "ck-dialog__footer", children: footer })
     ] })
   ] }), document.body);
 }
-var searchIcon = /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-  /* @__PURE__ */ jsx("circle", { cx: "11", cy: "11", r: "6.5" }),
-  /* @__PURE__ */ jsx("path", { d: "m16 16 4.5 4.5" })
+var searchIcon = /* @__PURE__ */ jsxs2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+  /* @__PURE__ */ jsx2("circle", { cx: "11", cy: "11", r: "6.5" }),
+  /* @__PURE__ */ jsx2("path", { d: "m16 16 4.5 4.5" })
 ] });
 var comboCount = 0;
 function SearchField({ value, onChange, onSelect, suggestions, placeholder = "Search", label = "Search", className, renderSuggestion, ...props }) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const [id] = useState(() => `ck-search-${++comboCount}`);
+  const [open, setOpen] = useState2(false);
+  const [active, setActive] = useState2(-1);
+  const [id] = useState2(() => `ck-search-${++comboCount}`);
   const list = suggestions || [];
   const showList = open && list.length > 0;
   const pick = (item) => {
@@ -450,9 +886,9 @@ function SearchField({ value, onChange, onSelect, suggestions, placeholder = "Se
       pick(list[active]);
     }
   };
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-search", className), children: [
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-search", className), children: [
     searchIcon,
-    /* @__PURE__ */ jsx(
+    /* @__PURE__ */ jsx2(
       "input",
       {
         type: "search",
@@ -476,16 +912,16 @@ function SearchField({ value, onChange, onSelect, suggestions, placeholder = "Se
         ...props
       }
     ),
-    value && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-search__clear", "aria-label": "Clear search", onMouseDown: (event) => event.preventDefault(), onClick: () => onChange(""), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
-    showList && /* @__PURE__ */ jsx("ul", { id: `${id}-list`, role: "listbox", className: "ck-search__list", children: list.map((item, index) => {
+    value && /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-search__clear", "aria-label": "Clear search", onMouseDown: (event) => event.preventDefault(), onClick: () => onChange(""), children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
+    showList && /* @__PURE__ */ jsx2("ul", { id: `${id}-list`, role: "listbox", className: "ck-search__list", children: list.map((item, index) => {
       var _a, _b;
-      return /* @__PURE__ */ jsx(
+      return /* @__PURE__ */ jsx2(
         "li",
         {
           id: `${id}-${index}`,
           role: "option",
           "aria-selected": index === active,
-          className: cx("ck-search__option", index === active && "is-active"),
+          className: cx2("ck-search__option", index === active && "is-active"),
           onMouseDown: (event) => event.preventDefault(),
           onClick: () => pick(item),
           onMouseEnter: () => setActive(index),
@@ -505,13 +941,13 @@ var fromISODate = (value) => {
 var WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", locale, rangeStart, rangeEnd }) {
   const selected = fromISODate(value);
-  const [view, setView] = useState(() => {
+  const [view, setView] = useState2(() => {
     const base = selected || /* @__PURE__ */ new Date();
     return new Date(base.getFullYear(), base.getMonth(), 1);
   });
-  const [focus, setFocus] = useState(() => value || toISODate(/* @__PURE__ */ new Date()));
-  const gridRef = useRef(null);
-  useEffect(() => {
+  const [focus, setFocus] = useState2(() => value || toISODate(/* @__PURE__ */ new Date()));
+  const gridRef = useRef2(null);
+  useEffect2(() => {
     var _a, _b;
     (_b = (_a = gridRef.current) == null ? void 0 : _a.querySelector(`[data-day="${focus}"]`)) == null ? void 0 : _b.focus({ preventScroll: true });
   }, [focus]);
@@ -535,18 +971,18 @@ function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", l
     }
   };
   const shift = (delta) => setView((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
-  return /* @__PURE__ */ jsxs("div", { className: "ck-calendar", role: "group", "aria-label": label, children: [
-    /* @__PURE__ */ jsxs("div", { className: "ck-calendar__head", children: [
-      /* @__PURE__ */ jsx("button", { type: "button", className: "ck-calendar__nav", "aria-label": "Previous month", onClick: () => shift(-1), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m15 6-6 6 6 6" }) }) }),
-      /* @__PURE__ */ jsx("b", { "aria-live": "polite", children: view.toLocaleDateString(locale, { month: "long", year: "numeric" }) }),
-      /* @__PURE__ */ jsx("button", { type: "button", className: "ck-calendar__nav", "aria-label": "Next month", onClick: () => shift(1), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m9 6 6 6-6 6" }) }) })
+  return /* @__PURE__ */ jsxs2("div", { className: "ck-calendar", role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsxs2("div", { className: "ck-calendar__head", children: [
+      /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-calendar__nav", "aria-label": "Previous month", onClick: () => shift(-1), children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "m15 6-6 6 6 6" }) }) }),
+      /* @__PURE__ */ jsx2("b", { "aria-live": "polite", children: view.toLocaleDateString(locale, { month: "long", year: "numeric" }) }),
+      /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-calendar__nav", "aria-label": "Next month", onClick: () => shift(1), children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "m9 6 6 6-6 6" }) }) })
     ] }),
-    /* @__PURE__ */ jsxs("div", { ref: gridRef, className: "ck-calendar__grid", role: "grid", children: [
-      WEEKDAYS.map((day) => /* @__PURE__ */ jsx("span", { className: "ck-calendar__dow", "aria-hidden": "true", children: day }, day)),
+    /* @__PURE__ */ jsxs2("div", { ref: gridRef, className: "ck-calendar__grid", role: "grid", children: [
+      WEEKDAYS.map((day) => /* @__PURE__ */ jsx2("span", { className: "ck-calendar__dow", "aria-hidden": "true", children: day }, day)),
       cells.map((date, index) => {
-        if (!date) return /* @__PURE__ */ jsx("span", {}, `blank-${index}`);
+        if (!date) return /* @__PURE__ */ jsx2("span", {}, `blank-${index}`);
         const iso = toISODate(date);
-        return /* @__PURE__ */ jsx(
+        return /* @__PURE__ */ jsx2(
           "button",
           {
             type: "button",
@@ -556,7 +992,7 @@ function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", l
             "aria-pressed": iso === value || iso === rangeStart || iso === rangeEnd,
             "aria-current": iso === today ? "date" : void 0,
             "aria-label": date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-            className: cx("ck-calendar__day", (iso === value || iso === rangeStart || iso === rangeEnd) && "is-selected", rangeStart && rangeEnd && iso > rangeStart && iso < rangeEnd && "is-in-range", iso === today && "is-today", marks[iso] && "has-mark"),
+            className: cx2("ck-calendar__day", (iso === value || iso === rangeStart || iso === rangeEnd) && "is-selected", rangeStart && rangeEnd && iso > rangeStart && iso < rangeEnd && "is-in-range", iso === today && "is-today", marks[iso] && "has-mark"),
             onKeyDown: (event) => onKeyDown(event, date),
             onClick: () => {
               setFocus(iso);
@@ -571,9 +1007,9 @@ function Calendar({ value, onChange, min, max, marks = {}, label = "Calendar", l
   ] });
 }
 function DatePicker({ value, onChange, min, max, placeholder = "Pick a date", label = "Date", locale, className, clearable = false }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
+  const [open, setOpen] = useState2(false);
+  const ref = useRef2(null);
+  useEffect2(() => {
     if (!open) return void 0;
     alignPop(ref.current);
     const onDown = (event) => {
@@ -596,16 +1032,16 @@ function DatePicker({ value, onChange, min, max, placeholder = "Pick a date", la
     };
   }, [open]);
   const date = fromISODate(value);
-  return /* @__PURE__ */ jsxs("div", { ref, className: cx("ck-datepicker", className), children: [
-    /* @__PURE__ */ jsxs("button", { type: "button", className: "ck-input ck-datepicker__button", "aria-haspopup": "dialog", "aria-expanded": open, "aria-label": `${label}: ${date ? date.toLocaleDateString(locale) : "not set"}`, onClick: () => setOpen((value2) => !value2), children: [
-      /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsx("rect", { x: "3.5", y: "5", width: "17", height: "15", rx: "3" }),
-        /* @__PURE__ */ jsx("path", { d: "M3.5 10h17M8 3v4M16 3v4" })
+  return /* @__PURE__ */ jsxs2("div", { ref, className: cx2("ck-datepicker", className), children: [
+    /* @__PURE__ */ jsxs2("button", { type: "button", className: "ck-input ck-datepicker__button", "aria-haspopup": "dialog", "aria-expanded": open, "aria-label": `${label}: ${date ? date.toLocaleDateString(locale) : "not set"}`, onClick: () => setOpen((value2) => !value2), children: [
+      /* @__PURE__ */ jsxs2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsx2("rect", { x: "3.5", y: "5", width: "17", height: "15", rx: "3" }),
+        /* @__PURE__ */ jsx2("path", { d: "M3.5 10h17M8 3v4M16 3v4" })
       ] }),
-      /* @__PURE__ */ jsx("span", { className: date ? "" : "ck-datepicker__placeholder", children: date ? date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : placeholder })
+      /* @__PURE__ */ jsx2("span", { className: date ? "" : "ck-datepicker__placeholder", children: date ? date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : placeholder })
     ] }),
-    clearable && value && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-search__clear", "aria-label": `Clear ${label}`, onClick: () => onChange == null ? void 0 : onChange(""), children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
-    open && /* @__PURE__ */ jsx("div", { className: "ck-datepicker__pop", role: "dialog", "aria-label": label, children: /* @__PURE__ */ jsx(Calendar, { value, min, max, locale, label, onChange: (iso) => {
+    clearable && value && /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-search__clear", "aria-label": `Clear ${label}`, onClick: () => onChange == null ? void 0 : onChange(""), children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
+    open && /* @__PURE__ */ jsx2("div", { className: "ck-datepicker__pop", role: "dialog", "aria-label": label, children: /* @__PURE__ */ jsx2(Calendar, { value, min, max, locale, label, onChange: (iso) => {
       onChange == null ? void 0 : onChange(iso);
       setOpen(false);
     } }) })
@@ -614,9 +1050,9 @@ function DatePicker({ value, onChange, min, max, placeholder = "Pick a date", la
 function DateTimePicker({ value, onChange, min, max, label = "Date and time", locale, className, defaultTime = "23:59", required }) {
   const [date = "", time = ""] = String(value || "").split("T");
   const set = (nextDate, nextTime) => onChange == null ? void 0 : onChange(nextDate ? `${nextDate}T${nextTime || defaultTime}` : "");
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-datetime", className), role: "group", "aria-label": label, children: [
-    /* @__PURE__ */ jsx(DatePicker, { value: date, min: min == null ? void 0 : min.slice(0, 10), max: max == null ? void 0 : max.slice(0, 10), locale, label: `${label} date`, onChange: (next) => set(next, time) }),
-    /* @__PURE__ */ jsx("input", { type: "time", className: "ck-input ck-datetime__time", "aria-label": `${label} time`, value: time.slice(0, 5), required, disabled: !date, onChange: (event) => set(date, event.target.value) })
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-datetime", className), role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx2(DatePicker, { value: date, min: min == null ? void 0 : min.slice(0, 10), max: max == null ? void 0 : max.slice(0, 10), locale, label: `${label} date`, onChange: (next) => set(next, time) }),
+    /* @__PURE__ */ jsx2("input", { type: "time", className: "ck-input ck-datetime__time", "aria-label": `${label} time`, value: time.slice(0, 5), required, disabled: !date, onChange: (event) => set(date, event.target.value) })
   ] });
 }
 var alignPop = (root) => requestAnimationFrame(() => {
@@ -624,9 +1060,9 @@ var alignPop = (root) => requestAnimationFrame(() => {
   if (pop && pop.getBoundingClientRect().right > window.innerWidth - 8) pop.classList.add("is-end");
 });
 var usePopover = () => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
+  const [open, setOpen] = useState2(false);
+  const ref = useRef2(null);
+  useEffect2(() => {
     if (!open) return void 0;
     alignPop(ref.current);
     const onDown = (event) => {
@@ -652,7 +1088,7 @@ var usePopover = () => {
 };
 function DateRangePicker({ value = {}, onChange, min, max, label = "Dates", placeholder = "Any date", locale, className }) {
   const [open, setOpen, ref] = usePopover();
-  const [picking, setPicking] = useState(null);
+  const [picking, setPicking] = useState2(null);
   const { from = "", to = "" } = value;
   const fmt = (iso) => {
     var _a;
@@ -670,75 +1106,75 @@ function DateRangePicker({ value = {}, onChange, min, max, label = "Dates", plac
     onChange == null ? void 0 : onChange({ from: a, to: b });
     setOpen(false);
   };
-  return /* @__PURE__ */ jsxs("div", { ref, className: cx("ck-datepicker ck-daterange", className), children: [
-    /* @__PURE__ */ jsxs("button", { type: "button", className: "ck-input ck-datepicker__button", "aria-haspopup": "dialog", "aria-expanded": open, "aria-label": `${label}: ${from || to ? text : "any"}`, onClick: () => {
+  return /* @__PURE__ */ jsxs2("div", { ref, className: cx2("ck-datepicker ck-daterange", className), children: [
+    /* @__PURE__ */ jsxs2("button", { type: "button", className: "ck-input ck-datepicker__button", "aria-haspopup": "dialog", "aria-expanded": open, "aria-label": `${label}: ${from || to ? text : "any"}`, onClick: () => {
       setPicking(null);
       setOpen((current) => !current);
     }, children: [
-      /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsx("rect", { x: "3.5", y: "5", width: "17", height: "15", rx: "3" }),
-        /* @__PURE__ */ jsx("path", { d: "M3.5 10h17M8 3v4M16 3v4" })
+      /* @__PURE__ */ jsxs2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsx2("rect", { x: "3.5", y: "5", width: "17", height: "15", rx: "3" }),
+        /* @__PURE__ */ jsx2("path", { d: "M3.5 10h17M8 3v4M16 3v4" })
       ] }),
-      /* @__PURE__ */ jsx("span", { className: from || to ? "" : "ck-datepicker__placeholder", children: text })
+      /* @__PURE__ */ jsx2("span", { className: from || to ? "" : "ck-datepicker__placeholder", children: text })
     ] }),
-    (from || to) && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-search__clear", "aria-label": `Clear ${label}`, onClick: () => {
+    (from || to) && /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-search__clear", "aria-label": `Clear ${label}`, onClick: () => {
       setPicking(null);
       onChange == null ? void 0 : onChange({ from: "", to: "" });
-    }, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
-    open && /* @__PURE__ */ jsxs("div", { className: "ck-datepicker__pop", role: "dialog", "aria-label": label, children: [
-      /* @__PURE__ */ jsx("p", { className: "ck-daterange__hint", "aria-live": "polite", children: picking ? "Now pick the end date" : "Pick the start date" }),
-      /* @__PURE__ */ jsx(Calendar, { rangeStart: from, rangeEnd: to, min, max, locale, label, onChange: pick })
+    }, children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M8 8l8 8M16 8l-8 8" }) }) }),
+    open && /* @__PURE__ */ jsxs2("div", { className: "ck-datepicker__pop", role: "dialog", "aria-label": label, children: [
+      /* @__PURE__ */ jsx2("p", { className: "ck-daterange__hint", "aria-live": "polite", children: picking ? "Now pick the end date" : "Pick the start date" }),
+      /* @__PURE__ */ jsx2(Calendar, { rangeStart: from, rangeEnd: to, min, max, locale, label, onChange: pick })
     ] })
   ] });
 }
 var FilterSelect = forwardRef(function FilterSelect2({ label, icon, className, children, ...props }, ref) {
-  return /* @__PURE__ */ jsxs("label", { className: cx("ck-filter", className), children: [
+  return /* @__PURE__ */ jsxs2("label", { className: cx2("ck-filter", className), children: [
     icon,
-    /* @__PURE__ */ jsx("span", { className: "ck-filter__label", children: label }),
-    /* @__PURE__ */ jsx("select", { ref, "aria-label": label, ...props, children })
+    /* @__PURE__ */ jsx2("span", { className: "ck-filter__label", children: label }),
+    /* @__PURE__ */ jsx2("select", { ref, "aria-label": label, ...props, children })
   ] });
 });
 function SelectionBar({ count = 0, noun = "selected", onClear, children, className }) {
   if (!count) return null;
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-selbar", className), role: "region", "aria-label": "Selection actions", children: [
-    /* @__PURE__ */ jsxs("strong", { className: "ck-selbar__count", "aria-live": "polite", children: [
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-selbar", className), role: "region", "aria-label": "Selection actions", children: [
+    /* @__PURE__ */ jsxs2("strong", { className: "ck-selbar__count", "aria-live": "polite", children: [
       count,
       " ",
       noun
     ] }),
-    /* @__PURE__ */ jsx("div", { className: "ck-selbar__actions", children }),
-    onClear && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-btn ck-btn--ghost ck-btn--sm", onClick: onClear, children: "Clear" })
+    /* @__PURE__ */ jsx2("div", { className: "ck-selbar__actions", children }),
+    onClear && /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-btn ck-btn--ghost ck-btn--sm", onClick: onClear, children: "Clear" })
   ] });
 }
 function PlanCard({ name, price, period, description, features = [], action, featured = false, badge, className }) {
-  return /* @__PURE__ */ jsxs("section", { className: cx("ck-plan", featured && "is-featured", className), "aria-label": name, children: [
-    /* @__PURE__ */ jsxs("div", { className: "ck-plan__head", children: [
-      /* @__PURE__ */ jsx("h3", { children: name }),
-      badge && /* @__PURE__ */ jsx("span", { className: "ck-badge ck-badge--blue", children: badge })
+  return /* @__PURE__ */ jsxs2("section", { className: cx2("ck-plan", featured && "is-featured", className), "aria-label": name, children: [
+    /* @__PURE__ */ jsxs2("div", { className: "ck-plan__head", children: [
+      /* @__PURE__ */ jsx2("h3", { children: name }),
+      badge && /* @__PURE__ */ jsx2("span", { className: "ck-badge ck-badge--accent", children: badge })
     ] }),
-    /* @__PURE__ */ jsxs("p", { className: "ck-plan__price", children: [
-      /* @__PURE__ */ jsx("strong", { children: price }),
-      period && /* @__PURE__ */ jsx("span", { children: period })
+    /* @__PURE__ */ jsxs2("p", { className: "ck-plan__price", children: [
+      /* @__PURE__ */ jsx2("strong", { children: price }),
+      period && /* @__PURE__ */ jsx2("span", { children: period })
     ] }),
-    description && /* @__PURE__ */ jsx("p", { className: "ck-plan__desc", children: description }),
-    /* @__PURE__ */ jsx("ul", { className: "ck-plan__features", children: features.map((feature) => /* @__PURE__ */ jsxs("li", { children: [
-      /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m5 12.5 4.5 4.5L19 7.5" }) }),
+    description && /* @__PURE__ */ jsx2("p", { className: "ck-plan__desc", children: description }),
+    /* @__PURE__ */ jsx2("ul", { className: "ck-plan__features", children: features.map((feature) => /* @__PURE__ */ jsxs2("li", { children: [
+      /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "m5 12.5 4.5 4.5L19 7.5" }) }),
       feature
     ] }, String(feature))) }),
-    action && /* @__PURE__ */ jsx("div", { className: "ck-plan__action", children: action })
+    action && /* @__PURE__ */ jsx2("div", { className: "ck-plan__action", children: action })
   ] });
 }
 function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here or browse", hint, disabled, className }) {
-  const [over, setOver] = useState(false);
-  const input = useRef(null);
+  const [over, setOver] = useState2(false);
+  const input = useRef2(null);
   const take = (files) => {
     const file = files == null ? void 0 : files[0];
     if (file && !disabled) onFile == null ? void 0 : onFile(file);
   };
-  return /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsxs2(
     "div",
     {
-      className: cx("ck-filedrop", over && "is-over", preview && "has-preview", className),
+      className: cx2("ck-filedrop", over && "is-over", preview && "has-preview", className),
       onDragOver: (event) => {
         event.preventDefault();
         setOver(true);
@@ -750,16 +1186,16 @@ function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here 
         take(event.dataTransfer.files);
       },
       children: [
-        preview ? /* @__PURE__ */ jsx("img", { src: preview, alt: "", className: "ck-filedrop__preview" }) : /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", className: "ck-filedrop__icon", children: /* @__PURE__ */ jsx("path", { d: "M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" }) }),
-        /* @__PURE__ */ jsxs("div", { className: "ck-filedrop__text", children: [
-          /* @__PURE__ */ jsx("button", { type: "button", className: "ck-filedrop__browse", disabled, onClick: () => {
+        preview ? /* @__PURE__ */ jsx2("img", { src: preview, alt: "", className: "ck-filedrop__preview" }) : /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", className: "ck-filedrop__icon", children: /* @__PURE__ */ jsx2("path", { d: "M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" }) }),
+        /* @__PURE__ */ jsxs2("div", { className: "ck-filedrop__text", children: [
+          /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-filedrop__browse", disabled, onClick: () => {
             var _a;
             return (_a = input.current) == null ? void 0 : _a.click();
           }, children: label }),
-          hint && /* @__PURE__ */ jsx("span", { children: hint })
+          hint && /* @__PURE__ */ jsx2("span", { children: hint })
         ] }),
-        preview && onClear && /* @__PURE__ */ jsx("button", { type: "button", className: "ck-btn ck-btn--secondary ck-btn--sm", onClick: onClear, children: "Remove" }),
-        /* @__PURE__ */ jsx("input", { ref: input, type: "file", accept, hidden: true, onChange: (event) => {
+        preview && onClear && /* @__PURE__ */ jsx2("button", { type: "button", className: "ck-btn ck-btn--secondary ck-btn--sm", onClick: onClear, children: "Remove" }),
+        /* @__PURE__ */ jsx2("input", { ref: input, type: "file", accept, hidden: true, onChange: (event) => {
           take(event.target.files);
           event.target.value = "";
         } })
@@ -768,8 +1204,8 @@ function FileDrop({ accept, onFile, preview, onClear, label = "Drop a file here 
   );
 }
 function CopyBlock({ text, label = "Copy", copiedLabel = "Copied", maxHeight = 220, className }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
+  const [copied, setCopied] = useState2(false);
+  useEffect2(() => {
     if (!copied) return void 0;
     const timer = setTimeout(() => setCopied(false), 1600);
     return () => clearTimeout(timer);
@@ -787,91 +1223,91 @@ function CopyBlock({ text, label = "Copy", copiedLabel = "Copied", maxHeight = 2
     }
     setCopied(true);
   };
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-copyblock", className), children: [
-    /* @__PURE__ */ jsx("pre", { style: { maxHeight }, tabIndex: 0, children: text }),
-    /* @__PURE__ */ jsx("button", { type: "button", className: cx("ck-btn ck-btn--sm", copied ? "ck-btn--secondary" : "ck-btn--primary", "ck-copyblock__button"), onClick: copy, "aria-live": "polite", children: copied ? copiedLabel : label })
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-copyblock", className), children: [
+    /* @__PURE__ */ jsx2("pre", { style: { maxHeight }, tabIndex: 0, children: text }),
+    /* @__PURE__ */ jsx2("button", { type: "button", className: cx2("ck-btn ck-btn--sm", copied ? "ck-btn--secondary" : "ck-btn--primary", "ck-copyblock__button"), onClick: copy, "aria-live": "polite", children: copied ? copiedLabel : label })
   ] });
 }
 function Alert({ tone = "info", title, icon, children, action, className }) {
-  return /* @__PURE__ */ jsxs("div", { role: tone === "danger" ? "alert" : "status", className: cx("ck-alert", `ck-alert--${tone}`, className), children: [
-    icon && /* @__PURE__ */ jsx("span", { className: "ck-alert__icon", "aria-hidden": "true", children: icon }),
-    /* @__PURE__ */ jsxs("div", { className: "ck-alert__text", children: [
-      title && /* @__PURE__ */ jsx("b", { children: title }),
+  return /* @__PURE__ */ jsxs2("div", { role: tone === "danger" ? "alert" : "status", className: cx2("ck-alert", `ck-alert--${tone}`, className), children: [
+    icon && /* @__PURE__ */ jsx2("span", { className: "ck-alert__icon", "aria-hidden": "true", children: icon }),
+    /* @__PURE__ */ jsxs2("div", { className: "ck-alert__text", children: [
+      title && /* @__PURE__ */ jsx2("b", { children: title }),
       children
     ] }),
     action
   ] });
 }
 function Spinner({ size = 18, label = "Loading" }) {
-  return /* @__PURE__ */ jsx("span", { className: "ck-spinner ck-spinner--standalone", style: { width: size, height: size }, role: "status", "aria-label": label });
+  return /* @__PURE__ */ jsx2("span", { className: "ck-spinner ck-spinner--standalone", style: { width: size, height: size }, role: "status", "aria-label": label });
 }
 function BackLink({ as: Tag = "a", children = "Back", icon, className, ...props }) {
-  return /* @__PURE__ */ jsxs(Tag, { className: cx("ck-back", className), ...props, children: [
-    icon || /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m15 18-6-6 6-6" }) }),
-    /* @__PURE__ */ jsx("span", { children })
+  return /* @__PURE__ */ jsxs2(Tag, { className: cx2("ck-back", className), ...props, children: [
+    icon || /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "m15 18-6-6 6-6" }) }),
+    /* @__PURE__ */ jsx2("span", { children })
   ] });
 }
 function Breadcrumbs({ items, label = "Breadcrumb" }) {
-  return /* @__PURE__ */ jsx("nav", { "aria-label": label, className: "ck-crumbs", children: /* @__PURE__ */ jsx("ol", { children: items.map((item, index) => {
+  return /* @__PURE__ */ jsx2("nav", { "aria-label": label, className: "ck-crumbs", children: /* @__PURE__ */ jsx2("ol", { children: items.map((item, index) => {
     const last = index === items.length - 1;
     const { label: text, as: Tag = "a", ...props } = item;
-    return /* @__PURE__ */ jsx("li", { children: last ? /* @__PURE__ */ jsx("span", { "aria-current": "page", children: text }) : /* @__PURE__ */ jsx(Tag, { ...props, children: text }) }, index);
+    return /* @__PURE__ */ jsx2("li", { children: last ? /* @__PURE__ */ jsx2("span", { "aria-current": "page", children: text }) : /* @__PURE__ */ jsx2(Tag, { ...props, children: text }) }, index);
   }) }) });
 }
 function Pagination({ page, pages, onChange, label = "Pages" }) {
   if (pages <= 1) return null;
   const list = [...new Set([1, page - 1, page, page + 1, pages].filter((n) => n >= 1 && n <= pages))].sort((a, b) => a - b);
-  return /* @__PURE__ */ jsxs("nav", { "aria-label": label, className: "ck-pages", children: [
-    /* @__PURE__ */ jsx("button", { type: "button", disabled: page <= 1, onClick: () => onChange(page - 1), "aria-label": "Previous page", children: "\u2039" }),
-    list.map((n, i) => /* @__PURE__ */ jsxs(React.Fragment, { children: [
-      i > 0 && n - list[i - 1] > 1 && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "\u2026" }),
-      /* @__PURE__ */ jsx("button", { type: "button", "aria-current": n === page ? "page" : void 0, onClick: () => onChange(n), children: n })
+  return /* @__PURE__ */ jsxs2("nav", { "aria-label": label, className: "ck-pages", children: [
+    /* @__PURE__ */ jsx2("button", { type: "button", disabled: page <= 1, onClick: () => onChange(page - 1), "aria-label": "Previous page", children: "\u2039" }),
+    list.map((n, i) => /* @__PURE__ */ jsxs2(React2.Fragment, { children: [
+      i > 0 && n - list[i - 1] > 1 && /* @__PURE__ */ jsx2("span", { "aria-hidden": "true", children: "\u2026" }),
+      /* @__PURE__ */ jsx2("button", { type: "button", "aria-current": n === page ? "page" : void 0, onClick: () => onChange(n), children: n })
     ] }, n)),
-    /* @__PURE__ */ jsx("button", { type: "button", disabled: page >= pages, onClick: () => onChange(page + 1), "aria-label": "Next page", children: "\u203A" })
+    /* @__PURE__ */ jsx2("button", { type: "button", disabled: page >= pages, onClick: () => onChange(page + 1), "aria-label": "Next page", children: "\u203A" })
   ] });
 }
 function Avatar({ name = "", src, size = 32, className }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
-  return /* @__PURE__ */ jsx("span", { className: cx("ck-avatar", className), style: { width: size, height: size, fontSize: size * 0.4 }, "aria-label": name || void 0, role: name ? "img" : void 0, children: src ? /* @__PURE__ */ jsx("img", { src, alt: "" }) : initials });
+  return /* @__PURE__ */ jsx2("span", { className: cx2("ck-avatar", className), style: { width: size, height: size, fontSize: size * 0.4 }, "aria-label": name || void 0, role: name ? "img" : void 0, children: src ? /* @__PURE__ */ jsx2("img", { src, alt: "" }) : initials });
 }
 function Kbd({ children }) {
-  return /* @__PURE__ */ jsx("kbd", { className: "ck-kbd", children });
+  return /* @__PURE__ */ jsx2("kbd", { className: "ck-kbd", children });
 }
 function Divider({ label }) {
-  return label ? /* @__PURE__ */ jsx("div", { className: "ck-divider ck-divider--label", role: "separator", children: /* @__PURE__ */ jsx("span", { children: label }) }) : /* @__PURE__ */ jsx("hr", { className: "ck-divider" });
+  return label ? /* @__PURE__ */ jsx2("div", { className: "ck-divider ck-divider--label", role: "separator", children: /* @__PURE__ */ jsx2("span", { children: label }) }) : /* @__PURE__ */ jsx2("hr", { className: "ck-divider" });
 }
 function Table({ columns, rows, rowKey = (row) => row.id, empty = "Nothing here yet.", caption }) {
-  return /* @__PURE__ */ jsx("div", { className: "ck-table-wrap", children: /* @__PURE__ */ jsxs("table", { className: "ck-table", children: [
-    caption && /* @__PURE__ */ jsx("caption", { children: caption }),
-    /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: columns.map((column) => /* @__PURE__ */ jsx("th", { scope: "col", style: { textAlign: column.align }, children: column.label }, column.key)) }) }),
-    /* @__PURE__ */ jsx("tbody", { children: rows.length ? rows.map((row, index) => /* @__PURE__ */ jsx("tr", { children: columns.map((column) => /* @__PURE__ */ jsx("td", { style: { textAlign: column.align }, children: column.render ? column.render(row, index) : row[column.key] }, column.key)) }, rowKey(row, index))) : /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", { colSpan: columns.length, className: "ck-table__empty", children: empty }) }) })
+  return /* @__PURE__ */ jsx2("div", { className: "ck-table-wrap", children: /* @__PURE__ */ jsxs2("table", { className: "ck-table", children: [
+    caption && /* @__PURE__ */ jsx2("caption", { children: caption }),
+    /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsx2("tr", { children: columns.map((column) => /* @__PURE__ */ jsx2("th", { scope: "col", style: { textAlign: column.align }, children: column.label }, column.key)) }) }),
+    /* @__PURE__ */ jsx2("tbody", { children: rows.length ? rows.map((row, index) => /* @__PURE__ */ jsx2("tr", { children: columns.map((column) => /* @__PURE__ */ jsx2("td", { style: { textAlign: column.align }, children: column.render ? column.render(row, index) : row[column.key] }, column.key)) }, rowKey(row, index))) : /* @__PURE__ */ jsx2("tr", { children: /* @__PURE__ */ jsx2("td", { colSpan: columns.length, className: "ck-table__empty", children: empty }) }) })
   ] }) });
 }
 function PageLoader({ src, label = "Loading", size = 154, fullScreen = false }) {
-  return /* @__PURE__ */ jsxs("div", { className: cx("ck-page-loader", fullScreen && "ck-page-loader--full"), role: "status", children: [
-    src ? /* @__PURE__ */ jsx("img", { src, width: size, height: Math.round(size * 1.11), alt: "" }) : /* @__PURE__ */ jsx("span", { className: "ck-spinner ck-spinner--standalone", style: { width: 40, height: 40 } }),
-    /* @__PURE__ */ jsx("span", { className: "ck-sr", children: label })
+  return /* @__PURE__ */ jsxs2("div", { className: cx2("ck-page-loader", fullScreen && "ck-page-loader--full"), role: "status", children: [
+    src ? /* @__PURE__ */ jsx2("img", { src, width: size, height: Math.round(size * 1.11), alt: "" }) : /* @__PURE__ */ jsx2("span", { className: "ck-spinner ck-spinner--standalone", style: { width: 40, height: 40 } }),
+    /* @__PURE__ */ jsx2("span", { className: "ck-sr", children: label })
   ] });
 }
 function LoadingDots({ label = "Loading" }) {
-  return /* @__PURE__ */ jsxs("span", { className: "ck-dots", role: "status", "aria-label": label, children: [
-    /* @__PURE__ */ jsx("i", {}),
-    /* @__PURE__ */ jsx("i", {}),
-    /* @__PURE__ */ jsx("i", {})
+  return /* @__PURE__ */ jsxs2("span", { className: "ck-dots", role: "status", "aria-label": label, children: [
+    /* @__PURE__ */ jsx2("i", {}),
+    /* @__PURE__ */ jsx2("i", {}),
+    /* @__PURE__ */ jsx2("i", {})
   ] });
 }
 function IndeterminateBar({ label = "Loading" }) {
-  return /* @__PURE__ */ jsx("div", { className: "ck-indeterminate", role: "progressbar", "aria-label": label, children: /* @__PURE__ */ jsx("i", {}) });
+  return /* @__PURE__ */ jsx2("div", { className: "ck-indeterminate", role: "progressbar", "aria-label": label, children: /* @__PURE__ */ jsx2("i", {}) });
 }
 function SkeletonText({ lines = 3 }) {
-  return /* @__PURE__ */ jsx("div", { className: "ck-skeleton-text", "aria-hidden": "true", children: Array.from({ length: lines }, (_, i) => /* @__PURE__ */ jsx("div", { className: "ck-skeleton", style: { height: 12, width: i === lines - 1 ? "62%" : "100%" } }, i)) });
+  return /* @__PURE__ */ jsx2("div", { className: "ck-skeleton-text", "aria-hidden": "true", children: Array.from({ length: lines }, (_, i) => /* @__PURE__ */ jsx2("div", { className: "ck-skeleton", style: { height: 12, width: i === lines - 1 ? "62%" : "100%" } }, i)) });
 }
 function SkeletonCard() {
-  return /* @__PURE__ */ jsxs("div", { className: "ck-card ck-card--pad ck-skeleton-card", "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsx("div", { className: "ck-skeleton", style: { width: 36, height: 36, borderRadius: 10 } }),
-    /* @__PURE__ */ jsxs("div", { style: { flex: 1, display: "grid", gap: 8 }, children: [
-      /* @__PURE__ */ jsx("div", { className: "ck-skeleton", style: { height: 14, width: "55%" } }),
-      /* @__PURE__ */ jsx("div", { className: "ck-skeleton", style: { height: 12, width: "85%" } })
+  return /* @__PURE__ */ jsxs2("div", { className: "ck-card ck-card--pad ck-skeleton-card", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx2("div", { className: "ck-skeleton", style: { width: 36, height: 36, borderRadius: 10 } }),
+    /* @__PURE__ */ jsxs2("div", { style: { flex: 1, display: "grid", gap: 8 }, children: [
+      /* @__PURE__ */ jsx2("div", { className: "ck-skeleton", style: { height: 14, width: "55%" } }),
+      /* @__PURE__ */ jsx2("div", { className: "ck-skeleton", style: { height: 12, width: "85%" } })
     ] })
   ] });
 }
@@ -880,9 +1316,9 @@ var reduced = () => {
   return typeof window !== "undefined" && ((_a = window.matchMedia) == null ? void 0 : _a.call(window, "(prefers-reduced-motion: reduce)").matches);
 };
 function AnimatedNumber({ value = 0, duration = 700, format = (n) => Math.round(n).toLocaleString() }) {
-  const [shown, setShown] = useState(reduced() ? value : 0);
-  const from = useRef(0);
-  useEffect(() => {
+  const [shown, setShown] = useState2(reduced() ? value : 0);
+  const from = useRef2(0);
+  useEffect2(() => {
     if (reduced()) {
       setShown(value);
       return void 0;
@@ -900,12 +1336,12 @@ function AnimatedNumber({ value = 0, duration = 700, format = (n) => Math.round(
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value, duration]);
-  return /* @__PURE__ */ jsx("span", { className: "ck-number", children: format(shown) });
+  return /* @__PURE__ */ jsx2("span", { className: "ck-number", children: format(shown) });
 }
 function Reveal({ as: Tag = "div", delay = 0, className, children, ...props }) {
-  const ref = useRef(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
+  const ref = useRef2(null);
+  const [seen, setSeen] = useState2(false);
+  useEffect2(() => {
     if (reduced() || typeof IntersectionObserver === "undefined") {
       setSeen(true);
       return void 0;
@@ -919,7 +1355,7 @@ function Reveal({ as: Tag = "div", delay = 0, className, children, ...props }) {
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
-  return /* @__PURE__ */ jsx(Tag, { ref, className: cx("ck-reveal", seen && "is-in", className), style: { transitionDelay: `${delay}ms` }, ...props, children });
+  return /* @__PURE__ */ jsx2(Tag, { ref, className: cx2("ck-reveal", seen && "is-in", className), style: { transitionDelay: `${delay}ms` }, ...props, children });
 }
 var toastListeners = /* @__PURE__ */ new Set();
 var toastId = 0;
@@ -930,8 +1366,8 @@ function toast(input) {
   return next.id;
 }
 function Toaster() {
-  const [items, setItems] = useState([]);
-  useEffect(() => {
+  const [items, setItems] = useState2([]);
+  useEffect2(() => {
     const add = (item) => {
       setItems((list) => [...list.slice(-2), item]);
       setTimeout(() => setItems((list) => list.filter((other) => other.id !== item.id)), item.duration);
@@ -939,51 +1375,54 @@ function Toaster() {
     toastListeners.add(add);
     return () => toastListeners.delete(add);
   }, []);
-  return /* @__PURE__ */ jsx("div", { className: "ck ck-toaster", "aria-live": "polite", children: items.map((item) => /* @__PURE__ */ jsxs("div", { className: cx("ck-toast", `ck-toast--${item.tone}`), role: "status", children: [
-    /* @__PURE__ */ jsx("span", { className: "ck-toast__dot", "aria-hidden": "true" }),
-    /* @__PURE__ */ jsx("span", { className: "ck-toast__text", children: item.title }),
+  return /* @__PURE__ */ jsx2("div", { className: "ck ck-toaster", "aria-live": "polite", children: items.map((item) => /* @__PURE__ */ jsxs2("div", { className: cx2("ck-toast", `ck-toast--${item.tone}`), role: "status", children: [
+    /* @__PURE__ */ jsx2("span", { className: "ck-toast__dot", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx2("span", { className: "ck-toast__text", children: item.title }),
     item.action
   ] }, item.id)) });
 }
 function Accordion({ items, defaultOpen }) {
-  const [open, setOpen] = useState(defaultOpen != null ? defaultOpen : null);
-  return /* @__PURE__ */ jsx("div", { className: "ck-accordion", children: items.map((item) => {
+  const [open, setOpen] = useState2(defaultOpen != null ? defaultOpen : null);
+  return /* @__PURE__ */ jsx2("div", { className: "ck-accordion", children: items.map((item) => {
     const isOpen = open === item.id;
-    return /* @__PURE__ */ jsxs("section", { className: cx("ck-accordion__item", isOpen && "is-open"), children: [
-      /* @__PURE__ */ jsx("h3", { children: /* @__PURE__ */ jsxs("button", { type: "button", "aria-expanded": isOpen, "aria-controls": `ck-acc-${item.id}`, onClick: () => setOpen(isOpen ? null : item.id), children: [
-        /* @__PURE__ */ jsx("span", { children: item.title }),
-        /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m6 9 6 6 6-6" }) })
+    return /* @__PURE__ */ jsxs2("section", { className: cx2("ck-accordion__item", isOpen && "is-open"), children: [
+      /* @__PURE__ */ jsx2("h3", { children: /* @__PURE__ */ jsxs2("button", { type: "button", "aria-expanded": isOpen, "aria-controls": `ck-acc-${item.id}`, onClick: () => setOpen(isOpen ? null : item.id), children: [
+        /* @__PURE__ */ jsx2("span", { children: item.title }),
+        /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", width: "18", height: "18", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "m6 9 6 6 6-6" }) })
       ] }) }),
-      /* @__PURE__ */ jsx("div", { id: `ck-acc-${item.id}`, className: "ck-accordion__panel", hidden: !isOpen, children: /* @__PURE__ */ jsx("div", { children: item.content }) })
+      /* @__PURE__ */ jsx2("div", { id: `ck-acc-${item.id}`, className: "ck-accordion__panel", hidden: !isOpen, children: /* @__PURE__ */ jsx2("div", { children: item.content }) })
     ] }, item.id);
   }) });
 }
 function Steps({ steps, current = 0, label = "Progress" }) {
-  return /* @__PURE__ */ jsx("ol", { className: "ck-steps", "aria-label": label, children: steps.map((step, index) => /* @__PURE__ */ jsxs("li", { className: cx(index < current && "is-done", index === current && "is-current"), "aria-current": index === current ? "step" : void 0, children: [
-    /* @__PURE__ */ jsx("span", { className: "ck-steps__dot", children: index < current ? "\u2713" : index + 1 }),
-    /* @__PURE__ */ jsx("span", { className: "ck-steps__label", children: step })
+  return /* @__PURE__ */ jsx2("ol", { className: "ck-steps", "aria-label": label, children: steps.map((step, index) => /* @__PURE__ */ jsxs2("li", { className: cx2(index < current && "is-done", index === current && "is-current"), "aria-current": index === current ? "step" : void 0, children: [
+    /* @__PURE__ */ jsx2("span", { className: "ck-steps__dot", children: index < current ? "\u2713" : index + 1 }),
+    /* @__PURE__ */ jsx2("span", { className: "ck-steps__label", children: step })
   ] }, step)) });
 }
 function Rating({ value = 0, onChange, label = "Rating", max = 5 }) {
-  return /* @__PURE__ */ jsx("div", { className: "ck-rating", role: onChange ? "radiogroup" : "img", "aria-label": onChange ? label : `${label}: ${value} of ${max}`, children: Array.from({ length: max }, (_, i) => {
+  return /* @__PURE__ */ jsx2("div", { className: "ck-rating", role: onChange ? "radiogroup" : "img", "aria-label": onChange ? label : `${label}: ${value} of ${max}`, children: Array.from({ length: max }, (_, i) => {
     const n = i + 1;
-    const star = /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", width: "20", height: "20", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z" }) });
-    return onChange ? /* @__PURE__ */ jsx("button", { type: "button", role: "radio", "aria-checked": value === n, "aria-label": `${n} of ${max}`, className: cx(n <= value && "is-on"), onClick: () => onChange(n), children: star }, n) : /* @__PURE__ */ jsx("span", { className: cx(n <= value && "is-on"), children: star }, n);
+    const star = /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 24 24", width: "20", height: "20", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z" }) });
+    return onChange ? /* @__PURE__ */ jsx2("button", { type: "button", role: "radio", "aria-checked": value === n, "aria-label": `${n} of ${max}`, className: cx2(n <= value && "is-on"), onClick: () => onChange(n), children: star }, n) : /* @__PURE__ */ jsx2("span", { className: cx2(n <= value && "is-on"), children: star }, n);
   }) });
 }
 export {
   Accordion,
   Alert,
   AnimatedNumber,
+  AudioPlayer,
   Avatar,
   BackLink,
   Badge,
+  BandScore,
   Breadcrumbs,
   Button,
   Calendar,
   Card,
   Checkbox,
   Chip,
+  ChoiceList,
   CopyBlock,
   DatePicker,
   DateRangePicker,
@@ -991,25 +1430,43 @@ export {
   Dialog,
   Divider,
   EmptyState,
+  EssayBox,
+  ExamHeader,
+  ExamShell,
+  ExamTimer,
   Field,
   FileDrop,
   FilterSelect,
+  GapInput,
+  GapText,
   IconButton,
   IconTile,
   IndeterminateBar,
   Input,
+  JudgementChoice,
   Kbd,
   LoadingDots,
+  MatchingSelect,
   Menu,
+  OptionBank,
+  PRODUCTS,
   Page,
   PageHeader,
   PageLoader,
   Pagination,
+  PartBanner,
+  PassagePane,
   PlanCard,
+  ProductSwitch,
   Progress,
+  QuestionGrid,
+  QuestionGroup,
+  QuestionItem,
+  QuestionPalette,
   RadioGroup,
   Rating,
   Reveal,
+  ReviewToggle,
   Ring,
   SearchField,
   Section,
@@ -1020,7 +1477,9 @@ export {
   SkeletonCard,
   SkeletonText,
   SlideOver,
+  SpeakingRecorder,
   Spinner,
+  SplitPane,
   Stat,
   Steps,
   Switch,
@@ -1030,11 +1489,16 @@ export {
   Toaster,
   Toolbar,
   Tooltip,
+  applyProduct,
   applyTheme,
   burst,
+  countWords,
+  formatBand,
+  formatClock,
   getThemePreference,
   resolveTheme,
   toISODate,
   toast,
+  useCountdown,
   useTheme
 };
