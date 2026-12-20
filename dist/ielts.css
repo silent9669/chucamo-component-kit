@@ -28,7 +28,7 @@
 .ck-match__prompt { font-size: 15px; line-height: 1.45; }
 
 .ck-essay { display: grid; gap: 6px; height: 100%; }
-.ck-essay__input { width: 100%; min-height: 320px; height: 100%; padding: 14px 16px; border: 1px solid var(--ck-line); border-radius: var(--ck-radius-sm); background: var(--ck-surface); color: var(--ck-ink); font: 400 16px/1.6 var(--ck-font); resize: vertical; }
+.ck-essay__input { width: 100%; min-height: 320px; height: 100%; padding: 14px 16px; tab-size: 4; border: 1px solid var(--ck-line); border-radius: var(--ck-radius-sm); background: var(--ck-surface); color: var(--ck-ink); font: 400 16px/1.6 var(--ck-font); resize: vertical; }
 .ck-essay__input:focus { outline: none; border-color: var(--ck-accent); box-shadow: var(--ck-ring); }
 .ck-essay__count { justify-self: end; font: 600 13px var(--ck-font); font-variant-numeric: tabular-nums; color: var(--ck-ink-3); }
 .ck-essay__count.is-short { color: var(--ck-amber); }
@@ -39,6 +39,8 @@
 .ck-recorder__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ck-red); animation: ck-pulse 1s ease-in-out infinite; }
 .ck-recorder__error { margin: 0; color: var(--ck-red); font-size: 14px; }
 @keyframes ck-pulse { 50% { opacity: .3; } }
+.ck-wave { display: flex; align-items: center; gap: 3px; height: 40px; }
+.ck-wave i { flex: 1; min-width: 3px; max-width: 6px; height: 100%; border-radius: var(--ck-pill); background: var(--ck-red); transform: scaleY(.08); transition: transform 80ms linear; }
 
 .ck-band { display: inline-grid; justify-items: center; gap: 2px; }
 .ck-band strong { display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 8px; border-radius: 14px; background: var(--ck-accent-soft); color: var(--ck-accent-strong); font: 750 24px/1 var(--ck-font-display); font-variant-numeric: tabular-nums; }

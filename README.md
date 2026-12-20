@@ -7,7 +7,7 @@ UI building blocks for [Chucamo](https://chucamo.org) SAT and Chucamo IELTS, in 
 ## Install
 
 ```bash
-npm install https://github.com/silent9669/chucamo-component-kit/releases/download/v1.0.0/chucamo-component-kit-1.0.0.tgz
+npm install https://github.com/silent9669/chucamo-component-kit/releases/download/v1.1.0/chucamo-component-kit-1.1.0.tgz
 ```
 
 Install the packed tarball attached to the release, not GitHub's "Source code" archive: the release asset never
@@ -113,7 +113,7 @@ Utility classes: `ck-enter` (fade up), `ck-stagger` (children fade up in turn).
 | `ExamShell`, `ExamHeader`, `PartBanner` | Full-screen test frame; `layout`: sat, ielts; `textSize`; `contrast`: standard, white-on-black, yellow-on-black |
 | `ExamSettings` | Header Settings button: text size and colour contrast |
 | `ExamTimer`, `useCountdown`, `formatClock` | Countdown from a server `endsAt`; warns, can be hidden |
-| `SplitPane`, `PassagePane` | Resizable passage / questions panes; `highlightable` passage, `evidence` marks and scrolls to a quote |
+| `SplitPane`, `PassagePane` | Resizable passage / questions panes; `highlightable` passage (five colours, recolour, clear), `evidence` marks and scrolls to a quote |
 | `AudioPlayer` | `mode`: exam (plays once, no pause or seek), review |
 | `QuestionPalette`, `QuestionGrid`, `ReviewToggle` | Question navigation by part: answered, flagged and review states |
 | `QuestionGroup`, `QuestionItem` | "Questions 1–5" with instructions, numbered items with a review status |
@@ -129,6 +129,7 @@ Answer components share `readOnly`, `correct` and `status` for review.
 | `OptionBank`, `MatchingSelect` | Matching headings, information, features, endings |
 | `EssayBox`, `countWords` | Writing with a live word count against the minimum |
 | `SpeakingRecorder` | Preparation countdown, then microphone recording |
+| `Waveform` | Live microphone level while recording |
 | `AnswerReview` | Status, your answer against the key, Explanation and Locate |
 | `BandScore`, `formatBand`, `ResultSummary` | Bands 0–9 in halves; band, correct answers, time and parts |
 | `BandProfile`, `TypeAccuracy` | Skills against the target band; accuracy by question type, weakest first |

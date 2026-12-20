@@ -33,8 +33,9 @@ the computer test. Put it in the footer next to `QuestionPalette`.
 
 ### PassagePane
 `title`, `subtitle`, `html` (already sanitised) or children.
-- `highlightable`: selecting text shows a Highlight / Clear bar; clicking a highlight offers Clear.
-  `onHighlightChange(html)` returns the text with `<mark class="ck-hl">`; keep it per part and pass it back as `html`.
+- `highlightable`: selecting text shows a bar of colours (`colors`, default `HIGHLIGHT_COLORS`: yellow, green, blue,
+  pink, orange) and Clear; clicking a highlight recolours or clears all of it. `onHighlightChange(html)` returns the
+  text with `<mark class="ck-hl ck-hl--colour">`; keep it per part and pass it back as `html`.
 - `evidence`: a quote from the text. The pane marks it (`mark.ck-evidence`) and scrolls to it; matching
   ignores case, spacing and curly quotes. If the quote is not in the text, the pane says so.
 Do: pass a stable `html` string (from state). Don't: rebuild the string on every render with different content.
@@ -47,7 +48,7 @@ a reload, `onProgress(seconds)` lets the app save the position, `onEnded`.
 ### QuestionPalette
 Bottom bar. `parts: [{ label, items: [{ id, label, answered, flagged, status }] }]`, `currentId`, `onSelect(id)`.
 The current part expands to numbers; the others show "answered of total" (in review: correct of total).
-`flagged` items turn round with a dot; `status` (`correct` · `wrong` · `skipped`) colours items in review.
+`flagged` items carry a small flag; `status` (`correct` · `wrong` · `skipped`) colours items in review.
 
 ### QuestionGrid
 Same items as a grid: SAT navigator popover, IELTS "review your answers" screen.

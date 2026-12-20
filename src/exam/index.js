@@ -208,11 +208,20 @@ function findText(root, quote) {
 }
 const serialise = body => { const copy = body.cloneNode(true); copy.querySelectorAll('mark.ck-evidence').forEach(unwrap); return copy.innerHTML; };
 
+// Highlight colours offered in the passage bar; the first is the default.
+export const HIGHLIGHT_COLORS = ['yellow', 'green', 'blue', 'pink', 'orange'];
+const HL_NAMES = { yellow: 'Yellow', green: 'Green', blue: 'Blue', pink: 'Pink', orange: 'Orange' };
+const colourOf = mark => HIGHLIGHT_COLORS.find(c => mark.classList.contains(`ck-hl--${c}`)) || 'yellow';
+// Every piece of one highlight shares data-hl, so recolouring or clearing one piece changes all of it.
+const piecesOf = (root, mark) => (mark.dataset.hl ? [...root.querySelectorAll(`mark.ck-hl[data-hl="${mark.dataset.hl}"]`)] : [mark]);
+const paint = (marks, colour) => marks.forEach(m => { HIGHLIGHT_COLORS.forEach(c => m.classList.remove(`ck-hl--${c}`)); m.classList.add(`ck-hl--${colour}`); });
+
 // Reading text: serif, comfortable measure. `html` is already sanitised by the app.
-// highlightable: select text for a Highlight / Clear bar; onHighlightChange(html) returns the text with <mark class="ck-hl">,
-// so the app can keep highlights per part. evidence: a quote to mark and scroll to (review "Locate").
-export function PassagePane({ title, subtitle, html, highlightable = false, onHighlightChange, evidence, labels = {}, className, children }) {
-  const t = { highlight: 'Highlight', clear: 'Clear', notFound: 'This part of the text could not be found.', ...labels };
+// highlightable: select text to get a colour bar; click a highlight to recolour or clear it. onHighlightChange(html)
+// returns the text with <mark class="ck-hl ck-hl--colour">, so the app can keep highlights per part.
+// evidence: a quote to mark and scroll to (review "Locate").
+export function PassagePane({ title, subtitle, html, highlightable = false, onHighlightChange, evidence, colors = HIGHLIGHT_COLORS, labels = {}, className, children }) {
+  const t = { highlight: 'Highlight', clear: 'Clear', notFound: 'This part of the text could not be found.', ...HL_NAMES, ...labels };
   const article = useRef(null);
   const body = useRef(null);
   const [bar, setBar] = useState(null);
@@ -233,7 +242,7 @@ export function PassagePane({ title, subtitle, html, highlightable = false, onHi
   }, [evidence, html]);
 
   const place = rect => { const box = article.current.getBoundingClientRect(); return { x: rect.left - box.left + rect.width / 2, y: rect.top - box.top }; };
-  // Select text, then release or right-click (as on the computer test) to highlight; click a highlight to clear it.
+  // Select text, then release or right-click (as on the computer test) to highlight; click a highlight to change it.
   const openBar = event => {
     if (!highlightable) return false;
     const mark = event.target.closest?.('mark.ck-hl');
@@ -243,16 +252,25 @@ export function PassagePane({ title, subtitle, html, highlightable = false, onHi
       setBar({ ...place(range.getBoundingClientRect()), range: range.cloneRange() });
       return true;
     }
-    if (mark) { setBar({ ...place(mark.getBoundingClientRect()), mark }); return true; }
+    if (mark) { setBar({ ...place(mark.getBoundingClientRect()), mark, colour: colourOf(mark) }); return true; }
     setBar(null);
     return false;
   };
   const onMouseUp = event => { if (event.button === 0) openBar(event); };
   const onContextMenu = event => { if (openBar(event)) event.preventDefault(); };
   const commit = () => { setBar(null); window.getSelection()?.removeAllRanges(); onHighlightChange?.(serialise(body.current)); };
-  const highlight = () => { wrapRange(body.current, bar.range, 'ck-hl'); commit(); };
+  const highlight = colour => {
+    if (bar.mark) paint(piecesOf(body.current, bar.mark), colour);
+    else {
+      const marks = wrapRange(body.current, bar.range, 'ck-hl');
+      const id = Math.random().toString(36).slice(2, 9);
+      marks.forEach(m => { m.dataset.hl = id; });
+      paint(marks, colour);
+    }
+    commit();
+  };
   const clear = () => {
-    const marks = bar.mark ? [bar.mark] : [...body.current.querySelectorAll('mark.ck-hl')].filter(m => bar.range.intersectsNode(m));
+    const marks = bar.mark ? piecesOf(body.current, bar.mark) : [...body.current.querySelectorAll('mark.ck-hl')].filter(m => bar.range.intersectsNode(m));
     marks.forEach(unwrap);
     commit();
   };
@@ -267,8 +285,10 @@ export function PassagePane({ title, subtitle, html, highlightable = false, onHi
         : <div ref={body} className="ck-passage__body" onMouseUp={onMouseUp} onContextMenu={onContextMenu}>{children}</div>}
       {bar && (
         <div className="ck-hl-bar" style={{ left: bar.x, top: bar.y }} role="toolbar" aria-label={t.highlight} onMouseDown={event => event.preventDefault()}>
-          {bar.range && <button type="button" onClick={highlight}><i className="ck-hl-bar__swatch" />{t.highlight}</button>}
-          <button type="button" onClick={clear}>{t.clear}</button>
+          {colors.map(colour => (
+            <button key={colour} type="button" className={`ck-hl-bar__swatch ck-hl--${colour}`} aria-label={`${t.highlight} ${t[colour] || colour}`} aria-pressed={bar.colour === colour} onClick={() => highlight(colour)} />
+          ))}
+          <button type="button" className="ck-hl-bar__clear" onClick={clear}>{t.clear}</button>
         </div>
       )}
     </article>
@@ -327,7 +347,7 @@ export function AudioPlayer({ src, mode = 'review', compact = false, startAt = 0
 
 // IELTS bottom palette: every part shows "answered of total"; the current part expands to numbered buttons.
 // parts: [{ label: 'Part 1', items: [{ id, label: '1', answered, flagged, status }] }]
-// status (review): 'correct' | 'wrong' | 'skipped' colours the item; flagged items turn round, as on the computer test.
+// status (review): 'correct' | 'wrong' | 'skipped' colours the item; flagged items carry a flag.
 export function QuestionPalette({ parts = [], currentId, onSelect, label = 'Questions', ofLabel = 'of', className }) {
   return (
     <nav className={cx('ck-palette', className)} aria-label={label}>

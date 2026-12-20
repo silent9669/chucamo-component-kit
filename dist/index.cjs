@@ -57,6 +57,7 @@ __export(index_exports, {
   Field: () => Field,
   FileDrop: () => FileDrop,
   FilterSelect: () => FilterSelect,
+  HIGHLIGHT_COLORS: () => HIGHLIGHT_COLORS,
   IconButton: () => IconButton,
   IconTile: () => IconTile,
   IndeterminateBar: () => IndeterminateBar,
@@ -1395,8 +1396,16 @@ var serialise = (body) => {
   copy.querySelectorAll("mark.ck-evidence").forEach(unwrap);
   return copy.innerHTML;
 };
-function PassagePane({ title, subtitle, html, highlightable = false, onHighlightChange, evidence, labels = {}, className, children }) {
-  const t = { highlight: "Highlight", clear: "Clear", notFound: "This part of the text could not be found.", ...labels };
+var HIGHLIGHT_COLORS = ["yellow", "green", "blue", "pink", "orange"];
+var HL_NAMES = { yellow: "Yellow", green: "Green", blue: "Blue", pink: "Pink", orange: "Orange" };
+var colourOf = (mark) => HIGHLIGHT_COLORS.find((c) => mark.classList.contains(`ck-hl--${c}`)) || "yellow";
+var piecesOf = (root, mark) => mark.dataset.hl ? [...root.querySelectorAll(`mark.ck-hl[data-hl="${mark.dataset.hl}"]`)] : [mark];
+var paint = (marks, colour) => marks.forEach((m) => {
+  HIGHLIGHT_COLORS.forEach((c) => m.classList.remove(`ck-hl--${c}`));
+  m.classList.add(`ck-hl--${colour}`);
+});
+function PassagePane({ title, subtitle, html, highlightable = false, onHighlightChange, evidence, colors = HIGHLIGHT_COLORS, labels = {}, className, children }) {
+  const t = { highlight: "Highlight", clear: "Clear", notFound: "This part of the text could not be found.", ...HL_NAMES, ...labels };
   const article = (0, import_react10.useRef)(null);
   const body = (0, import_react10.useRef)(null);
   const [bar, setBar] = (0, import_react10.useState)(null);
@@ -1431,7 +1440,7 @@ function PassagePane({ title, subtitle, html, highlightable = false, onHighlight
       return true;
     }
     if (mark) {
-      setBar({ ...place(mark.getBoundingClientRect()), mark });
+      setBar({ ...place(mark.getBoundingClientRect()), mark, colour: colourOf(mark) });
       return true;
     }
     setBar(null);
@@ -1449,12 +1458,20 @@ function PassagePane({ title, subtitle, html, highlightable = false, onHighlight
     (_a = window.getSelection()) == null ? void 0 : _a.removeAllRanges();
     onHighlightChange == null ? void 0 : onHighlightChange(serialise(body.current));
   };
-  const highlight = () => {
-    wrapRange(body.current, bar.range, "ck-hl");
+  const highlight = (colour) => {
+    if (bar.mark) paint(piecesOf(body.current, bar.mark), colour);
+    else {
+      const marks = wrapRange(body.current, bar.range, "ck-hl");
+      const id = Math.random().toString(36).slice(2, 9);
+      marks.forEach((m) => {
+        m.dataset.hl = id;
+      });
+      paint(marks, colour);
+    }
     commit();
   };
   const clear = () => {
-    const marks = bar.mark ? [bar.mark] : [...body.current.querySelectorAll("mark.ck-hl")].filter((m) => bar.range.intersectsNode(m));
+    const marks = bar.mark ? piecesOf(body.current, bar.mark) : [...body.current.querySelectorAll("mark.ck-hl")].filter((m) => bar.range.intersectsNode(m));
     marks.forEach(unwrap);
     commit();
   };
@@ -1464,11 +1481,8 @@ function PassagePane({ title, subtitle, html, highlightable = false, onHighlight
     missing && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "ck-passage__missing", role: "status", children: t.notFound }),
     inner ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: body, className: "ck-passage__body", onMouseUp, onContextMenu, dangerouslySetInnerHTML: inner }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { ref: body, className: "ck-passage__body", onMouseUp, onContextMenu, children }),
     bar && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ck-hl-bar", style: { left: bar.x, top: bar.y }, role: "toolbar", "aria-label": t.highlight, onMouseDown: (event) => event.preventDefault(), children: [
-      bar.range && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { type: "button", onClick: highlight, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { className: "ck-hl-bar__swatch" }),
-        t.highlight
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", onClick: clear, children: t.clear })
+      colors.map((colour) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: `ck-hl-bar__swatch ck-hl--${colour}`, "aria-label": `${t.highlight} ${t[colour] || colour}`, "aria-pressed": bar.colour === colour, onClick: () => highlight(colour) }, colour)),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: "ck-hl-bar__clear", onClick: clear, children: t.clear })
     ] })
   ] });
 }

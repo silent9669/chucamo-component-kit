@@ -108,11 +108,27 @@ export function MatchingSelect({ number, prompt, options = [], value = '', onCha
 
 export const countWords = text => (String(text || '').trim().match(/\S+/g) || []).length;
 
-export function EssayBox({ value = '', onChange, minWords, readOnly = false, label = 'Your answer', wordsLabel = 'Words', className, ...props }) {
+// Plain writing, as in the test: no spell check or autocorrect. Tab indents (Esc, then Tab, leaves the box).
+export function EssayBox({ value = '', onChange, minWords, readOnly = false, label = 'Your answer', wordsLabel = 'Words', className, onKeyDown, ...props }) {
   const words = countWords(value);
+  const ref = useRef(null);
+  const escaped = useRef(false);
+  const keyDown = event => {
+    onKeyDown?.(event);
+    if (event.key === 'Escape') { escaped.current = true; return; }
+    const leave = escaped.current;
+    escaped.current = false;
+    if (event.key !== 'Tab' || event.shiftKey || leave || readOnly || event.defaultPrevented) return;
+    event.preventDefault();
+    const box = event.currentTarget;
+    const { selectionStart: start, selectionEnd: end } = box;
+    onChange?.(`${value.slice(0, start)}\t${value.slice(end)}`);
+    requestAnimationFrame(() => ref.current?.setSelectionRange(start + 1, start + 1));
+  };
   return (
     <div className={cx('ck-essay', className)}>
-      <textarea className="ck-essay__input" aria-label={label} value={value} readOnly={readOnly} spellCheck={false} onChange={event => onChange?.(event.target.value)} {...props} />
+      <textarea ref={ref} className="ck-essay__input" aria-label={label} value={value} readOnly={readOnly} spellCheck={false} autoCorrect="off" autoCapitalize="off" autoComplete="off" data-gramm="false"
+        onChange={event => onChange?.(event.target.value)} onKeyDown={keyDown} {...props} />
       <div className={cx('ck-essay__count', minWords && words < minWords && 'is-short')} aria-live="polite">
         {wordsLabel}: {words}{minWords ? ` / ${minWords}` : ''}
       </div>
@@ -187,6 +203,32 @@ export function SpeakingRecorder({ prepSeconds = 0, maxSeconds = 120, allowRetry
       {phase === 'denied' && <p className="ck-recorder__error" role="alert">{t.denied}</p>}
     </div>
   );
+}
+
+// Live microphone level as moving bars, so the candidate can see they are being heard. stream: a MediaStream.
+export function Waveform({ stream, bars = 28, label = 'Microphone level', className }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current;
+    const AudioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+    if (!stream || !root || !AudioCtx) return undefined;
+    const ctx = new AudioCtx();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const items = [...root.children];
+    let frame;
+    const draw = () => {
+      analyser.getByteFrequencyData(data);
+      const step = Math.floor(data.length / 2 / items.length) || 1;
+      items.forEach((bar, i) => { bar.style.transform = `scaleY(${Math.max(0.08, data[i * step] / 255)})`; });
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(frame); ctx.close().catch(() => {}); };
+  }, [stream]);
+  return <div ref={ref} className={cx('ck-wave', className)} role="img" aria-label={label}>{Array.from({ length: bars }, (_, i) => <i key={i} />)}</div>;
 }
 
 // ——— Scores ———

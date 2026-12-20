@@ -49,9 +49,13 @@ Each gap input gets `id="ielts-q-<n>"` so the palette can scroll to it.
 
 ### EssayBox, countWords
 `value`, `onChange`, `minWords` (150 / 250), `readOnly`, `label`. The word count turns amber under the minimum.
+No spell check or autocorrect, as in the test. Tab indents; Esc then Tab moves focus on.
 
 ### SpeakingRecorder
 `prepSeconds`, `maxSeconds`, `allowRetry`, `onComplete(blob, seconds)`. Asks for the microphone on Start.
+
+### Waveform
+`stream` (a `MediaStream`), `bars`, `label`. Moving bars from the microphone level while recording.
 
 ### AnswerReview
 Under a question in review. `status`, `given`, `correct`, `explanation` (text or nodes), `onLocate`, `defaultOpen`.

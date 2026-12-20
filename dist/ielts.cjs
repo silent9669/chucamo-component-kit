@@ -44,6 +44,7 @@ __export(index_exports, {
   ResultSummary: () => ResultSummary,
   SpeakingRecorder: () => SpeakingRecorder,
   TypeAccuracy: () => TypeAccuracy,
+  Waveform: () => Waveform,
   countWords: () => countWords,
   formatBand: () => formatBand
 });
@@ -161,10 +162,47 @@ function MatchingSelect({ number, prompt, options = [], value = "", onChange, re
   ] });
 }
 var countWords = (text) => (String(text || "").trim().match(/\S+/g) || []).length;
-function EssayBox({ value = "", onChange, minWords, readOnly = false, label = "Your answer", wordsLabel = "Words", className, ...props }) {
+function EssayBox({ value = "", onChange, minWords, readOnly = false, label = "Your answer", wordsLabel = "Words", className, onKeyDown, ...props }) {
   const words = countWords(value);
+  const ref = (0, import_react3.useRef)(null);
+  const escaped = (0, import_react3.useRef)(false);
+  const keyDown = (event) => {
+    onKeyDown == null ? void 0 : onKeyDown(event);
+    if (event.key === "Escape") {
+      escaped.current = true;
+      return;
+    }
+    const leave = escaped.current;
+    escaped.current = false;
+    if (event.key !== "Tab" || event.shiftKey || leave || readOnly || event.defaultPrevented) return;
+    event.preventDefault();
+    const box = event.currentTarget;
+    const { selectionStart: start, selectionEnd: end } = box;
+    onChange == null ? void 0 : onChange(`${value.slice(0, start)}	${value.slice(end)}`);
+    requestAnimationFrame(() => {
+      var _a;
+      return (_a = ref.current) == null ? void 0 : _a.setSelectionRange(start + 1, start + 1);
+    });
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: cx("ck-essay", className), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("textarea", { className: "ck-essay__input", "aria-label": label, value, readOnly, spellCheck: false, onChange: (event) => onChange == null ? void 0 : onChange(event.target.value), ...props }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      "textarea",
+      {
+        ref,
+        className: "ck-essay__input",
+        "aria-label": label,
+        value,
+        readOnly,
+        spellCheck: false,
+        autoCorrect: "off",
+        autoCapitalize: "off",
+        autoComplete: "off",
+        "data-gramm": "false",
+        onChange: (event) => onChange == null ? void 0 : onChange(event.target.value),
+        onKeyDown: keyDown,
+        ...props
+      }
+    ),
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: cx("ck-essay__count", minWords && words < minWords && "is-short"), "aria-live": "polite", children: [
       wordsLabel,
       ": ",
@@ -250,6 +288,36 @@ function SpeakingRecorder({ prepSeconds = 0, maxSeconds = 120, allowRetry = fals
     ] }),
     phase === "denied" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "ck-recorder__error", role: "alert", children: t.denied })
   ] });
+}
+function Waveform({ stream, bars = 28, label = "Microphone level", className }) {
+  const ref = (0, import_react3.useRef)(null);
+  (0, import_react3.useEffect)(() => {
+    const root = ref.current;
+    const AudioCtx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+    if (!stream || !root || !AudioCtx) return void 0;
+    const ctx = new AudioCtx();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const items = [...root.children];
+    let frame;
+    const draw = () => {
+      analyser.getByteFrequencyData(data);
+      const step = Math.floor(data.length / 2 / items.length) || 1;
+      items.forEach((bar, i) => {
+        bar.style.transform = `scaleY(${Math.max(0.08, data[i * step] / 255)})`;
+      });
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      cancelAnimationFrame(frame);
+      ctx.close().catch(() => {
+      });
+    };
+  }, [stream]);
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { ref, className: cx("ck-wave", className), role: "img", "aria-label": label, children: Array.from({ length: bars }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", {}, i)) });
 }
 var formatBand = (band) => band == null || Number.isNaN(Number(band)) ? "\u2013" : Number(band).toFixed(Number(band) % 1 ? 1 : 0);
 function BandScore({ band, label, size = "md", className }) {
