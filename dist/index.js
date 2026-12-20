@@ -1099,11 +1099,12 @@ function ExamHeader({ title, subtitle, timer, children }) {
     /* @__PURE__ */ jsx10("div", { className: "ck-exam-header__tools", children })
   ] });
 }
-var TEXT_SIZES = [{ value: "sm", label: "Small" }, { value: "md", label: "Standard" }, { value: "lg", label: "Large" }];
-var CONTRASTS = [{ value: "standard", label: "Standard" }, { value: "white-on-black", label: "White on black" }, { value: "yellow-on-black", label: "Yellow on black" }];
+var TEXT_SIZES = [{ value: "xs", label: "Smallest" }, { value: "sm", label: "Small" }, { value: "md", label: "Standard" }, { value: "lg", label: "Large" }, { value: "xl", label: "Largest" }];
+var CONTRASTS = [{ value: "standard", label: "Standard" }, { value: "cream", label: "Cream" }, { value: "white-on-black", label: "White on black" }, { value: "yellow-on-black", label: "Yellow on black" }];
 function ExamSettings({ textSize = "md", onTextSize, contrast = "standard", onContrast, compact = false, label = "Settings", textLabel = "Text size", contrastLabel = "Colours", className }) {
   const [open, setOpen] = useState9(false);
   const root = useRef6(null);
+  const size = Math.max(0, TEXT_SIZES.findIndex((option) => option.value === textSize));
   useEffect8(() => {
     if (!open) return void 0;
     const close = (event) => {
@@ -1131,12 +1132,46 @@ function ExamSettings({ textSize = "md", onTextSize, contrast = "standard", onCo
     ] }) }),
     open && /* @__PURE__ */ jsxs8("div", { className: "ck-exam-settings__panel", role: "dialog", "aria-label": label, children: [
       /* @__PURE__ */ jsxs8("div", { children: [
-        /* @__PURE__ */ jsx10("span", { children: textLabel }),
-        /* @__PURE__ */ jsx10(Segmented, { label: textLabel, size: "sm", value: textSize, onChange: onTextSize, options: TEXT_SIZES })
+        /* @__PURE__ */ jsxs8("span", { children: [
+          textLabel,
+          " ",
+          /* @__PURE__ */ jsx10("b", { children: TEXT_SIZES[size].label })
+        ] }),
+        /* @__PURE__ */ jsxs8("div", { className: "ck-exam-settings__size", children: [
+          /* @__PURE__ */ jsx10("span", { "aria-hidden": "true", children: "A" }),
+          /* @__PURE__ */ jsx10(
+            "input",
+            {
+              type: "range",
+              min: "0",
+              max: TEXT_SIZES.length - 1,
+              step: "1",
+              value: size,
+              "aria-label": textLabel,
+              "aria-valuetext": TEXT_SIZES[size].label,
+              onChange: (event) => onTextSize == null ? void 0 : onTextSize(TEXT_SIZES[Number(event.target.value)].value)
+            }
+          ),
+          /* @__PURE__ */ jsx10("span", { "aria-hidden": "true", children: "A" })
+        ] })
       ] }),
       /* @__PURE__ */ jsxs8("div", { children: [
         /* @__PURE__ */ jsx10("span", { children: contrastLabel }),
-        /* @__PURE__ */ jsx10(Segmented, { label: contrastLabel, size: "sm", value: contrast, onChange: onContrast, options: CONTRASTS })
+        /* @__PURE__ */ jsx10("div", { className: "ck-exam-settings__themes", role: "radiogroup", "aria-label": contrastLabel, children: CONTRASTS.map((option) => /* @__PURE__ */ jsxs8(
+          "button",
+          {
+            type: "button",
+            role: "radio",
+            "aria-checked": contrast === option.value,
+            className: `ck-exam-theme ck-exam-theme--${option.value}`,
+            onClick: () => onContrast == null ? void 0 : onContrast(option.value),
+            children: [
+              /* @__PURE__ */ jsx10("i", { "aria-hidden": "true", children: "Aa" }),
+              option.label
+            ]
+          },
+          option.value
+        )) })
       ] })
     ] })
   ] });

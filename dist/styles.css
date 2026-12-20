@@ -598,10 +598,16 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 
 
 /* Text size and contrast (ExamShell textSize / contrast). Contrast modes repaint every exam token. */
+.ck-exam--text-xs { --ck-exam-reading-size: 13.5px; font-size: 13px; }
 .ck-exam--text-sm { --ck-exam-reading-size: 14.5px; font-size: 14px; }
 .ck-exam--text-lg { --ck-exam-reading-size: 20px; font-size: 17.5px; }
-.ck-exam--text-lg :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 18px; }
+.ck-exam--text-xl { --ck-exam-reading-size: 23px; font-size: 20px; }
+.ck-exam--text-xs :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 13px; }
 .ck-exam--text-sm :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 14px; }
+.ck-exam--text-lg :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 18px; }
+.ck-exam--text-xl :is(.ck-qitem__prompt, .ck-choice, .ck-gap-text, .ck-match__prompt) { font-size: 21px; }
+/* Cream: warm paper that cuts glare on long passages. */
+.ck-exam--cream { --ck-surface: #fbf6e9; --ck-fill: #f3ecd9; --ck-exam-paper: #fbf6e9; --ck-exam-foot-bg: #f3ecd9; --ck-exam-ink: #2b2418; --ck-ink: #2b2418; --ck-ink-2: #4a3f2c; }
 .ck-exam:is(.ck-exam--white-on-black, .ck-exam--yellow-on-black) {
   --ck-surface: #000; --ck-fill: #111; --ck-line: rgb(255 255 255 / .28); --ck-line-2: rgb(255 255 255 / .16); --ck-gray-fill: rgb(255 255 255 / .12); --ck-gray-fill-2: rgb(255 255 255 / .2);
   --ck-ink: #fff; --ck-ink-2: #fff; --ck-ink-3: #d6d6d6; --ck-ink-4: #a8a8a8; --ck-accent: #6cb6ff; --ck-accent-strong: #9ccfff; --ck-accent-soft: rgb(108 182 255 / .22); --ck-accent-soft-2: rgb(108 182 255 / .32); --ck-accent-line: #6cb6ff; --ck-on-accent: #000;
@@ -618,7 +624,21 @@ select.ck-input { padding-right: 32px; -webkit-appearance: none; appearance: non
 .ck-exam-settings { position: relative; }
 .ck-exam-settings__panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 12px; width: max-content; padding: 14px; border-radius: var(--ck-radius); background: var(--ck-surface); color: var(--ck-ink); box-shadow: var(--ck-shadow-3); }
 .ck-exam-settings__panel > div { display: grid; gap: 6px; }
-.ck-exam-settings__panel > div > span { font: 600 12px var(--ck-font); color: var(--ck-ink-3); }
+.ck-exam-settings__panel { gap: 16px; width: 300px; }
+.ck-exam-settings__panel > div > span { display: flex; justify-content: space-between; font: 600 12px var(--ck-font); color: var(--ck-ink-3); }
+.ck-exam-settings__panel > div > span b { font-weight: 600; color: var(--ck-ink); }
+.ck-exam-settings__size { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.ck-exam-settings__size > span { font: 700 13px var(--ck-font); color: var(--ck-ink-2); }
+.ck-exam-settings__size > span:last-child { font-size: 20px; }
+.ck-exam-settings__size input { width: 100%; accent-color: var(--ck-accent); cursor: pointer; }
+.ck-exam-settings__themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ck-exam-theme { display: grid; justify-items: start; gap: 4px; padding: 10px; border: 1px solid var(--ck-line); border-radius: var(--ck-radius-sm); background: #fff; color: #0a1317; font: 550 12px var(--ck-font); text-align: left; cursor: pointer; }
+.ck-exam-theme i { font: 700 18px/1 Georgia, serif; font-style: normal; }
+.ck-exam-theme[aria-checked="true"] { border-color: var(--ck-accent); box-shadow: 0 0 0 2px var(--ck-accent-soft); }
+.ck-exam-theme:focus-visible { outline: none; box-shadow: var(--ck-ring); }
+.ck-exam-theme--cream { background: #fbf6e9; color: #2b2418; }
+.ck-exam-theme--white-on-black { background: #000; color: #fff; }
+.ck-exam-theme--yellow-on-black { background: #000; color: #ffe600; }
 
 /* Highlights the candidate makes, and the review "Locate" evidence. */
 .ck-passage__body mark, .ck-gap-text mark { color: inherit; border-radius: 2px; }

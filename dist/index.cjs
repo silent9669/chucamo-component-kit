@@ -1220,11 +1220,12 @@ function ExamHeader({ title, subtitle, timer, children }) {
     /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "ck-exam-header__tools", children })
   ] });
 }
-var TEXT_SIZES = [{ value: "sm", label: "Small" }, { value: "md", label: "Standard" }, { value: "lg", label: "Large" }];
-var CONTRASTS = [{ value: "standard", label: "Standard" }, { value: "white-on-black", label: "White on black" }, { value: "yellow-on-black", label: "Yellow on black" }];
+var TEXT_SIZES = [{ value: "xs", label: "Smallest" }, { value: "sm", label: "Small" }, { value: "md", label: "Standard" }, { value: "lg", label: "Large" }, { value: "xl", label: "Largest" }];
+var CONTRASTS = [{ value: "standard", label: "Standard" }, { value: "cream", label: "Cream" }, { value: "white-on-black", label: "White on black" }, { value: "yellow-on-black", label: "Yellow on black" }];
 function ExamSettings({ textSize = "md", onTextSize, contrast = "standard", onContrast, compact = false, label = "Settings", textLabel = "Text size", contrastLabel = "Colours", className }) {
   const [open, setOpen] = (0, import_react10.useState)(false);
   const root = (0, import_react10.useRef)(null);
+  const size = Math.max(0, TEXT_SIZES.findIndex((option) => option.value === textSize));
   (0, import_react10.useEffect)(() => {
     if (!open) return void 0;
     const close = (event) => {
@@ -1252,12 +1253,46 @@ function ExamSettings({ textSize = "md", onTextSize, contrast = "standard", onCo
     ] }) }),
     open && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ck-exam-settings__panel", role: "dialog", "aria-label": label, children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: textLabel }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Segmented, { label: textLabel, size: "sm", value: textSize, onChange: onTextSize, options: TEXT_SIZES })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
+          textLabel,
+          " ",
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: TEXT_SIZES[size].label })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "ck-exam-settings__size", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "aria-hidden": "true", children: "A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+            "input",
+            {
+              type: "range",
+              min: "0",
+              max: TEXT_SIZES.length - 1,
+              step: "1",
+              value: size,
+              "aria-label": textLabel,
+              "aria-valuetext": TEXT_SIZES[size].label,
+              onChange: (event) => onTextSize == null ? void 0 : onTextSize(TEXT_SIZES[Number(event.target.value)].value)
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { "aria-hidden": "true", children: "A" })
+        ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: contrastLabel }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Segmented, { label: contrastLabel, size: "sm", value: contrast, onChange: onContrast, options: CONTRASTS })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "ck-exam-settings__themes", role: "radiogroup", "aria-label": contrastLabel, children: CONTRASTS.map((option) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+          "button",
+          {
+            type: "button",
+            role: "radio",
+            "aria-checked": contrast === option.value,
+            className: `ck-exam-theme ck-exam-theme--${option.value}`,
+            onClick: () => onContrast == null ? void 0 : onContrast(option.value),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { "aria-hidden": "true", children: "Aa" }),
+              option.label
+            ]
+          },
+          option.value
+        )) })
       ] })
     ] })
   ] });

@@ -1,6 +1,6 @@
 {
   "name": "chucamo-component-kit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Chucamo UI kit: Astryx-style tokens and core components, a shared exam frame, and separate SAT and IELTS exam layers.",
   "license": "MIT",
   "type": "module",

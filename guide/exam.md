@@ -12,8 +12,8 @@ Do: keep the test screen light (the app forces light theme on test routes); offe
 `title`, `subtitle`, `timer` (centre), children (tools on the right: `ReviewToggle`, `ExamSettings`, Submit).
 
 ### ExamSettings
-`textSize`, `onTextSize`, `contrast`, `onContrast`, `compact` (menu icon only). The header's Settings button, as on the computer-delivered
-IELTS. Store the two values per user (localStorage) and pass them to `ExamShell`.
+`textSize` (`xs`–`xl`, a slider), `onTextSize`, `contrast` (`standard`, `cream`, `white-on-black`, `yellow-on-black`, swatches), `onContrast`,
+`compact` (menu icon only). The header's Settings button, as on the computer-delivered IELTS. Store the two values per user (localStorage) and pass them to `ExamShell`.
 
 ### ExamTimer, useCountdown, formatClock
 `const left = useCountdown(endsAtMs, onExpire)` → `<ExamTimer seconds={left} warnAt={300} />`. `display="minutes"` shows

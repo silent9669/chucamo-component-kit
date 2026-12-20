@@ -54,7 +54,7 @@ export function ExamTimer({ seconds, warnAt = 300, flashAt = [], display = 'cloc
 // ——— Shell ———
 
 // Full-screen test frame: header, scrolling body, optional footer (IELTS puts the question palette there).
-// textSize: 'sm' | 'md' | 'lg'. contrast: 'standard' | 'black-on-white' | 'white-on-black' | 'yellow-on-black'.
+// textSize: 'xs' | 'sm' | 'md' | 'lg' | 'xl'. contrast: 'standard' | 'cream' | 'white-on-black' | 'yellow-on-black'.
 // hidden: covers the questions (the computer test's Hide button) until onResume; the clock keeps running.
 export function ExamShell({ layout = 'sat', textSize = 'md', contrast = 'standard', header, footer, hidden = false, onResume, labels = {}, className, children }) {
   const t = { hidden: 'Your screen is hidden', resume: 'Resume test', ...labels };
@@ -78,13 +78,14 @@ export function ExamHeader({ title, subtitle, timer, children }) {
   );
 }
 
-const TEXT_SIZES = [{ value: 'sm', label: 'Small' }, { value: 'md', label: 'Standard' }, { value: 'lg', label: 'Large' }];
-const CONTRASTS = [{ value: 'standard', label: 'Standard' }, { value: 'white-on-black', label: 'White on black' }, { value: 'yellow-on-black', label: 'Yellow on black' }];
-// Header "Settings" button with text size and colour contrast, as on the computer-delivered test.
+const TEXT_SIZES = [{ value: 'xs', label: 'Smallest' }, { value: 'sm', label: 'Small' }, { value: 'md', label: 'Standard' }, { value: 'lg', label: 'Large' }, { value: 'xl', label: 'Largest' }];
+const CONTRASTS = [{ value: 'standard', label: 'Standard' }, { value: 'cream', label: 'Cream' }, { value: 'white-on-black', label: 'White on black' }, { value: 'yellow-on-black', label: 'Yellow on black' }];
+// Header "Settings" button: a text size slider and colour swatches, as on the computer-delivered test.
 // compact: a menu icon only (the computer test keeps its options behind ☰).
 export function ExamSettings({ textSize = 'md', onTextSize, contrast = 'standard', onContrast, compact = false, label = 'Settings', textLabel = 'Text size', contrastLabel = 'Colours', className }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
+  const size = Math.max(0, TEXT_SIZES.findIndex(option => option.value === textSize));
   useEffect(() => {
     if (!open) return undefined;
     const close = event => { if (!root.current?.contains(event.target)) setOpen(false); };
@@ -102,8 +103,16 @@ export function ExamSettings({ textSize = 'md', onTextSize, contrast = 'standard
       </button>
       {open && (
         <div className="ck-exam-settings__panel" role="dialog" aria-label={label}>
-          <div><span>{textLabel}</span><Segmented label={textLabel} size="sm" value={textSize} onChange={onTextSize} options={TEXT_SIZES} /></div>
-          <div><span>{contrastLabel}</span><Segmented label={contrastLabel} size="sm" value={contrast} onChange={onContrast} options={CONTRASTS} /></div>
+          <div><span>{textLabel} <b>{TEXT_SIZES[size].label}</b></span>
+            <div className="ck-exam-settings__size"><span aria-hidden="true">A</span>
+              <input type="range" min="0" max={TEXT_SIZES.length - 1} step="1" value={size} aria-label={textLabel} aria-valuetext={TEXT_SIZES[size].label}
+                onChange={event => onTextSize?.(TEXT_SIZES[Number(event.target.value)].value)} />
+              <span aria-hidden="true">A</span></div></div>
+          <div><span>{contrastLabel}</span>
+            <div className="ck-exam-settings__themes" role="radiogroup" aria-label={contrastLabel}>
+              {CONTRASTS.map(option => <button key={option.value} type="button" role="radio" aria-checked={contrast === option.value} className={`ck-exam-theme ck-exam-theme--${option.value}`}
+                onClick={() => onContrast?.(option.value)}><i aria-hidden="true">Aa</i>{option.label}</button>)}
+            </div></div>
         </div>
       )}
     </div>
